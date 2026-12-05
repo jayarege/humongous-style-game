@@ -221,6 +221,8 @@ One prompt queues all 14 rooms, since every option in the curly braces runs as i
 | cell tower on a grassy hilltop | Telecommunications | `public/art/rooms/industry_telecom.webp` |
 | power plant with transmission lines | Utilities | `public/art/rooms/industry_utilities.webp` |
 
+**No-clicking route:** `npm run art:mj` sends the same 14 prompts through APIFRAME (an unofficial Midjourney API that runs on its own accounts, not yours) and saves 4 options per room as `industry_<name>_1.webp` to `_4.webp`. It needs an `APIFRAME_API_KEY` Codespaces secret. Try `npm run art:mj -- --only healthcare` first.
+
 When they finish: on the Organize page, shift-click your favorite from each set, download them all at once (or right-click the folder and choose Download), and drop the zip into a chat with Claude. Claude matches each image to its industry from the prompt, resizes it to 1920×1080, saves it under the name above and commits it. You don't need to rename anything.
 
 ## Getting the downloads into the game
