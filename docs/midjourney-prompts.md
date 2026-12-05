@@ -196,6 +196,35 @@ For each character, open their closed-mouth picture in the Editor (save it from 
 
 Download both. You don't need to cut out the background or match the size: the import scales them back and blends in only the mouth, so the rest of the character can't shift. That's 10 Editor runs in total.
 
+## 8. Industry backgrounds (the casebook's other 14 industries)
+
+One prompt queues all 14 rooms, since every option in the curly braces runs as its own job. Permutation prompts only run in Fast mode. Pick a folder on the Create page first (for example "Industry BGs") so they all land together. The `--sref` points at Runway Row, so each new room matches the airline level.
+
+```
+{car dealership showroom, grocery store aisle, oil refinery with wind turbines, bank lobby with teller windows, hospital lobby, factory assembly line, movie studio soundstage, charity food pantry, pharmaceutical research lab, corporate boardroom with city skyline, diner counter and kitchen, tech office with glass server room, cell tower on a grassy hilltop, power plant with transmission lines}, wide empty room for a point-and-click adventure game, hand-painted 2D cartoon background, 1990s children's adventure game style, bold clean outlines, warm saturated colors, no people, no characters, no text --ar 16:9 --sref https://raw.githubusercontent.com/jayarege/humongous-style-game/main/docs/references/runway_row.jpg
+```
+
+| Scene in the prompt | Industry | Saves as |
+| --- | --- | --- |
+| car dealership showroom | Automotive | `public/art/rooms/industry_automotive.webp` |
+| grocery store aisle | Consumer Products & Retail | `public/art/rooms/industry_retail.webp` |
+| oil refinery with wind turbines | Energy | `public/art/rooms/industry_energy.webp` |
+| bank lobby with teller windows | Financial Services | `public/art/rooms/industry_finserv.webp` |
+| hospital lobby | Healthcare | `public/art/rooms/industry_healthcare.webp` |
+| factory assembly line | Manufacturing / Production | `public/art/rooms/industry_manufacturing.webp` |
+| movie studio soundstage | Media & Entertainment | `public/art/rooms/industry_media.webp` |
+| charity food pantry | Non-Profit & Social Impact | `public/art/rooms/industry_nonprofit.webp` |
+| pharmaceutical research lab | Pharmaceutical | `public/art/rooms/industry_pharma.webp` |
+| corporate boardroom with city skyline | Private Equity & M&A | `public/art/rooms/industry_pe.webp` |
+| diner counter and kitchen | Restaurant | `public/art/rooms/industry_restaurant.webp` |
+| tech office with glass server room | Technology | `public/art/rooms/industry_tech.webp` |
+| cell tower on a grassy hilltop | Telecommunications | `public/art/rooms/industry_telecom.webp` |
+| power plant with transmission lines | Utilities | `public/art/rooms/industry_utilities.webp` |
+
+**No-clicking route:** `npm run art:mj` sends the same 14 prompts through APIFRAME (an unofficial Midjourney API that runs on its own accounts, not yours) and saves 4 options per room as `industry_<name>_1.webp` to `_4.webp`. It needs an `APIFRAME_API_KEY` Codespaces secret. Try `npm run art:mj -- --only healthcare` first.
+
+When they finish: on the Organize page, shift-click your favorite from each set, download them all at once (or right-click the folder and choose Download), and drop the zip into a chat with Claude. Claude matches each image to its industry from the prompt, resizes it to 1920×1080, saves it under the name above and commits it. You don't need to rename anything.
+
 ## Getting the downloads into the game
 
 Drop the downloaded images into the chat with Claude and say which is which (or just drop them, and Claude will tell them apart). If you're working in Codespaces yourself instead:
