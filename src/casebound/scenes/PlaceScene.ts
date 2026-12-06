@@ -15,6 +15,9 @@ import { addText, AUTO, autoLog, choose, CLOSE_SIZE, closePanels, confirmLeave, 
 import { runDoors, runRooftop, runEnding } from "./finale";
 import { rand } from "../rng";
 import { bringPropToLife, bringToLife } from "../alive";
+import { worldOf } from "../content/worlds";
+import { runWorldFinale } from "./worldFinale";
+import { worldSolved } from "./WorldScene";
 
 type Img = Phaser.GameObjects.Image;
 
@@ -187,6 +190,17 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 padding: { x: 12, y: 6 },
             })
             .setDepth(9000);
+        const world = worldOf(this.place.id);
+        if (world) {
+            // Every place in an industry world goes back to that world's map.
+            const bar = this.add.container(0, 0).setDepth(9000);
+            makeButton(this, bar, 20 + title.width + 12, 12, 110, "Map", () => {
+                if (this.busy) return;
+                this.cameras.main.fadeOut(300, 0, 0, 0);
+                this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("World", { world: world.id }));
+            }, { center: true, fontSize: 18, fill: 0xffd23f });
+            return;
+        }
         if (this.place.formulas) {
             const bar = this.add.container(0, 0).setDepth(9000);
             makeButton(this, bar, 20 + title.width + 12, 12, 150, "Industries", () => {
@@ -382,6 +396,12 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 ...(PLAYERS[p.id] ? [[`Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`, () => this.whoDoesWhat()] as [string, () => Promise<void>]] : []),
                 [`Case Drill: a 5-minute casebook case${drills ? ` (${drills} played)` : ""}`, () => this.caseDrill()],
             ];
+            // A world's HQ runs its finale once every case there is solved.
+            const world = worldOf(p.id);
+            if (world && world.hq === p.id && worldSolved(world) === world.places.length) {
+                const label = `${world.finale.title}: the finale${s.worldsDone.includes(world.id) ? " (play again)" : ""}`;
+                games.unshift([label, () => this.worldFinale()]);
+            }
             const [pick] = await this.choose({ title: "What do you want to play?", options: [...games.map((g) => g[0]), "Not now"], keepOrder: true, close: "back" });
             return games[pick]?.[1](); // "Not now" is past the end of the list
         }
@@ -403,7 +423,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             commit();
             await this.talk([
                 ["gus", "That's the whole loop! Every district out there has a client with a problem just like that."],
-                ["gus", "Crack all eight and we go talk to the Blank Page. Oh, and keep an eye out for Framework Cards. They're hidden everywhere."],
+                ["gus", `Crack all ${DISTRICTS.length} and we go talk to the Blank Page. And the industry islands each have a whole world of their own. Circuit Cove is open: try the glasshouse.`],
+                ["gus", "Oh, and keep an eye out for Framework Cards. They're hidden everywhere."],
             ]);
             this.toMap();
             return;
@@ -619,6 +640,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             case "ending":
                 return runEnding(this);
             default:
+                if (await this.worldStory()) return;
                 if (p.formulas) {
                     if (s.formulaBest[p.id] === undefined) {
                         await this.talk([["gus", `This room is all formulas. Click ${HOST_NAMES[p.host?.speaker ?? ""] ?? "the host"} for a round of Quick Math.`]]);
@@ -630,6 +652,43 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                     await this.talk([["gus", `That must be the client. Click on ${name} to hear the problem.`]]);
                 }
         }
+    }
+
+    /** Runs this place's world finale (its HQ only). Public for the automated playthrough. */
+    async worldFinale(): Promise<void> {
+        const w = worldOf(this.place.id);
+        if (w && w.hq === this.place.id) await runWorldFinale(this, w);
+    }
+
+    /**
+     * The industry world's story, the first time each part comes up: the setup in the HQ, a short lesson on how this
+     * part of the industry makes money in each case place, and the call to the finale once every case is solved.
+     * Returns true if it said something.
+     */
+    private async worldStory(): Promise<boolean> {
+        const p = this.place;
+        const w = worldOf(p.id);
+        if (!w) return false;
+        const s = save();
+        const once = async (key: string, lines: L[] | undefined): Promise<boolean> => {
+            if (!lines?.length || s.worldSeen.includes(key)) return false;
+            await this.talk(lines);
+            s.worldSeen.push(key);
+            commit();
+            return true;
+        };
+        if (p.id === w.hq) {
+            if (worldSolved(w) === w.places.length && !s.worldsDone.includes(w.id)) {
+                await once(`${w.id}:ready`, w.ready);
+                return true;
+            }
+            return once(`${w.id}:intro`, w.intro);
+        }
+        const said = await once(`${w.id}:${p.id}`, w.lessons[p.id]);
+        if (said && !s.results[p.id] && p.host) {
+            await this.talk([["gus", `Click on ${HOST_NAMES[p.host.speaker] ?? "the client"} to hear the problem.`]]);
+        }
+        return said;
     }
 
     private async officeIntro(): Promise<void> {

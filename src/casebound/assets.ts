@@ -22,6 +22,11 @@ const ROOMS = [
     "skyline_base",
     "skyline_top",
     "island_map",
+    // Circuit Cove, the Technology world (npm run art:world)
+    "world_tech_map",
+    "tech_chip_lab",
+    "tech_server_farm",
+    "tech_stream_studio",
     ...INDUSTRY_ART.map((id) => `industry_${id}`),
 ];
 

@@ -79,8 +79,8 @@ export async function runDoors(scene: PlaceScene): Promise<void> {
         finaleUnlocked()
             ? ["gus", "Click a door to run the finale again, or the plaque for a Case Quiz."]
             : quizUnlocked()
-              ? ["gus", "The doors run a game show! Click the plaque. The finale opens once all eight districts are cleared."]
-              : ["gus", `The doors open once all eight districts are cleared. The quiz opens after ${QUIZ_UNLOCK}.`],
+              ? ["gus", `The doors run a game show! Click the plaque. The finale opens once all ${DISTRICTS.length} districts are cleared.`]
+              : ["gus", `The doors open once all ${DISTRICTS.length} districts are cleared. The quiz opens after ${QUIZ_UNLOCK}.`],
     ]);
 }
 

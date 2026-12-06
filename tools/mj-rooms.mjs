@@ -24,8 +24,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(ROOT, "public/art/rooms");
 const REVIEW_DIR = path.join(ROOT, "art-review");
 const API = "https://api.apiframe.ai/v2";
-const SREF = "https://raw.githubusercontent.com/jayarege/humongous-style-game/main/docs/references/runway_row.jpg";
-const STYLE =
+export const SREF = "https://raw.githubusercontent.com/jayarege/humongous-style-game/main/docs/references/runway_row.jpg";
+export const STYLE =
     "wide empty room for a point-and-click adventure game, hand-painted 2D cartoon background, " +
     "1990s children's adventure game style, bold clean outlines, warm saturated colors, no people, no characters, no text";
 

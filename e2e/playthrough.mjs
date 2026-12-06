@@ -216,6 +216,47 @@ async function playthrough(browser, url) {
         console.log(`  ${id.padEnd(16)} ${results[id].total} / 25`);
     }
 
+    // Industry worlds: open the map, enter the first place by clicking its sign, solve every case, win the finale.
+    for (const w of content.worlds) {
+        await page.evaluate((world) => window.__game.scene.start("World", { world, from: "hub" }), w.id);
+        await waitFor(page, () => window.__game.scene.isActive("World"), `${w.id} world map`);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${OUT}/auto-world-${w.id}.png` });
+        const sign = await page.evaluate((id) => {
+            const p = window.__game.scene.getScene("World").signAt(id);
+            const r = window.__game.canvas.getBoundingClientRect();
+            const k = r.width / 1280;
+            return p ? { x: r.left + p.x * k, y: r.top + p.y * k } : null;
+        }, w.places[0]);
+        if (!sign) throw new Error(`no map sign for ${w.places[0]} in ${w.id}`);
+        await page.mouse.click(sign.x, sign.y);
+        for (const id of w.places) {
+            if (id !== w.places[0]) await page.evaluate((id) => window.__game.scene.start("Place", { id }), id);
+            await waitFor(page, placeIdle, `enter ${id} (${w.id})`, 60000, id);
+            await page.evaluate(() => {
+                const s = window.__game.scene.getScene("Place");
+                if (s.place.card) s.run(() => s.collectCard());
+            });
+            await waitFor(page, notBusy, `card in ${id}`);
+            await page.evaluate(() => {
+                const s = window.__game.scene.getScene("Place");
+                s.run(() => s.talkToHost());
+            });
+            await waitFor(page, (id) => !!JSON.parse(localStorage.getItem("casebound-save") || "{}").results?.[id], `case in ${id}`, 120000, id);
+            await waitFor(page, notBusy, `idle after ${id}`);
+            results[id] = (await page.evaluate(saved)).results[id];
+            console.log(`  ${id.padEnd(16)} ${results[id].total} / 25  (${w.id})`);
+        }
+        await page.evaluate((id) => window.__game.scene.start("Place", { id }), w.hq);
+        await waitFor(page, placeIdle, `${w.id} HQ`, 60000, w.hq);
+        await page.evaluate(() => {
+            const s = window.__game.scene.getScene("Place");
+            s.run(() => s.worldFinale());
+        });
+        await waitFor(page, (id) => (JSON.parse(localStorage.getItem("casebound-save") || "{}").worldsDone ?? []).includes(id), `${w.id} finale`, 120000, w.id);
+        await waitFor(page, notBusy, `idle after ${w.id} finale`);
+    }
+
     await page.evaluate(() => window.__game.scene.start("Place", { id: "doors" }));
     await waitFor(page, () => JSON.parse(localStorage.getItem("casebound-save") || "{}").finaleDone, "finale", 120000);
     await waitFor(page, placeIdle, "ending and rank screen", 60000, "ending");
@@ -245,6 +286,8 @@ async function playthrough(browser, url) {
         [s.detectives?.length === content.districts.length, `${content.districts.length} Driver Detective solves (got ${s.detectives?.length})`],
         [content.districts.every((id) => s.results?.[id]), `a saved result for every district (got ${Object.keys(s.results ?? {}).join(", ")})`],
         [s.finaleDone === true, "finale done"],
+        [content.worlds.every((w) => (s.worldsDone ?? []).includes(w.id)), `every world's finale won (got ${(s.worldsDone ?? []).join(", ")})`],
+        [content.worlds.every((w) => w.places.every((id) => s.results?.[id])), "a saved result for every world case"],
         [log.some((l) => l.startsWith("[table] Casebound: your rank")), "rank screen shown"],
     ];
     for (const r of Object.values(s.results ?? {})) checks.push([r.total >= 0 && r.total <= 25, `score in range (got ${r.total})`]);

@@ -1,9 +1,11 @@
 import Phaser from "phaser";
 import { DISTRICTS, PLACES } from "./casebound/content/places";
+import { WORLDS } from "./casebound/content/worlds";
 import { resetSave } from "./casebound/save";
 import { HubScene } from "./casebound/scenes/HubScene";
 import { IndustryScene } from "./casebound/scenes/IndustryScene";
 import { PlaceScene } from "./casebound/scenes/PlaceScene";
+import { WorldScene } from "./casebound/scenes/WorldScene";
 import { BootScene, TitleScene } from "./casebound/scenes/TitleScene";
 import { registerCaseboundSpeakers } from "./casebound/speakers";
 import { AUTO } from "./casebound/ui";
@@ -20,7 +22,7 @@ const game = new Phaser.Game({
     height: GAME_HEIGHT,
     backgroundColor: "#1b1530",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [BootScene, TitleScene, HubScene, IndustryScene, PlaceScene],
+    scene: [BootScene, TitleScene, HubScene, IndustryScene, WorldScene, PlaceScene],
 });
 
 // Handy for debugging in the browser console: __game.scene.getScenes(true)
@@ -31,6 +33,7 @@ if (AUTO) {
     Object.assign(window, {
         __cbContent: {
             districts: [...DISTRICTS],
+            worlds: Object.values(WORLDS).map((w) => ({ id: w.id, hq: w.hq, places: [...w.places] })),
             cards: Object.values(PLACES).filter((p) => p.card).length,
         },
     });

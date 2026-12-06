@@ -2,6 +2,9 @@ import type { PlaceDef } from "../types";
 import { INDUSTRY_ART } from "./industryArt.generated";
 
 /**
+ * The Undercase's districts. As each industry world is built (content/worlds.ts), its district moves there: the
+ * Greenhouse now lives in Circuit Cove, the Technology world.
+ *
  * Every location: background, where Wren / Gus / the host stand, clickable props, and the two hiding spots for the
  * Framework Card. Coordinates are in the 1280x720 game screen. Characters stand with their feet at y = 705.
  */
@@ -9,7 +12,6 @@ export const DISTRICTS = [
     "margin_market",
     "border_docks",
     "runway_row",
-    "greenhouse",
     "auction_hall",
     "vault",
     "abacus_heights",
@@ -375,6 +377,40 @@ export const PLACES: Record<string, PlaceDef> = {
         },
         doneLines: [["fizz", "Scrap's already down. Lunch was great."]],
     },
+    // ---------- Circuit Cove (the Technology world, content/worlds.ts): The Stack's floors ----------
+    chip_lab: {
+        id: "chip_lab",
+        bg: "room_tech_chip_lab",
+        title: "The Chip Lab",
+        wrenX: 190,
+        gusX: 350,
+        host: { speaker: "moss", key: "char_moss_closed", x: 1040 },
+        caseId: "chip_lab",
+        props: [],
+        doneLines: [["moss", "Fifty dollars a chip. I've framed the clipboard."]],
+    },
+    server_farm: {
+        id: "server_farm",
+        bg: "room_tech_server_farm",
+        title: "The Server Farm",
+        wrenX: 190,
+        gusX: 350,
+        host: { speaker: "plum", key: "char_plum_closed", x: 1050 },
+        caseId: "server_farm",
+        props: [],
+        doneLines: [["plum", "Three startups signed. The servers are humming. So am I."]],
+    },
+    stream_studio: {
+        id: "stream_studio",
+        bg: "room_tech_stream_studio",
+        title: "The Stream Studio",
+        wrenX: 190,
+        gusX: 350,
+        host: { speaker: "reel", key: "char_reel_closed", x: 1040 },
+        caseId: "stream_studio",
+        props: [],
+        doneLines: [["reel", "Fewer shows, bigger hits. The lighthouse is getting a cameo."]],
+    },
     doors: {
         id: "doors",
         bg: "room_skyline_base",
@@ -417,7 +453,7 @@ const INDUSTRY_PLACES: Record<string, { title: string; host: string; bg?: string
     pharma: { title: "Pharmaceutical", host: "helga" },
     pe: { title: "Private Equity & M&A", host: "duke" },
     restaurant: { title: "Restaurant", host: "barnaby" },
-    tech: { title: "Technology", host: "fizz" },
+    tech: { title: "Cove HQ", host: "fizz" }, // Circuit Cove's home base (content/worlds.ts)
     telecom: { title: "Telecommunications", host: "quill" },
     utilities: { title: "Utilities", host: "moss" },
 };

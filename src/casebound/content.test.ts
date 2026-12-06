@@ -16,6 +16,7 @@ import { PICK, PLAYERS } from "./content/players";
 import { BUCKET_PICKS, DRILLS, DRILL_TYPES, pickDrill } from "./content/drills";
 import { parseCase } from "./content/caseFile";
 import { shuffledOrder } from "./rng";
+import { WORLDS, type WorldDef } from "./content/worlds";
 import { caseboundSpeakerDefs } from "./speakerDefs";
 import type { Choice, L } from "./types";
 
@@ -445,4 +446,72 @@ describe("Case Drills", () => {
         const types = DRILL_TYPES.filter((t) => DRILLS.some((d) => d.type === t)).length;
         expect(pickDrill("airline", [], always((profit + 0.5) / types)).industries).toContain("airline");
     });
+});
+
+describe("industry worlds", () => {
+    /** Every dialogue line in a world: its story scenes and the finale's lines and replies. */
+    function worldLines(w: WorldDef): { path: string; line: L }[] {
+        const out: { path: string; line: L }[] = [];
+        const add = (path: string, lines: L[]) => lines.forEach((line, i) => out.push({ path: `${path}[${i}]`, line }));
+        add(`${w.id}.intro`, w.intro);
+        add(`${w.id}.ready`, w.ready);
+        for (const [id, lines] of Object.entries(w.lessons)) add(`${w.id}.lessons.${id}`, lines);
+        add(`${w.id}.finale.intro`, w.finale.intro);
+        add(`${w.id}.finale.outro`, w.finale.outro);
+        w.finale.steps.forEach((s, i) => {
+            add(`${w.id}.finale.steps[${i}].ask`, s.ask);
+            s.options.forEach((o, j) => add(`${w.id}.finale.steps[${i}].options[${j}].reply`, o.reply ?? []));
+        });
+        w.finale.wrap.options.forEach((o, j) => add(`${w.id}.finale.wrap.options[${j}].reply`, o.reply ?? []));
+        return out;
+    }
+
+    for (const w of Object.values(WORLDS)) {
+        describe(w.id, () => {
+            it("opens from a real Industry menu island, and its map is loaded", () => {
+                expect(INDUSTRY_MENU.some((m) => m.id === w.industry), w.industry).toBe(true);
+                expect(IMAGES[w.map], w.map).toBeDefined();
+            });
+
+            it("its HQ is the industry's practice room", () => {
+                expect(PLACES[w.hq]?.formulas, w.hq).toBe(true);
+            });
+
+            it("every case place is a real place with a case, a host and a lesson, and no place is in two worlds", () => {
+                for (const id of w.places) {
+                    expect(PLACES[id]?.caseId && CASES[PLACES[id].caseId!], id).toBeTruthy();
+                    expect(PLACES[id].host, `${id} host`).toBeDefined();
+                    expect(w.lessons[id]?.length, `${id} lesson`).toBeGreaterThan(0);
+                    expect((DISTRICTS as readonly string[]).includes(id), `${id} is still an Undercase district`).toBe(false);
+                    expect(Object.values(WORLDS).filter((o) => o.places.includes(id)).length, `${id} in two worlds`).toBe(1);
+                }
+            });
+
+            it("every place and the HQ has a traced area on the map, inside the 1920x1080 painting", () => {
+                for (const id of [w.hq, ...w.places]) {
+                    const a = w.areas[id];
+                    expect(a, id).toBeDefined();
+                    expect(a.outline.length, `${id} outline`).toBeGreaterThanOrEqual(3);
+                    for (const [x, y] of [...a.outline, a.label]) {
+                        expect(x >= 0 && x <= 1920 && y >= 0 && y <= 1080, `${id} point (${x}, ${y})`).toBe(true);
+                    }
+                }
+            });
+
+            it("every story and finale line has a registered speaker and some text", () => {
+                const bad = worldLines(w)
+                    .filter(({ line }) => !SPEAKERS.has(line[0]) || !line[1]?.trim())
+                    .map(({ path, line }) => `${path}: ${JSON.stringify(line)}`);
+                expect(bad).toEqual([]);
+            });
+
+            it("the finale pitches every case once, and every pitch is answerable with a reply for each wrong answer", () => {
+                expect(w.finale.steps.map((s) => s.caseId).sort()).toEqual(w.places.map((id) => PLACES[id].caseId).sort());
+                for (const s of [...w.finale.steps, w.finale.wrap]) {
+                    expectAnswerable(s.options, `${w.id} finale`, false);
+                    for (const o of s.options.filter((x) => !x.ok)) expect(o.reply?.length, `${w.id} finale: ${o.text}`).toBeGreaterThan(0);
+                }
+            });
+        });
+    }
 });

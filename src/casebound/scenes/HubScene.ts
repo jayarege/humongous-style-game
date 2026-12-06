@@ -4,6 +4,8 @@ import { DISTRICTS, PLACES } from "../content/places";
 import { clearedCount, commit, save } from "../save";
 import { addText, FONT, INK, makeButton, makePanel, toast } from "../ui";
 import { finaleUnlocked, QUIZ_UNLOCK, quizUnlocked, rankTitle } from "./finale";
+import { WORLDS } from "../content/worlds";
+import { worldSolved } from "./WorldScene";
 
 /** The island map's source art is 816 px wide; the game shows it 1280 wide and scrolls up and down. */
 const SRC_W = 816;
@@ -36,8 +38,9 @@ const AREAS: Record<string, { label: [number, number]; outline: [number, number]
         label: [350, 585],
         outline: [[235, 600], [330, 588], [420, 640], [475, 700], [460, 762], [315, 762], [300, 715], [235, 690]],
     },
+    // The Greenhouse moved to Circuit Cove; its glasshouse on the island is now the way to that world.
     greenhouse: {
-        what: "the domed glasshouse",
+        what: "the domed glasshouse: the way to Circuit Cove",
         label: [175, 675],
         outline: [[70, 700], [215, 665], [300, 715], [315, 762], [300, 822], [230, 842], [100, 832], [55, 775]],
     },
@@ -98,6 +101,11 @@ export class HubScene extends Phaser.Scene {
             const status = r ? `★ ${r.total} / 25${s.cards.includes(id) ? "  ·  card" : ""}` : CASES[id].caseType;
             this.area(id, PLACES[id].title, status, r ? 0xd9f5cf : 0xfff6e0);
         }
+        const cove = WORLDS.tech;
+        const coveDone = s.worldsDone.includes(cove.id);
+        this.area("greenhouse", cove.name, coveDone ? "★ Launched" : `Tech world · ${worldSolved(cove)} of ${cove.places.length}`, coveDone ? 0xd9f5cf : 0xdcecff, () =>
+            this.goWorld(cove.id),
+        );
         this.area("lobby", "The Lobby", s.tutorialDone ? "Vending Oracle" : "Start here", 0xfff6e0);
         const doorsStatus = finaleUnlocked()
             ? s.finaleDone
@@ -131,7 +139,7 @@ export class HubScene extends Phaser.Scene {
     }
 
     /** One clickable area: a traced outline that glows on hover, plus a sign with its name and progress. */
-    private area(id: string, name: string, status: string, fill: number): void {
+    private area(id: string, name: string, status: string, fill: number, onClick?: () => void): void {
         const a = AREAS[id];
         const pts = a.outline.map(([x, y]) => new Phaser.Math.Vector2(x * K, y * K));
         const poly = new Phaser.Geom.Polygon(pts);
@@ -180,7 +188,8 @@ export class HubScene extends Phaser.Scene {
         };
         const go = () => {
             if (this.dragged > 8) return;
-            this.go(id);
+            if (onClick) onClick();
+            else this.go(id);
         };
 
         // Hover and click on the area itself, or on its sign.
@@ -211,7 +220,7 @@ export class HubScene extends Phaser.Scene {
         );
         fixed.add(
             this.add
-                .text(640, 52, `${clearedCount()} of 8 cleared  ·  ${total} stars  ·  ${rankTitle(total)}`, { fontFamily: FONT, fontSize: "16px", color: "#fff6e0" })
+                .text(640, 52, `${clearedCount()} of ${DISTRICTS.length} cleared  ·  ${total} stars  ·  ${rankTitle(total)}`, { fontFamily: FONT, fontSize: "16px", color: "#fff6e0" })
                 .setOrigin(0.5, 0),
         );
         makeButton(this, fixed, 1280 - 20 - 190, 720 - 20 - 46, 190, `Card Album  ${cards} / 9`, () => this.album(), { center: true, fontSize: 18, fill: 0xffd23f });
@@ -265,6 +274,12 @@ export class HubScene extends Phaser.Scene {
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Place", { id }));
     }
 
+    private goWorld(world: string): void {
+        if (this.albumOpen) return;
+        this.cameras.main.fadeOut(250, 0, 0, 0);
+        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("World", { world, from: "hub" }));
+    }
+
     private toIndustry(): void {
         if (this.albumOpen) return;
         this.cameras.main.fadeOut(250, 0, 0, 0);
@@ -286,7 +301,8 @@ export class HubScene extends Phaser.Scene {
         const img = this.add.image(x + 28, y, "ui_album").setOrigin(0, 0);
         img.setScale(300 / img.width);
         content.add(img);
-        const order = ["lobby", ...DISTRICTS];
+        // Every place with a Framework Card, wherever it lives now (the Greenhouse's is in Circuit Cove).
+        const order = ["lobby", ...DISTRICTS, ...Object.keys(PLACES).filter((id) => id !== "lobby" && !(DISTRICTS as readonly string[]).includes(id) && PLACES[id].card)];
         const lines = order.map((id) => {
             const place = PLACES[id];
             return s.cards.includes(id) && place.card ? `★ ${place.title}: ${place.card.text}` : `☆ ${place.title}: not found yet`;
