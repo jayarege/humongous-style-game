@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { INDUSTRY_MENU, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { save } from "../save";
+import { worldForIndustry } from "../content/worlds";
 import { FONT, INK, makeButton } from "../ui";
 
 /** The painted menu (art/ui/industry_menu.webp) is 1536 x 1024. It's shown at full height, centred. */
@@ -31,7 +32,10 @@ export class IndustryScene extends Phaser.Scene {
         super("Industry");
     }
 
+    private from: "title" | "hub" = "title";
+
     create(data: { from?: "title" | "hub" }): void {
+        this.from = data?.from ?? "title";
         const back = data?.from === "hub" ? "Hub" : "Title";
         const s = save();
         const ready = new Set(INDUSTRY_ROOMS.map((r) => r.id));
@@ -44,7 +48,7 @@ export class IndustryScene extends Phaser.Scene {
             const bx = COL_X[i % COL_X.length];
             const by = ROW_Y[Math.floor(i / COL_X.length)];
             if (by === undefined) return;
-            this.island(ind.id, ind.name, ind.drills, bx, by, ready.has(ind.id), s.formulaBest[ind.id]);
+            this.island(ind.id, ind.name, ind.drills, bx, by, ready.has(ind.id), s.formulaBest[ind.id], s.stamps.includes(ind.id));
         });
 
         // Hover info strip along the bottom.
@@ -59,13 +63,14 @@ export class IndustryScene extends Phaser.Scene {
         this.cameras.main.fadeIn(250, 0, 0, 0);
     }
 
-    private island(id: string, name: string, drills: string, bx: number, by: number, ready: boolean, best: number | undefined): void {
+    private island(id: string, name: string, drills: string, bx: number, by: number, ready: boolean, best: number | undefined, stamped: boolean): void {
         // Cover the painted badge when the game's state disagrees with the painting.
         const painted = PAINTED_READY.has(id);
         let pill: Phaser.GameObjects.Container | undefined;
         if (ready && !painted) pill = this.badge(sx(bx), sy(by), "PLAY NOW", 0x2f9e44, "#ffffff");
         if (!ready && painted) pill = this.badge(sx(bx), sy(by), "COMING SOON", 0xe8d9b0, INK);
         if (ready && best === ROUND) this.badge(sx(bx + 110), sy(by - 215), "★ 3/3", 0xffd23f, INK, 0.85);
+        if (stamped) this.badge(sx(bx - 108), sy(by - 215), "✦ STAMP", 0xff8f5a, "#ffffff", 0.85).setAngle(-8);
         if (pill && ready) this.tweens.add({ targets: pill, scale: 1.06, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
 
         const x = sx(bx - HIT.left);
@@ -76,7 +81,9 @@ export class IndustryScene extends Phaser.Scene {
         ring.lineStyle(4, ready ? 0xffd23f : 0xb8b0d0, 1).strokeRoundedRect(x, y, w, h, 16);
         const zone = this.add.zone(x, y, w, h).setOrigin(0, 0).setInteractive({ useHandCursor: ready }).setDepth(9);
         if (ready) zone.setData("industry", name);
-        const status = !ready ? "room coming soon" : best === undefined ? "click to play" : `best ${best} / ${ROUND}  ·  click to play`;
+        const status = !ready
+            ? "room coming soon"
+            : [best === undefined ? "" : `Quick Math best ${best} / ${ROUND}`, stamped ? "stamp earned" : "", "click to play"].filter(Boolean).join("  ·  ");
         zone.on("pointerover", () => {
             ring.setAlpha(1);
             this.info?.setText(`${name}  ·  ${drills}  ·  ${status}`);
@@ -98,9 +105,13 @@ export class IndustryScene extends Phaser.Scene {
         return c;
     }
 
+    /** An industry with a world opens its map; the others go straight to their practice room. */
     private go(id: string): void {
+        const world = worldForIndustry(id);
         this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Place", { id }));
+        this.cameras.main.once("camerafadeoutcomplete", () =>
+            world ? this.scene.start("World", { world: world.id, from: this.from }) : this.scene.start("Place", { id }),
+        );
     }
 
     private leave(to: "Hub" | "Title"): void {

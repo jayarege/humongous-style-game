@@ -1,11 +1,12 @@
 import type { PlaceDef } from "../types";
 import { INDUSTRY_ART } from "./industryArt.generated";
+import { WORLDS } from "./worlds";
 
 /**
- * Every location: background, where Wren / Gus / the host stand, clickable props, and the two hiding spots for the
- * Framework Card. Coordinates are in the 1280x720 game screen. Characters stand with their feet at y = 705.
+ * The Undercase's districts, before the industry worlds. A world claims a district by listing it in its `places`
+ * (the Greenhouse is in Circuit Cove); claimed districts leave DISTRICTS below but keep their place and case here.
  */
-export const DISTRICTS = [
+export const ALL_DISTRICTS = [
     "margin_market",
     "border_docks",
     "runway_row",
@@ -14,9 +15,15 @@ export const DISTRICTS = [
     "vault",
     "abacus_heights",
     "foundry",
-] as const;
+];
 
-export type DistrictId = (typeof DISTRICTS)[number];
+/** Districts still in the Undercase (not yet moved into an industry world). */
+export const DISTRICTS: readonly string[] = ALL_DISTRICTS.filter((d) => !Object.values(WORLDS).some((w) => w.places.includes(d)));
+
+/**
+ * Every location: background, where Wren / Gus / the host stand, clickable props, and the two hiding spots for the
+ * Framework Card. Coordinates are in the 1280x720 game screen. Characters stand with their feet at y = 705.
+ */
 
 export const PLACES: Record<string, PlaceDef> = {
     office: {
@@ -161,7 +168,7 @@ export const PLACES: Record<string, PlaceDef> = {
         title: "Runway Row",
         wrenX: 170,
         gusX: 340,
-        host: { speaker: "tug", key: "char_tug_closed", x: 1070 },
+        host: { speaker: "plum", key: "char_plum_closed", x: 1070 },
         caseId: "runway_row",
         exhibit: { x: 640, y: 160 },
         exhibitProp: "departure_board",
@@ -190,7 +197,7 @@ export const PLACES: Record<string, PlaceDef> = {
             b: { x: 560, y: 420, label: "stuck to the departure board" },
             text: "Segment before you set a price.",
         },
-        doneLines: [["tug", "Still got the coin. Haven't needed it once."]],
+        doneLines: [["plum", "Still got the coin. Haven't needed it once."]],
     },
     greenhouse: {
         id: "greenhouse",
@@ -412,12 +419,12 @@ const INDUSTRY_PLACES: Record<string, { title: string; host: string; bg?: string
     finserv: { title: "Financial Services", host: "quill" },
     healthcare: { title: "Healthcare", host: "helga" },
     manufacturing: { title: "Manufacturing", host: "fizz" },
-    media: { title: "Media & Entertainment", host: "tug" },
+    media: { title: "Media & Entertainment", host: "reel" },
     nonprofit: { title: "Non-Profit", host: "barnaby" },
     pharma: { title: "Pharmaceutical", host: "helga" },
     pe: { title: "Private Equity & M&A", host: "duke" },
     restaurant: { title: "Restaurant", host: "barnaby" },
-    tech: { title: "Technology", host: "tug" },
+    tech: { title: "Cove HQ", host: "fizz" }, // Circuit Cove's home base (content/worlds.ts)
     telecom: { title: "Telecommunications", host: "quill" },
     utilities: { title: "Utilities", host: "moss" },
 };
@@ -436,3 +443,5 @@ for (const [id, d] of Object.entries(INDUSTRY_PLACES)) {
     };
 }
 
+// Each industry world's own places. An entry for a world's HQ replaces the practice room made above.
+for (const w of Object.values(WORLDS)) Object.assign(PLACES, w.placeDefs);

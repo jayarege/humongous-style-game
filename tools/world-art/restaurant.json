@@ -1,0 +1,18 @@
+{
+    "world_restaurant_map": {
+        "map": true,
+        "prompt": "high angle view of a giant round white dinner plate floating like an island in a calm bay of blue water, a giant silver knife, fork and spoon lying across the plate cut it into four big wedges like a pie, each wedge holds one small cartoon building far apart from the others: a cozy diner dining room with red booths under a striped awning, a pantry storehouse with flour sacks, crates of tomatoes and a cheese wheel, a takeout delivery window with stacked pizza boxes and a parked delivery scooter, a tall roadside restaurant sign towering over a row of identical tiny copycat restaurants; in the very center of the plate a small round bistro kitchen with a chimney"
+    },
+    "restaurant_dining_room": {
+        "prompt": "cozy 1950s diner dining room with red vinyl booths along the back wall, a long counter with stools, pancake griddle, checkered floor with open space in front"
+    },
+    "restaurant_pantry": {
+        "prompt": "big restaurant pantry and walk-in storeroom with tall shelves of cans, flour sacks, crates of vegetables, hanging pans, a burger patty freezer, open tiled floor in front"
+    },
+    "restaurant_delivery_window": {
+        "prompt": "back of a noodle restaurant kitchen with a takeout pickup window, stacks of takeout boxes and paper bags on a counter, a tablet order screen, parked delivery scooters outside the window, open floor in front"
+    },
+    "restaurant_franchise_sign": {
+        "prompt": "headquarters lobby of a waffle restaurant chain, a giant waffle-shaped sign on the wall, a tabletop model town of many identical little waffle restaurants, potted plants, open polished floor in front"
+    }
+}

@@ -2,8 +2,11 @@
  * Every image Casebound loads, by texture key. Paths are relative so the build works on GitHub Pages.
  * To swap art, replace the file at the same path.
  */
+import { DOOR_BLINKS, PROP_BLINK_HALF, PROP_BLINKS } from "./objectBlinks.generated";
 import { GENERATED_MOUTH_FRAMES } from "./mouthFrames.generated";
+import { BLINK_FRAMES, BLINK_HALF_FRAMES } from "./blinkFrames.generated";
 import { INDUSTRY_ART } from "./content/industryArt.generated";
+import { WORLDS } from "./content/worlds";
 
 const ROOMS = [
     "office_desk",
@@ -20,13 +23,15 @@ const ROOMS = [
     "skyline_base",
     "skyline_top",
     "island_map",
+    // Each industry world's map and rooms (npm run art:world)
+    ...Object.values(WORLDS).flatMap((w) => w.rooms),
     ...INDUSTRY_ART.map((id) => `industry_${id}`),
 ];
 
 /** Characters drawn with closed / half / wide mouth frames. */
-const DRAWN_THREE_FRAME = ["fizz", "moss", "okafor", "quill", "tug"];
+const DRAWN_THREE_FRAME = ["fizz", "moss", "okafor", "quill"];
 /** Characters that start with only a closed frame. They bob while talking until tools/generate-assets.mjs makes their frames. */
-const CLOSED_ONLY = ["wren", "gus", "barnaby", "helga", "duke"];
+const CLOSED_ONLY = ["wren", "gus", "barnaby", "helga", "duke", "reel", "plum"];
 
 const THREE_FRAME = [...DRAWN_THREE_FRAME, ...CLOSED_ONLY.filter((c) => GENERATED_MOUTH_FRAMES.includes(c))];
 const ONE_FRAME = CLOSED_ONLY.filter((c) => !GENERATED_MOUTH_FRAMES.includes(c));
@@ -72,11 +77,19 @@ for (const c of THREE_FRAME) {
     IMAGES[`char_${c}_wide`] = `characters/${c}/${c}-wide.png`;
 }
 for (const c of ONE_FRAME) IMAGES[`char_${c}_closed`] = `characters/${c}/${c}-closed.png`;
+for (const c of BLINK_FRAMES) IMAGES[`char_${c}_blink`] = `characters/${c}/${c}-blink.png`;
+for (const c of BLINK_HALF_FRAMES) IMAGES[`char_${c}_blink_half`] = `characters/${c}/${c}-blink-half.png`;
 for (const s of ["dim", "glow", "gold"]) IMAGES[`blank_${s}`] = `characters/blank_page/blank_page-${s}.png`;
 for (const p of PROPS) IMAGES[`prop_${p}`] = `art/props/${p}.png`;
 for (const t of TALKING_PROPS) {
     IMAGES[`talk_${t}_still`] = `art/props/${t}_still.png`;
     IMAGES[`talk_${t}_talk`] = `art/props/${t}_talk.png`;
+}
+for (const t of PROP_BLINKS) IMAGES[`talk_${t}_blink`] = `art/props/${t}_blink.png`;
+for (const t of PROP_BLINK_HALF) IMAGES[`talk_${t}_blink_half`] = `art/props/${t}_blink_half.png`;
+for (const [d, { half }] of Object.entries(DOOR_BLINKS)) {
+    IMAGES[`door_${d}_blink`] = `art/props/door_${d}_blink.png`;
+    if (half) IMAGES[`door_${d}_blink_half`] = `art/props/door_${d}_blink_half.png`;
 }
 Object.assign(IMAGES, {
     ui_card: "art/props/framework_card.png",

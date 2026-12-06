@@ -93,8 +93,29 @@ export function makeButton(
     };
 }
 
-/** A modal panel: dims the room, swallows clicks, and draws a cream card. Call `layout(height)` once filled. */
-export function makePanel(scene: Phaser.Scene, width = 640) {
+/**
+ * Thrown (as a rejection) when the player closes a choice with its X: leave whatever activity asked. PlaceScene.run
+ * catches it, closes any open panels and puts the room back the way it was. Nothing unfinished is saved.
+ */
+export class Leave extends Error {
+    constructor() {
+        super("left");
+    }
+}
+
+/** Closes every open panel (after the player leaves an activity part-way through). */
+export function closePanels(scene: Phaser.Scene): void {
+    for (const o of [...scene.children.list]) if ((o as Phaser.GameObjects.Container).depth === PANEL_DEPTH) o.destroy();
+}
+
+/** The size of a panel's X, so other top-right buttons (Hint) can make room. */
+export const CLOSE_SIZE = 40;
+
+/**
+ * A modal panel: dims the room, swallows clicks, and draws a cream card. Call `layout(height)` once filled.
+ * With `onClose`, it gets an X in the top-right corner, and Escape does the same.
+ */
+export function makePanel(scene: Phaser.Scene, width = 640, onClose?: () => void) {
     const W = scene.scale.width;
     const H = scene.scale.height;
     const x = (W - width) / 2;
@@ -105,6 +126,33 @@ export function makePanel(scene: Phaser.Scene, width = 640) {
     root.add([dim, bg]);
     const content = scene.add.container(0, 0);
     root.add(content);
+    if (onClose) {
+        const close = () => {
+            // Only the panel on top answers Escape.
+            if (!root.active || !root.visible) return;
+            const panels = scene.children.list.filter((o): o is Phaser.GameObjects.Container => (o as Phaser.GameObjects.Container).depth === PANEL_DEPTH);
+            const top = panels.filter((o) => o.visible).pop();
+            if (top !== root) return;
+            onClose();
+        };
+        const bx = x + width - CLOSE_SIZE - 12;
+        const by = top + 12;
+        const g = scene.add.graphics();
+        const draw = (hover: boolean) => {
+            g.clear();
+            g.fillStyle(hover ? 0xf8c1b8 : 0xffffff, 1).fillRoundedRect(bx, by, CLOSE_SIZE, CLOSE_SIZE, 10);
+            g.lineStyle(3, BORDER, 1).strokeRoundedRect(bx, by, CLOSE_SIZE, CLOSE_SIZE, 10);
+        };
+        draw(false);
+        const t = scene.add.text(bx + CLOSE_SIZE / 2, by + CLOSE_SIZE / 2, "✕", { fontFamily: FONT, fontSize: "22px", fontStyle: "bold", color: INK }).setOrigin(0.5);
+        const hit = scene.add.zone(bx, by, CLOSE_SIZE, CLOSE_SIZE).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+        hit.on("pointerover", () => draw(true));
+        hit.on("pointerout", () => draw(false));
+        hit.on("pointerup", close);
+        scene.input.keyboard?.on("keydown-ESC", close);
+        root.once("destroy", () => scene.input.keyboard?.off("keydown-ESC", close));
+        root.add([g, t, hit]);
+    }
     return {
         root,
         content,
@@ -161,6 +209,31 @@ export interface ChooseOptions {
     width?: number;
     /** Show options in the order given instead of shuffled (for lists where order means something). */
     keepOrder?: boolean;
+    /**
+     * What the X does. "leave" (the default, for choices inside a case, quiz or finale) asks "Leave?" first, then
+     * rejects with Leave. "back" (for menus you can simply back out of) rejects with Leave straight away.
+     */
+    close?: "leave" | "back";
+}
+
+/** Asks whether to leave the activity part-way through. Resolves true to leave. */
+export function confirmLeave(scene: Phaser.Scene): Promise<boolean> {
+    return new Promise((resolve) => {
+        const done = (leave: boolean) => {
+            panel.destroy();
+            resolve(leave);
+        };
+        const panel = makePanel(scene, 520, () => done(false));
+        const { content, x, top, width } = panel;
+        let y = top + 22;
+        y += addText(scene, content, x + 28, y, width - 56 - CLOSE_SIZE, "Leave?", 26, true).height + 8;
+        y += addText(scene, content, x + 28, y, width - 56, "You'll stop here, and this round won't be saved.", 20).height + 18;
+        const bw = (width - 56 - 14) / 2;
+        const stay = makeButton(scene, content, x + 28, y, bw, "Keep going", () => done(false), { center: true, fill: 0xc9f0c0 });
+        makeButton(scene, content, x + 28 + bw + 14, y, bw, "Leave", () => done(true), { center: true });
+        y += stay.height;
+        panel.layout(y - top + 22);
+    });
 }
 
 /** Shows a choice panel. Resolves with the picked option indexes (one, unless `multi`). */
@@ -176,12 +249,21 @@ export function choose(scene: Phaser.Scene, o: ChooseOptions): Promise<number[]>
         autoLog.push(`[choose] ${o.title} -> ${pick.map((i) => o.options[i]).join(" | ")}`);
         return new Promise((r) => scene.time.delayedCall(1, () => r(pick)));
     }
-    return new Promise((resolve) => {
-        const panel = makePanel(scene, o.width ?? 680);
+    return new Promise((resolve, reject) => {
+        const leave = () => {
+            panel.destroy();
+            reject(new Leave());
+        };
+        const panel = makePanel(scene, o.width ?? 680, () => {
+            if (o.close === "back") return leave();
+            // Hidden while asking, and shown again if the player keeps going.
+            panel.root.setVisible(false);
+            void confirmLeave(scene).then((yes) => (yes ? leave() : panel.root.setVisible(true)));
+        });
         const { content, x, top, width } = panel;
         const inner = width - 56;
         let y = top + 22;
-        const title = addText(scene, content, x + 28, y, inner - 90, o.title, 26, true);
+        const title = addText(scene, content, x + 28, y, inner - 90 - CLOSE_SIZE, o.title, 26, true);
         y += title.height + 8;
         if (o.prompt) {
             const p = addText(scene, content, x + 28, y, inner, o.prompt, 20);
@@ -244,7 +326,7 @@ export function choose(scene: Phaser.Scene, o: ChooseOptions): Promise<number[]>
         }
         if (o.onHint) {
             const onHint = o.onHint;
-            const hint = makeButton(scene, content, x + width - 28 - 92, top + 18, 92, "Hint", () => {
+            const hint = makeButton(scene, content, x + width - 28 - 92 - CLOSE_SIZE, top + 18, 92, "Hint", () => {
                 hint.set({ disabled: true });
                 void onHint().then(() => hint.set({ disabled: false }));
             }, { center: true, fontSize: 18, fill: 0xdcecff });
@@ -260,10 +342,13 @@ export function notice(scene: Phaser.Scene, title: string, body: string, button 
         return Promise.resolve();
     }
     return new Promise((resolve) => {
-        const panel = makePanel(scene, width);
+        const panel = makePanel(scene, width, () => {
+            panel.destroy();
+            resolve();
+        });
         const { content, x, top } = panel;
         let y = top + 22;
-        const t = addText(scene, content, x + 28, y, width - 56, title, 26, true);
+        const t = addText(scene, content, x + 28, y, width - 56 - CLOSE_SIZE, title, 26, true);
         y += t.height + 10;
         const b = addText(scene, content, x + 28, y, width - 56, body, 20);
         y += b.height + 18;
@@ -291,10 +376,14 @@ export function tablePanel(
         return Promise.resolve();
     }
     return new Promise((resolve) => {
-        const panel = makePanel(scene, width);
+        // The X is the same as the first (Continue) button, without its extra action.
+        const panel = makePanel(scene, width, () => {
+            panel.destroy();
+            resolve();
+        });
         const { content, x, top } = panel;
         let y = top + 22;
-        y += addText(scene, content, x + 28, y, width - 56, title, 26, true).height + 8;
+        y += addText(scene, content, x + 28, y, width - 56 - CLOSE_SIZE, title, 26, true).height + 8;
         if (header) y += addText(scene, content, x + 28, y, width - 56, header, 21, true).height + 10;
         for (const [label, value] of rows) {
             const a = addText(scene, content, x + 40, y, 210, label, 21);

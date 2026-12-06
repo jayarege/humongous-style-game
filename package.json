@@ -6,6 +6,7 @@
     "description": "Humongous-style point-and-click adventure game. TypeScript + Vite + Phaser 3, runs in the browser.",
     "scripts": {
         "dev": "vite --host",
+        "build:artifact": "vite build --mode artifact --outDir dist-artifact",
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview --host",
         "typecheck": "tsc --noEmit",
@@ -17,7 +18,11 @@
         "art:generate": "node tools/generate-assets.mjs",
         "art:import": "node tools/import-art.mjs",
         "art:mj": "node tools/mj-rooms.mjs",
-        "art:pick": "node tools/pick-art.mjs"
+        "art:pick": "node tools/pick-art.mjs",
+        "art:blink": "node tools/add-blink.mjs",
+        "art:object-faces": "node tools/object-faces.mjs",
+        "art:faces": "node tools/faces.mjs",
+        "art:world": "node tools/world-art.mjs"
     },
     "dependencies": {
         "phaser": "3.90.0"
