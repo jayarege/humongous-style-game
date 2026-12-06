@@ -90,6 +90,8 @@ export interface PlaceDef {
     exhibit?: { x: number; y: number };
     /** A data prop (spreadsheet, gauge) that also opens Driver Detective once the case is solved. */
     exhibitProp?: string;
+    /** Industry Wing rooms: clicking the host starts that room's Quick Math round (content/formulas.ts). */
+    formulas?: boolean;
     /** Lines the host says when clicked after the case is solved. */
     doneLines?: L[];
 }

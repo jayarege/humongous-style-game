@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { CASES } from "../content/cases";
 import { DISTRICTS, PLACES } from "../content/places";
+import { INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { clearedCount, commit, save } from "../save";
 import { addText, FONT, INK, makeButton, makePanel, toast } from "../ui";
 import { finaleUnlocked, QUIZ_UNLOCK, quizUnlocked, rankTitle } from "./finale";
@@ -215,6 +216,7 @@ export class HubScene extends Phaser.Scene {
                 .setOrigin(0.5, 0),
         );
         makeButton(this, fixed, 1280 - 20 - 190, 720 - 20 - 46, 190, `Card Album  ${cards} / 9`, () => this.album(), { center: true, fontSize: 18, fill: 0xffd23f });
+        makeButton(this, fixed, 1280 - 20 - 190 - 12 - 190, 720 - 20 - 46, 190, "Industry Wing", () => this.industryWing(), { center: true, fontSize: 18, fill: 0xdcecff });
         makeButton(this, fixed, 1280 - 20 - 56, 540, 56, "▲", () => this.scrollBy(-360), { center: true, fontSize: 22, fill: 0xfff6e0 });
         makeButton(this, fixed, 1280 - 20 - 56, 598, 56, "▼", () => this.scrollBy(360), { center: true, fontSize: 22, fill: 0xfff6e0 });
         fixed.add(
@@ -262,6 +264,36 @@ export class HubScene extends Phaser.Scene {
     private go(id: string): void {
         this.cameras.main.fadeOut(250, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Place", { id }));
+    }
+
+    /** The Industry Wing: one Quick Math formula room per casebook industry. */
+    private industryWing(): void {
+        if (this.albumOpen) return;
+        const s = save();
+        const panel = makePanel(this, 640);
+        panel.root.setY(this.cameras.main.scrollY);
+        const { content, x, top, width } = panel;
+        let y = top + 20;
+        y += addText(this, content, x + 28, y, width - 56, "Industry Wing: Quick Math", 26, true).height + 6;
+        y += addText(this, content, x + 28, y, width - 56, `Each room asks ${ROUND} formula questions from the casebooks, with real numbers.`, 18).height + 14;
+        this.albumOpen = true;
+        for (const room of INDUSTRY_ROOMS) {
+            const best = s.formulaBest[room.id];
+            const label = best === undefined ? `${room.name}  ·  new` : `${room.name}  ·  best ${best} / ${ROUND}`;
+            const b = makeButton(this, content, x + 28, y, width - 56, label, () => {
+                this.albumOpen = false;
+                panel.destroy();
+                this.go(room.id);
+            }, { fontSize: 20, fill: best === ROUND ? 0xd9f5cf : 0xfff6e0 });
+            y += b.height + 10;
+        }
+        y += addText(this, content, x + 28, y, width - 56, "More industries open as their rooms are painted.", 15).height + 12;
+        const close = makeButton(this, content, x + width / 2 - 100, y, 200, "Close", () => {
+            this.albumOpen = false;
+            panel.destroy();
+        }, { center: true, fill: 0xc9f0c0 });
+        y += close.height;
+        panel.layout(y - top + 22);
     }
 
     private album(): void {

@@ -11,6 +11,7 @@ import { IMAGES } from "./assets";
 import { CASES } from "./content/cases";
 import { BLANK_PROMPTS, GAUGE_REPLAY, GUIDED_DOOR, MYSTERIES, OPEN_DOOR, QUIZ, SCAFFOLDS } from "./content/minigames";
 import { DISTRICTS, PLACES } from "./content/places";
+import { INDUSTRY_ROOMS, ROUND } from "./content/formulas";
 import { shuffledOrder } from "./rng";
 import { caseboundSpeakerDefs } from "./speakerDefs";
 import type { Choice, L } from "./types";
@@ -298,3 +299,28 @@ describe("difficulty", () => {
         expect([...shuffledOrder(5, "x", 1)].sort()).toEqual([0, 1, 2, 3, 4]);
     });
 });
+
+describe("Quick Math (Industry Wing)", () => {
+    it("every industry room is a formula place with a registered host", () => {
+        for (const r of INDUSTRY_ROOMS) {
+            const p = PLACES[r.id];
+            expect(p, r.id).toBeDefined();
+            expect(p.formulas, `${r.id}.formulas`).toBe(true);
+            expect(p.host && SPEAKERS.has(p.host.speaker), `${r.id} host`).toBe(true);
+        }
+    });
+
+    it("every room has enough questions for a round, each with one valid, unique answer", () => {
+        for (const r of INDUSTRY_ROOMS) {
+            expect(r.questions.length, `${r.id}: needs at least ${ROUND} questions`).toBeGreaterThanOrEqual(ROUND);
+            for (const q of r.questions) {
+                const where = `${r.id}: ${q.formula}`;
+                expect(q.options.length, where).toBeGreaterThanOrEqual(3);
+                expect(new Set(q.options).size, `${where}: duplicate options`).toBe(q.options.length);
+                expect(q.answer >= 0 && q.answer < q.options.length, `${where}: answer out of range`).toBe(true);
+                expect(q.explain.length, `${where}: needs worked math`).toBeGreaterThan(20);
+            }
+        }
+    });
+});
+

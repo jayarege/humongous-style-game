@@ -19,6 +19,7 @@ const ROOMS = [
     "skyline_base",
     "skyline_top",
     "island_map",
+    "industry_healthcare",
 ];
 
 /** Characters drawn with closed / half / wide mouth frames. */
