@@ -119,6 +119,25 @@ export function drawExhibit(scene: Phaser.Scene, parent: Phaser.GameObjects.Cont
     return bottom - y;
 }
 
+/** Shows just the exhibit (no options), near the top, while the player types about it. Returns a closer. */
+export function exhibitView(scene: Phaser.Scene, ex: Exhibit): { close: () => void } {
+    const width = 920;
+    const panel = makePanel(scene, width);
+    const { content, x, top } = panel;
+    let y = top + 18;
+    y += addText(scene, content, x + 28, y, width - 56, `Exhibit: ${ex.title}`, 23, true).height + 10;
+    y += drawExhibit(scene, content, ex, x + 28, y, width - 56) + 8;
+    if (ex.note) y += addText(scene, content, x + 28, y, width - 56, ex.note, 15).height + 6;
+    panel.layout(y - top + 14);
+    let open = true;
+    return {
+        close: () => {
+            if (open) panel.destroy();
+            open = false;
+        },
+    };
+}
+
 /** Shows an exhibit with a question under it. Resolves with the picked option's original index. */
 export function exhibitChoice(scene: Phaser.Scene, ex: Exhibit): Promise<number> {
     if (AUTO) {

@@ -8,7 +8,9 @@ import { MYSTERIES } from "../content/minigames";
 import { FAST_SECONDS, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { PICK, PLAYERS } from "../content/players";
 import { BUCKET_PICKS, pickDrill } from "../content/drills";
-import { exhibitChoice } from "../chart";
+import { exhibitChoice, exhibitView } from "../chart";
+import { askTyped, claudeSample, grade, type Step } from "../interviewer";
+import type { Drill } from "../content/drills";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
 import { addText, AUTO, autoLog, choose, CLOSE_SIZE, closePanels, confirmLeave, FONT, Leave, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
@@ -531,6 +533,10 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     /**
      * Case Drill: the room rolls a case type, then plays a five-minute version of a real casebook case of that type:
      * prompt, framework, an exhibit to read (most cases), facts, one math question, recommendation.
+     *
+     * Running as a Claude artifact, the player can answer each step in their own words (typed or spoken) and Claude
+     * grades it as the interviewer, using the case file as its guide. Otherwise, and whenever the player asks for it,
+     * each step is multiple choice.
      */
     async caseDrill(): Promise<void> {
         const p = this.place;
@@ -542,60 +548,118 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             [host, `Case drill! The dice say: ${d.type}.`],
             [host, `This one's ${d.title}, from ${d.book}, page ${d.page}. Five minutes, like the real thing.`],
         ]);
+        const sample = await claudeSample();
+        let claude = false;
+        if (sample) {
+            const [how] = await this.choose({
+                title: "How do you want to answer?",
+                options: ["In my own words: Claude is the interviewer (type or speak)", "Multiple choice"],
+                keepOrder: true,
+            });
+            claude = how === 0;
+        }
         await this.notice(`${d.title} · ${d.type}`, d.prompt, "Got it", 900);
+        /** One step in Claude mode: 0 to 1, or null to fall back to multiple choice. */
+        const talk = (step: Step, title: string, question: string, around?: () => { close: () => void }) =>
+            claude && sample ? this.claudeStep(sample, d, step, title, question, around) : Promise.resolve(null);
 
-        // 1. Framework: pick three buckets.
-        const picked = await this.choose({
-            title: "Lay out your framework",
-            prompt: `Pick the ${BUCKET_PICKS} buckets you'd use.`,
-            options: d.buckets.map((b) => b.text),
-            multi: { min: BUCKET_PICKS, max: BUCKET_PICKS },
-            width: 820,
-        });
-        const good = picked.filter((i) => d.buckets[i].good).length;
-        const decoys = picked.filter((i) => !d.buckets[i].good).map((i) => `✗ ${d.buckets[i].text}\n   ${d.buckets[i].why ?? ""}`);
-        await this.notice(
-            `Framework: ${good} of ${BUCKET_PICKS}`,
-            [...d.buckets.filter((b) => b.good).map((b) => `✓ ${b.text}`), ...(decoys.length ? ["", "Off target:", ...decoys] : [])].join("\n"),
-            "See the data",
-            900,
-        );
+        // 1. Framework.
+        let fw = await talk("framework", "Lay out your framework", "How would you structure this case? Give your buckets, your hypothesis and where you'd start.");
+        if (fw === null) {
+            const picked = await this.choose({
+                title: "Lay out your framework",
+                prompt: `Pick the ${BUCKET_PICKS} buckets you'd use.`,
+                options: d.buckets.map((b) => b.text),
+                multi: { min: BUCKET_PICKS, max: BUCKET_PICKS },
+                width: 820,
+            });
+            const good = picked.filter((i) => d.buckets[i].good).length;
+            const decoys = picked.filter((i) => !d.buckets[i].good).map((i) => `✗ ${d.buckets[i].text}\n   ${d.buckets[i].why ?? ""}`);
+            await this.notice(
+                `Framework: ${good} of ${BUCKET_PICKS}`,
+                [...d.buckets.filter((b) => b.good).map((b) => `✓ ${b.text}`), ...(decoys.length ? ["", "Off target:", ...decoys] : [])].join("\n"),
+                "See the data",
+                900,
+            );
+            fw = good === BUCKET_PICKS ? 1 : 0;
+        }
 
         // 2. The exhibit, if the case has one: read the chart, say what it means.
-        let chartRight: boolean | null = null;
+        let chart: number | null = null;
         if (d.exhibit) {
             const e = d.exhibit;
-            chartRight = (await exhibitChoice(this, e)) === e.answer;
-            await this.notice(chartRight ? "Good read." : `Not quite. ${e.options[e.answer]}`, e.explain, "Next", 900);
+            chart = await talk("exhibit", `Exhibit: ${e.title}`, `${e.q} Say what it means for the client.`, () => exhibitView(this, e));
+            if (chart === null) {
+                const right = (await exhibitChoice(this, e)) === e.answer;
+                await this.notice(right ? "Good read." : `Not quite. ${e.options[e.answer]}`, e.explain, "Next", 900);
+                chart = right ? 1 : 0;
+            }
         }
 
         // 3. The facts, then one math question.
         await this.notice("What the data shows", d.facts.map((f) => `• ${f}`).join("\n\n"), "Do the math", 900);
-        const [m] = await this.choose({ title: "The math", prompt: d.math.q, options: d.math.options, width: 760 });
-        const mathRight = m === d.math.answer;
-        await this.notice(mathRight ? "Right!" : `Not quite. It's ${d.math.options[d.math.answer]}.`, d.math.explain, "Recommend", 900);
+        let math = await talk("math", "The math", `${d.math.q} Walk me through how you get there.`);
+        if (math === null) {
+            const [m] = await this.choose({ title: "The math", prompt: d.math.q, options: d.math.options, width: 760 });
+            const right = m === d.math.answer;
+            await this.notice(right ? "Right!" : `Not quite. It's ${d.math.options[d.math.answer]}.`, d.math.explain, "Recommend", 900);
+            math = right ? 1 : 0;
+        }
 
         // 4. The recommendation.
-        const [c] = await this.choose({ title: "Your recommendation", prompt: "The CEO walks in. What do you tell them?", options: d.close.options, width: 820 });
-        const closeRight = c === d.close.answer;
-        await this.notice(closeRight ? "That's the call." : "Not the strongest answer.", `${closeRight ? "" : `Best answer: ${d.close.options[d.close.answer]}\n\n`}${d.close.explain}`, "Next", 900);
+        let close = await talk("recommendation", "Your recommendation", "The CEO walks in. What do you recommend? Lead with the answer, give your reasons, then risks and next steps.");
+        if (close === null) {
+            const [c] = await this.choose({ title: "Your recommendation", prompt: "The CEO walks in. What do you tell them?", options: d.close.options, width: 820 });
+            const right = c === d.close.answer;
+            await this.notice(right ? "That's the call." : "Not the strongest answer.", `${right ? "" : `Best answer: ${d.close.options[d.close.answer]}\n\n`}${d.close.explain}`, "Next", 900);
+            close = right ? 1 : 0;
+        }
 
-        const parts: [string, boolean][] = [
-            ["Framework", good === BUCKET_PICKS],
-            ...(chartRight === null ? [] : [["Chart", chartRight] as [string, boolean]]),
-            ["Math", mathRight],
-            ["Recommendation", closeRight],
-        ];
-        const score = parts.filter((x) => x[1]).length;
+        const parts: [string, number][] = [["Framework", fw], ...(chart === null ? [] : [["Chart", chart] as [string, number]]), ["Math", math], ["Recommendation", close]];
+        const score = parts.reduce((n, x) => n + x[1], 0);
         if (s.drillBest[d.id] === undefined || score > s.drillBest[d.id]) s.drillBest[d.id] = score;
         commit();
+        const mark = (v: number) => (v >= 1 ? "✓" : v > 0 ? "½" : "✗");
         await this.notice(
             `Case drill: ${score} of ${parts.length}`,
-            `${parts.map(([n, ok]) => `${n} ${ok ? "✓" : "✗"}`).join("   ")}\n\nFor the full case with every exhibit, practice it live with a partner: ${d.book}, page ${d.page}.`,
+            `${parts.map(([n, v]) => `${n} ${mark(v)}`).join("   ")}\n\nFor the full case with every exhibit, practice it live with a partner: ${d.book}, page ${d.page}.`,
             "Done",
             900,
         );
         toast(this, `Case drill: ${score} / ${parts.length}`);
+    }
+
+    /**
+     * One Claude-graded step: the player answers in their own words, Claude grades it against the case file, and a
+     * partly-there answer gets one follow-up. Returns 0, 0.5 or 1, or null if the player switched to multiple choice
+     * or Claude couldn't answer.
+     */
+    private async claudeStep(sample: NonNullable<Awaited<ReturnType<typeof claudeSample>>>, d: Drill, step: Step, title: string, question: string, around?: () => { close: () => void }): Promise<number | null> {
+        const view = around?.();
+        try {
+            const answer = await askTyped({ title, question, confirmLeave: () => confirmLeave(this) });
+            if (answer === null) return null;
+            toast(this, "Claude is reading your answer...");
+            let v = await grade(sample, d, step, question, answer);
+            if (v.score === 1 && v.followUp) {
+                view?.close();
+                await this.notice("Claude", v.feedback, "Answer it", 900);
+                const again = await askTyped({ title: "Follow-up", question: v.followUp, confirmLeave: () => confirmLeave(this) });
+                if (again !== null) {
+                    toast(this, "Claude is reading your answer...");
+                    v = await grade(sample, d, step, v.followUp, again, [`Question: ${question}`, `Answer: ${answer}`, `Interviewer: ${v.feedback} ${v.followUp}`]);
+                }
+            }
+            view?.close();
+            await this.notice(v.score === 2 ? "Strong answer." : v.score === 1 ? "Partly there." : "Not there yet.", v.feedback, "Next", 900);
+            return v.score / 2;
+        } catch {
+            view?.close();
+            await this.notice("Claude couldn't answer", "Something went wrong reaching Claude, so this step is multiple choice.", "OK", 900);
+            return null;
+        } finally {
+            view?.close();
+        }
     }
 
     async showResult(title: string, r: CaseResult): Promise<void> {
