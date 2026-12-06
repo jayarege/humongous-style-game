@@ -125,6 +125,21 @@ async function industry(browser, url) {
         return tile.getData("industry");
     });
     if (!ready) throw new Error("no playable industry tile");
+    // An industry with a world opens its map first: click the HQ's sign to reach the practice room.
+    await waitFor(page, () => window.__game.scene.isActive("World") || window.__game.scene.isActive("Place"), `${ready} world or room`);
+    if (await page.evaluate(() => window.__game.scene.isActive("World"))) {
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${OUT}/industry-world.png` });
+        const sign = await page.evaluate(() => {
+            const w = window.__game.scene.getScene("World");
+            const p = w.signAt(w.world.hq);
+            const r = window.__game.canvas.getBoundingClientRect();
+            const k = r.width / 1280;
+            return p ? { x: r.left + p.x * k, y: r.top + p.y * k } : null;
+        });
+        if (!sign) throw new Error(`no HQ sign on the ${ready} world map`);
+        await page.mouse.click(sign.x, sign.y);
+    }
     await waitFor(page, () => window.__game.scene.isActive("Place") && window.__game.scene.getScene("Place").place?.formulas, `${ready} room`);
     const id = await page.evaluate(() => window.__game.scene.getScene("Place").place.id);
     await waitFor(page, placeIdle, `${id} idle`, 60000, id);
@@ -160,7 +175,7 @@ async function playthrough(browser, url) {
     await page.reload();
     await waitFor(page, () => window.__game?.scene.isActive("Title"), "title screen");
     const content = await page.evaluate(() => window.__cbContent);
-    if (!content?.districts?.length) throw new Error("the game did not report its content in test mode");
+    if (!content?.districts || !content.worlds?.length) throw new Error("the game did not report its content in test mode");
 
     await page.evaluate(() => window.__game.scene.getScene("Title").begin());
     await waitFor(page, () => JSON.parse(localStorage.getItem("casebound-save") || "{}").introDone, "intro");
