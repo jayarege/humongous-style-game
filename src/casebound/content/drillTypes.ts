@@ -57,6 +57,8 @@ export interface Drill {
     exhibit?: Exhibit;
     math: DrillChoice & { q: string };
     close: DrillChoice;
+    /** The whole case file: Claude's interviewer guide when answers are typed. */
+    guide?: string;
 }
 
 export const BUCKET_PICKS = 3;

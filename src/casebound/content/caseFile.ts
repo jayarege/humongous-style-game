@@ -166,6 +166,7 @@ export function parseCase(src: string, path = "case"): Drill {
             ...(exhibit ? { exhibit } : {}),
             math: { q: labeled(math.lines, "Ask") ?? "", ...choice(checklist(math.lines), "Math"), explain: labeled(math.lines, "Work") ?? "" },
             close: { ...choice(checklist(rec.lines), "Recommendation"), explain: labeled(rec.lines, "Why") ?? "" },
+            guide: src,
         };
         if (!drill.id || !drill.title) throw new CaseFileError("the header needs id and title");
         return drill;
