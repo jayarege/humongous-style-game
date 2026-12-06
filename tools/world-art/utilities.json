@@ -1,0 +1,18 @@
+{
+    "world_utilities_map": {
+        "map": true,
+        "prompt": "bird's-eye view of a little cartoon valley town on a sunny afternoon, one winding line of wooden power poles and a blue water pipe run side by side downhill in a big zigzag from the top left to the bottom right, linking five separate spots spread far apart on green grass: top left a power plant with a big cooling tower, upper right a fenced electrical substation yard full of transformers, middle left a tall water tower on stilts beside a little pump house, middle right a white town hall with a dome topped by a giant golden balance scale, bottom right a row of cozy cottages with solar panels on their roofs, a creek flowing down the valley"
+    },
+    "utilities_substation": {
+        "prompt": "inside a fenced electrical substation yard at sunset, big humming transformers, insulators, thick cables, a small control hut and a heat-wave shimmer"
+    },
+    "utilities_water_tower": {
+        "prompt": "inside a water pumping station at the foot of a water tower, big blue pipes, valves, pressure gauges, a leaky pipe dripping into buckets"
+    },
+    "utilities_hearing_room": {
+        "prompt": "small town hall hearing room with a raised wooden bench, a giant brass balance scale, rows of benches and tall arched windows"
+    },
+    "utilities_solar_street": {
+        "prompt": "cozy cottage living room with a big electric meter on the wall, a home battery box, a window showing solar panels on neighbors' roofs"
+    }
+}
