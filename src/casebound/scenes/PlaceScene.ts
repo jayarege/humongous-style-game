@@ -6,11 +6,13 @@ import { CASES } from "../content/cases";
 import { DISTRICTS, PLACES } from "../content/places";
 import { MYSTERIES } from "../content/minigames";
 import { FAST_SECONDS, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
+import { PICK, PLAYERS } from "../content/players";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
 import { addText, AUTO, autoLog, choose, FONT, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
 import { runDoors, runRooftop, runEnding } from "./finale";
 import { rand } from "../rng";
+import { bringToLife } from "../alive";
 
 type Img = Phaser.GameObjects.Image;
 
@@ -25,6 +27,7 @@ const HOST_NAMES: Record<string, string> = {
     okafor: "Okafor",
     moss: "Moss",
     fizz: "Fizz",
+    reel: "Reel",
 };
 
 /**
@@ -82,11 +85,15 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         }
         this.wren = this.add.image(p.wrenX, FEET, "char_wren_closed").setOrigin(0.5, 1).setScale(0.5).setDepth(6);
         this.gus = p.gusX !== undefined ? this.add.image(p.gusX, FEET, "char_gus_closed").setOrigin(0.5, 1).setScale(0.36).setDepth(6) : undefined;
+        // Idle life: breathing, a faint sway and blinking (where an eyes-closed frame exists).
+        bringToLife(this, this.wren, "wren");
+        if (this.gus) bringToLife(this, this.gus, "gus");
+        if (this.host && p.host?.key.startsWith("char_")) bringToLife(this, this.host, p.host.speaker);
 
         // Every speaker gets a binding, so a stale sprite from the last room never flaps.
         bindSpeaker(this, "wren", () => this.wren);
         bindSpeaker(this, "gus", () => this.gus);
-        for (const id of ["oracle", "barnaby", "helga", "tug", "quill", "duke", "okafor", "moss", "fizz"]) {
+        for (const id of ["oracle", "barnaby", "helga", "tug", "quill", "duke", "okafor", "moss", "fizz", "reel"]) {
             bindSpeaker(this, id, () => (p.host?.speaker === id ? this.host : undefined));
         }
         bindSpeaker(this, "blank", () => this.blank);
@@ -331,7 +338,19 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
 
     private async talkToHost(): Promise<void> {
         const p = this.place;
-        if (p.formulas) return this.quickMath();
+        if (p.formulas) {
+            if (!PLAYERS[p.id]) return this.quickMath();
+            const s = save();
+            const [pick] = await this.choose({
+                title: "What do you want to play?",
+                options: [
+                    `Quick Math: ${ROUND} formula questions${s.formulaBest[p.id] !== undefined ? ` (best ${s.formulaBest[p.id]} / ${ROUND})` : ""}`,
+                    `Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`,
+                ],
+                keepOrder: true,
+            });
+            return pick === 0 ? this.quickMath() : this.whoDoesWhat();
+        }
         const c = p.caseId ? CASES[p.caseId] : undefined;
         if (!c) return;
         const s = save();
@@ -399,6 +418,57 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         };
         await this.talk([[host, `${right} of ${ROUND}, with ${fast} speed star${fast === 1 ? "" : "s"}. ${verdict[right] ?? ""}`]]);
         toast(this, `Quick Math: ${right} / ${ROUND}`);
+    }
+
+    /** Who Does What: name the players, brainstorm what each controls, then earn the island stamp. */
+    private async whoDoesWhat(): Promise<void> {
+        const p = this.place;
+        const round = PLAYERS[p.id];
+        if (!round || !p.host) return;
+        const host = p.host.speaker;
+        const asHost = (ls: readonly L[]): L[] => ls.map(([s, t]) => [s === "host" ? host : s, t] as const);
+        await this.talk([["narrator", `Something landed on Wren's desk by mistake: ${round.item}.`], ...asHost(round.setup)]);
+
+        // 1. Who does what: retry until right; the real names are the reward.
+        let clean = 0;
+        for (const [i, r] of round.roles.entries()) {
+            const tried = new Set<number>();
+            for (;;) {
+                const [pick] = await this.choose({ title: `Who does what? ${i + 1} of ${round.roles.length}`, prompt: r.q, options: r.options, disabled: tried });
+                if (pick === r.answer) break;
+                tried.add(pick);
+                await this.talk([["gus", "Not that one. Think about who actually does that job, day to day."]]);
+            }
+            if (tried.size === 0) clean++;
+            await this.notice(tried.size === 0 ? "Right!" : "Got it.", `In real life: ${r.reveal}`, "Next");
+        }
+
+        // 2. Gus's brainstorm: pick the good ideas, then see which the company controls and which need a partner.
+        const ideas = round.brainstorm.ideas;
+        const picked = await this.choose({ title: "Gus's brainstorm", prompt: round.brainstorm.prompt, options: ideas.map((x) => x.text), multi: { min: PICK, max: PICK }, width: 760 });
+        const hits = picked.filter((i) => ideas[i].good).length;
+        const tag = (x: (typeof ideas)[number]) => (x.who === "partner" ? "needs a partner" : "the company controls this");
+        const goodList = ideas.filter((x) => x.good).map((x) => `✓ ${x.text} (${tag(x)})`);
+        const misses = picked.filter((i) => !ideas[i].good).map((i) => `✗ ${ideas[i].text}`);
+        await this.notice(
+            `Brainstorm: ${hits} of ${PICK}`,
+            [...goodList, ...(misses.length ? ["", "Off target:", ...misses] : [])].join("\n"),
+            "Next",
+        );
+        await this.talk([["gus", hits === PICK ? "Perfect board. And notice which moves need a partner. Interviewers love that split." : "The best ideas split into what the company controls and what needs a partner. Say that split out loud in a case."]]);
+
+        // 3. The island stamp: a company the player hasn't seen yet.
+        const st = round.stamp;
+        await this.talk([[host, `Last one, for the stamp. ${st.company} ${st.about}`]]);
+        const [role] = await this.choose({ title: `Island stamp: ${st.company}`, prompt: "What's its role?", options: st.role.options });
+        const [peer] = await this.choose({ title: `Island stamp: ${st.company}`, prompt: "Which company does the same job?", options: st.peer.options });
+        const earned = role === st.role.answer && peer === st.peer.answer;
+        const s = save();
+        if (earned && !s.stamps.includes(p.id)) s.stamps.push(p.id);
+        commit();
+        await this.notice(earned ? "Stamp earned!" : "No stamp this time.", st.explain, "Next");
+        await this.notice("Say it in an interview", `"${round.line}"`, "Done");
+        toast(this, `Who Does What: ${clean} of ${round.roles.length} first try, brainstorm ${hits}/${PICK}${earned ? ", stamp earned" : ""}`);
     }
 
     async showResult(title: string, r: CaseResult): Promise<void> {

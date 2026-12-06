@@ -12,6 +12,7 @@ import { CASES } from "./content/cases";
 import { BLANK_PROMPTS, GAUGE_REPLAY, GUIDED_DOOR, MYSTERIES, OPEN_DOOR, QUIZ, SCAFFOLDS } from "./content/minigames";
 import { DISTRICTS, PLACES } from "./content/places";
 import { INDUSTRY_MENU, INDUSTRY_ROOMS, QUESTIONS, ROUND } from "./content/formulas";
+import { PICK, PLAYERS } from "./content/players";
 import { shuffledOrder } from "./rng";
 import { caseboundSpeakerDefs } from "./speakerDefs";
 import type { Choice, L } from "./types";
@@ -330,5 +331,45 @@ describe("Quick Math (Industry Wing)", () => {
             }
         }
     });
+});
+
+describe("Who Does What (Industry Practice)", () => {
+    const menu = INDUSTRY_MENU.map((m) => m.id);
+    it("every industry on the menu has a round, and every round is on the menu", () => {
+        for (const id of menu) expect(PLAYERS[id], id).toBeDefined();
+        for (const id of Object.keys(PLAYERS)) expect(menu, id).toContain(id);
+    });
+
+    for (const [id, r] of Object.entries(PLAYERS)) {
+        describe(id, () => {
+            it("setup lines have real speakers", () => {
+                for (const [s, t] of r.setup) {
+                    expect(s === "host" || SPEAKERS.has(s), `${id} speaker ${s}`).toBe(true);
+                    expect(t.trim().length).toBeGreaterThan(0);
+                }
+            });
+            it("role matches each have one valid answer and a reveal", () => {
+                expect(r.roles.length).toBeGreaterThanOrEqual(3);
+                for (const m of r.roles) {
+                    expect(new Set(m.options).size, m.q).toBe(m.options.length);
+                    expect(m.answer >= 0 && m.answer < m.options.length, m.q).toBe(true);
+                    expect(m.reveal.length, m.q).toBeGreaterThan(10);
+                }
+            });
+            it(`brainstorm has exactly ${PICK} good ideas, each tagged controls or partner, plus decoys`, () => {
+                const good = r.brainstorm.ideas.filter((x) => x.good);
+                expect(good.length).toBe(PICK);
+                for (const g of good) expect(["controls", "partner"]).toContain(g.who);
+                expect(r.brainstorm.ideas.length).toBeGreaterThan(PICK);
+            });
+            it("stamp answers are in range and the stamp company is new to this round", () => {
+                const { role, peer } = r.stamp;
+                expect(role.answer >= 0 && role.answer < role.options.length).toBe(true);
+                expect(peer.answer >= 0 && peer.answer < peer.options.length).toBe(true);
+                const revealed = r.roles.map((m) => m.reveal).join(" ");
+                expect(revealed.includes(r.stamp.company), `${r.stamp.company} is already revealed in the roles`).toBe(false);
+            });
+        });
+    }
 });
 

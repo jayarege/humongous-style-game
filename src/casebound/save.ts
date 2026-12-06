@@ -20,6 +20,8 @@ export interface SaveData {
     quizBest: number;
     /** Industry Wing: best Quick Math score per room id (out of 3). */
     formulaBest: Record<string, number>;
+    /** Industry Practice: islands whose Who Does What stamp was earned. */
+    stamps: string[];
     finaleDone: boolean;
     unlockAll: boolean;
 }
@@ -38,6 +40,7 @@ function fresh(): SaveData {
         quizCorrect: [],
         quizBest: 0,
         formulaBest: {},
+        stamps: [],
         finaleDone: false,
         unlockAll: false,
     };

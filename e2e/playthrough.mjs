@@ -130,9 +130,18 @@ async function industry(browser, url) {
     await waitFor(page, placeIdle, `${id} idle`, 60000, id);
     await page.evaluate(() => {
         const s = window.__game.scene.getScene("Place");
-        s.run(() => s.talkToHost());
+        s.run(() => s.quickMath());
     });
     await waitFor(page, (id) => JSON.parse(localStorage.getItem("casebound-save") || "{}").formulaBest?.[id] !== undefined, "Quick Math score saved", 60000, id);
+    await waitFor(page, placeIdle, `${id} idle after Quick Math`, 60000, id);
+    // Who Does What: roles, brainstorm and stamp all the way through.
+    await page.evaluate(() => {
+        const s = window.__game.scene.getScene("Place");
+        s.run(() => s.whoDoesWhat());
+    });
+    await waitFor(page, placeIdle, `${id} idle after Who Does What`, 60000, id);
+    const log = await page.evaluate(() => window.__cbLog ?? []);
+    if (!log.some((l) => l.includes("Say it in an interview"))) throw new Error("Who Does What did not reach its interview line");
     await page.close();
     return errors;
 }
