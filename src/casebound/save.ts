@@ -1,5 +1,6 @@
 import type { CaseResult } from "./types";
 import { rand } from "./rng";
+import { DISTRICTS } from "./content/places";
 
 /**
  * Casebound's progress, saved in this browser. Saving can fail (private windows, blocked storage);
@@ -26,6 +27,10 @@ export interface SaveData {
     drillBest: Record<string, number>;
     finaleDone: boolean;
     unlockAll: boolean;
+    /** Industry worlds: story scenes already seen, as "<world>:intro", "<world>:<place>" (its lesson) or "<world>:ready". */
+    worldSeen: string[];
+    /** Industry worlds whose finale was won. */
+    worldsDone: string[];
 }
 
 const KEY = "casebound-save";
@@ -46,6 +51,8 @@ function fresh(): SaveData {
         drillBest: {},
         finaleDone: false,
         unlockAll: false,
+        worldSeen: [],
+        worldsDone: [],
     };
 }
 
@@ -89,6 +96,12 @@ export function cardSpot(placeId: string): 0 | 1 {
     return data.cardSpots[placeId];
 }
 
+/** Undercase districts cleared. Cases in the industry worlds count toward their own world, not this. */
 export function clearedCount(): number {
-    return Object.keys(data.results).length;
+    return DISTRICTS.filter((d) => data.results[d]).length;
+}
+
+/** Cases solved anywhere (Undercase districts and industry worlds), not counting the Lobby's practice case. */
+export function casesSolved(): number {
+    return Object.keys(data.results).filter((id) => id !== "lobby").length;
 }

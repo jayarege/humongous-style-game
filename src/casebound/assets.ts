@@ -6,6 +6,7 @@ import { DOOR_BLINKS, PROP_BLINK_HALF, PROP_BLINKS } from "./objectBlinks.genera
 import { GENERATED_MOUTH_FRAMES } from "./mouthFrames.generated";
 import { BLINK_FRAMES, BLINK_HALF_FRAMES } from "./blinkFrames.generated";
 import { INDUSTRY_ART } from "./content/industryArt.generated";
+import { WORLDS } from "./content/worlds";
 
 const ROOMS = [
     "office_desk",
@@ -22,6 +23,8 @@ const ROOMS = [
     "skyline_base",
     "skyline_top",
     "island_map",
+    // Each industry world's map and rooms (npm run art:world)
+    ...Object.values(WORLDS).flatMap((w) => w.rooms),
     ...INDUSTRY_ART.map((id) => `industry_${id}`),
 ];
 

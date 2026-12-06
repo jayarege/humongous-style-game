@@ -1,0 +1,15 @@
+{
+    "world_pe_map": {
+        "map": true,
+        "prompt": "bird's-eye view of a round green island in a turquoise bay, one big oval toy railway track loops all the way around the island like a racetrack with a little red steam train on it, four small stations sit evenly spaced on the loop and clearly apart: top-left a grand auction house with white columns and a giant wooden gavel on its roof, top-right a huge round steel bank vault door set into a rocky hill with gold coins spilling out, bottom-right a busy fix-it workshop barn with a crane, big gears, ladders and paint cans, bottom-left a wooden harbor pier with a cargo ship and a big gift-wrapped crate being loaded, in the very middle of the loop a cozy round station house with a clock tower on an open lawn, wide grass between every building"
+    },
+    "pe_station": {
+        "prompt": "interior of a cozy round railway station house with a big ticket window, a wall-sized map of a looping train track, a large station clock, luggage carts and wooden benches along the back wall, open wooden floor"
+    },
+    "pe_workshop": {
+        "prompt": "interior of a big cheerful fix-it workshop barn with workbenches, hanging tools, gears, a small crane hook, paint cans and a half-repaired bakery shop front being rebuilt in the background, open floor in front"
+    },
+    "pe_exit_dock": {
+        "prompt": "wooden harbor dock at sunset with a cargo ship moored behind, a big gift-wrapped crate on a crane hook, coiled ropes, barrels and a lighthouse in the distance, wide open plank floor in front"
+    }
+}

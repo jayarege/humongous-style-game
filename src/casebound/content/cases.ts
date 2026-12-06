@@ -1,4 +1,5 @@
 import type { CaseData } from "../types";
+import { WORLDS } from "./worlds";
 
 /**
  * Every case, written from docs/casebound-case-framework-script.md (Option A of each district).
@@ -1080,4 +1081,6 @@ export const CASES: Record<string, CaseData> = {
     vault,
     abacus_heights: abacusHeights,
     foundry,
+    // Each industry world's own cases (content/worlds/).
+    ...Object.assign({}, ...Object.values(WORLDS).map((w) => w.cases)),
 };

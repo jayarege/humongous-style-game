@@ -1,0 +1,18 @@
+{
+    "world_media_map": {
+        "map": true,
+        "prompt": "bird's-eye view of a sunny cartoon valley with a giant old movie projector on a hill at the far left, and an enormous strip of movie film unrolling out of it like a long winding road across the whole valley in a big S-curve to the right, with sprocket holes along both edges, and four huge square film frames spaced far apart along the strip, each frame a little scene seen from above: first a film sound stage with cameras, lights and a green screen, second a grand movie palace theater with a glowing marquee and giant popcorn, third a TV broadcast station with a tall antenna tower and a giant television, last a toy shop with a fairy-tale castle and a roller coaster"
+    },
+    "media_sound_stage": {
+        "prompt": "inside a movie studio sound stage with a big painted castle backdrop, film cameras on tripods, spotlights on stands, a director's chair and a clapperboard, wide open wooden floor"
+    },
+    "media_movie_palace": {
+        "prompt": "grand old movie theater lobby with red carpet, a glowing concession stand with popcorn machines and soda fountains, movie posters in gold frames and velvet ropes, wide open floor"
+    },
+    "media_tv_tower": {
+        "prompt": "television station control room with a wall of glowing TV monitors, an on-air light, a mixing desk with many buttons, and a cozy talk-show couch set, wide open floor"
+    },
+    "media_toy_castle": {
+        "prompt": "toy and theme park gift shop shaped like a castle hall, shelves of plush cartoon character toys, a spinning carousel horse, balloons and a little train track around the room, wide open floor"
+    }
+}

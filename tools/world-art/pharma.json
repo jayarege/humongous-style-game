@@ -1,0 +1,18 @@
+{
+    "world_pharma_map": {
+        "map": true,
+        "prompt": "storybook board-game map seen from high above, a winding blue river zigzags like a game path across a green valley from a small lake at the top left down to the bottom right edge, where it plunges off a tall rocky cliff as a waterfall into the sea; along the river in order, spaced far apart: a glass laboratory by the lake with many tiny white boats, three small stone lock gates in a row, a red-roofed cottage with a waterwheel, a red covered wooden bridge, and the waterfall cliff with grey boats on the sea below"
+    },
+    "pharma_discovery_spring": {
+        "prompt": "cozy mountain science lab cabin beside a bubbling spring, shelves of beakers and bubbling flasks, a little wooden dock with tiny pill-capsule-shaped boats, wide open wooden floor in the foreground"
+    },
+    "pharma_trial_locks": {
+        "prompt": "riverside canal lock control deck with big brass wheels and levers, a chalkboard of tally marks, tall wooden lock gates and stone steps of water behind, wide open stone floor in the foreground"
+    },
+    "pharma_toll_bridge": {
+        "prompt": "inside a covered wooden toll bridge over a river, a toll booth window, a big brass cash register, stacks of ledgers and piggy banks, wide open plank floor in the foreground"
+    },
+    "pharma_patent_cliff": {
+        "prompt": "cliff-top lookout beside a huge waterfall pouring into the sea, a fancy velvet podium with a brass telescope, many small identical grey boats waiting on the sea far below, wide open grassy ledge in the foreground"
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "world_finserv_map": {
+        "map": true,
+        "prompt": "wide bird's-eye view of a green cartoon valley at dusk with one long winding river of shining gold coins instead of water, flowing in a big S-curve from a waterfall at the top left down to a little harbor at the bottom right, five separate landmarks far apart along the river with grass between them: at the waterfall a cozy stone counting house with lit windows, a wooden covered toll bridge crossing the coin river with a toll booth, a huge stone dam holding back a round reservoir lake of gold coins with a big waterwheel, a round pond sheltered under a giant red and white striped umbrella, and an orchard of little trees with gold coins growing as fruit beside a windmill"
+    },
+    "finserv_toll_bridge": {
+        "prompt": "inside a cozy wooden covered bridge toll booth at night, a toll counter with a tiny coin chute and a ticking card reader, lanterns on the beams, wide open plank floor"
+    },
+    "finserv_deposit_dam": {
+        "prompt": "inside a stone dam built as a bank vault at night, a giant round vault door, pipes pouring gold coins into a big glass tank, a huge wooden waterwheel turning, wide open stone floor"
+    },
+    "finserv_rainy_pond": {
+        "prompt": "insurance office at night under a giant striped umbrella roof beside a pond, a big jar of pooled coins, rain boots and spare umbrellas on hooks, a claims desk, wide open wooden deck floor"
+    },
+    "finserv_coin_orchard": {
+        "prompt": "inside a cozy windmill greenhouse at night with little potted trees growing gold coins as fruit, watering cans, a tall ledger on a stand, wide open brick floor"
+    }
+}

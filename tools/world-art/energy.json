@@ -1,0 +1,18 @@
+{
+    "world_energy_map": {
+        "map": true,
+        "prompt": "high bird's-eye view adventure map, like a board game, of one big fat shiny silver oil pipeline (a pipe, not a road) that zigzags across a sunny landscape connecting five separate landmarks spread far apart: top left corner an offshore oil drilling platform alone in a blue sea, bottom left a small pump station with giant red valve wheels in a sandy desert canyon, center a big oil refinery with round white storage tanks and chimneys, bottom right a bright little roadside gas station with a canopy over fuel pumps and a snack shop, top right a wind farm of tall white wind turbines on green hills, lots of open empty land between the landmarks"
+    },
+    "energy_oil_rig": {
+        "prompt": "deck of an offshore oil drilling platform at sea, a tall steel derrick tower, drill pipes, yellow railings, open metal deck floor, ocean and sky behind"
+    },
+    "energy_pump_station": {
+        "prompt": "pipeline pump station in a desert canyon, giant silver pipes with big red valve wheels and pressure gauges, a little control shed, open sandy ground in front"
+    },
+    "energy_gas_station": {
+        "prompt": "roadside gas station forecourt with colorful fuel pumps under a canopy and a cozy convenience snack shop with glowing windows, open paved forecourt in front"
+    },
+    "energy_wind_farm": {
+        "prompt": "grassy hilltop wind farm with tall white wind turbines and rows of solar panels, a small maintenance hut, open grassy ground in front, big sky"
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "world_manufacturing_map": {
+        "map": true,
+        "prompt": "sunny daytime top-down map of a green valley seen from high above, one giant conveyor belt loaded with cardboard boxes winds in a big zigzag through the whole picture from the top left corner to the bottom right corner, and it runs straight through five small separate buildings spaced far apart along it, grass and trees between each: at the top left the belt starts under a giant funnel hopper full of rocks and logs, then it passes through a red brick foundry with a glowing furnace and one tall chimney, then through a blue machine hall with big gears on its roof, then through a tall wooden warehouse stacked with crates, and at the bottom right it ends at a shipping dock with delivery trucks"
+    },
+    "manufacturing_hopper": {
+        "prompt": "raw materials receiving yard inside a factory, a giant funnel hopper, piles of steel tubes, rubber and wooden logs, a conveyor belt starting at the back wall"
+    },
+    "manufacturing_machine_hall": {
+        "prompt": "toy factory machine hall with stamping presses, robot arms and a conveyor belt carrying wind-up tin robots along the back wall"
+    },
+    "manufacturing_warehouse": {
+        "prompt": "huge factory warehouse with tall shelves overflowing with cardboard boxes and umbrellas, a forklift parked at the side, a conveyor belt ending at the back"
+    }
+}
