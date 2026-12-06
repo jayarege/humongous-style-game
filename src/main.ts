@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { DISTRICTS, PLACES } from "./casebound/content/places";
 import { resetSave } from "./casebound/save";
 import { HubScene } from "./casebound/scenes/HubScene";
+import { IndustryScene } from "./casebound/scenes/IndustryScene";
 import { PlaceScene } from "./casebound/scenes/PlaceScene";
 import { BootScene, TitleScene } from "./casebound/scenes/TitleScene";
 import { registerCaseboundSpeakers } from "./casebound/speakers";
@@ -19,7 +20,7 @@ const game = new Phaser.Game({
     height: GAME_HEIGHT,
     backgroundColor: "#1b1530",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [BootScene, TitleScene, HubScene, PlaceScene],
+    scene: [BootScene, TitleScene, HubScene, IndustryScene, PlaceScene],
 });
 
 // Handy for debugging in the browser console: __game.scene.getScenes(true)

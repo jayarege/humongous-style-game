@@ -5,6 +5,7 @@ import { runCase, type CaseCtx } from "../caseRunner";
 import { CASES } from "../content/cases";
 import { DISTRICTS, PLACES } from "../content/places";
 import { MYSTERIES } from "../content/minigames";
+import { FAST_SECONDS, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
 import { addText, AUTO, autoLog, choose, FONT, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
@@ -158,6 +159,15 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 padding: { x: 12, y: 6 },
             })
             .setDepth(9000);
+        if (this.place.formulas) {
+            const bar = this.add.container(0, 0).setDepth(9000);
+            makeButton(this, bar, 20 + title.width + 12, 12, 150, "Industries", () => {
+                if (this.busy) return;
+                this.cameras.main.fadeOut(300, 0, 0, 0);
+                this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: s.tutorialDone ? "hub" : "title" }));
+            }, { center: true, fontSize: 18, fill: 0xffd23f });
+            return;
+        }
         const canMap = s.tutorialDone && !["office", "landing", "rooftop", "ending"].includes(this.place.id);
         if (canMap) {
             const bar = this.add.container(0, 0).setDepth(9000);
@@ -321,6 +331,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
 
     private async talkToHost(): Promise<void> {
         const p = this.place;
+        if (p.formulas) return this.quickMath();
         const c = p.caseId ? CASES[p.caseId] : undefined;
         if (!c) return;
         const s = save();
@@ -348,6 +359,46 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         if (p.id === "foundry") this.propImages.get("oee_gauge")?.setTexture("prop_oee_gauge_70");
         this.placeExhibit();
         if (this.exhibit) await this.talk([["gus", "Psst. Exhibit A showed up on the wall. It's got a mystery for you, if you want it."]]);
+    }
+
+    /** Quick Math: three formula questions from this industry room, with the worked math after each answer. */
+    private async quickMath(): Promise<void> {
+        const p = this.place;
+        const room = INDUSTRY_ROOMS.find((r) => r.id === p.id);
+        if (!room || !p.host) return;
+        const host = p.host.speaker;
+        const s = save();
+        const best = s.formulaBest[p.id];
+        await this.talk([
+            [host, best === undefined ? `Welcome to the ${room.name} room. ${ROUND} formula questions, real numbers.` : `Back for more ${room.name} math? Your best is ${best} of ${ROUND}.`],
+            [host, `Answer inside ${FAST_SECONDS} seconds for a speed star. Wrong answers get the formula, so nothing's wasted.`],
+        ]);
+        const picks = [...room.questions].sort(() => rand() - 0.5).slice(0, ROUND);
+        let right = 0;
+        let fast = 0;
+        for (const [i, q] of picks.entries()) {
+            const started = this.time.now;
+            const [pick] = await this.choose({ title: `Quick Math ${i + 1} of ${ROUND}: ${q.formula}`, prompt: q.q, options: q.options, width: 760 });
+            const secs = Math.round((this.time.now - started) / 1000);
+            if (pick === q.answer) {
+                right++;
+                const quick = secs <= FAST_SECONDS;
+                if (quick) fast++;
+                await this.notice(quick ? `Right, in ${secs}s. Speed star!` : `Right, in ${secs}s.`, q.explain, "Next");
+            } else {
+                await this.notice(`Not quite. It's ${q.options[q.answer]}.`, q.explain, "Got it");
+            }
+        }
+        if (best === undefined || right > best) s.formulaBest[p.id] = right;
+        commit();
+        const verdict: Record<number, string> = {
+            3: `Perfect. Bring that to any ${room.name} case.`,
+            2: "Two of three. One more formula to lock in.",
+            1: "One of three. Read those formulas once more and come back.",
+            0: "Rough shift. Every formula you missed is on the cards now. Try again.",
+        };
+        await this.talk([[host, `${right} of ${ROUND}, with ${fast} speed star${fast === 1 ? "" : "s"}. ${verdict[right] ?? ""}`]]);
+        toast(this, `Quick Math: ${right} / ${ROUND}`);
     }
 
     async showResult(title: string, r: CaseResult): Promise<void> {
@@ -392,6 +443,12 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             case "ending":
                 return runEnding(this);
             default:
+                if (p.formulas) {
+                    if (s.formulaBest[p.id] === undefined) {
+                        await this.talk([["gus", `This room is all formulas. Click ${HOST_NAMES[p.host?.speaker ?? ""] ?? "the host"} for a round of Quick Math.`]]);
+                    }
+                    return;
+                }
                 if (!s.results[p.id] && p.host) {
                     const name = HOST_NAMES[p.host.speaker] ?? "the client";
                     await this.talk([["gus", `That must be the client. Click on ${name} to hear the problem.`]]);

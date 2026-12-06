@@ -215,6 +215,7 @@ export class HubScene extends Phaser.Scene {
                 .setOrigin(0.5, 0),
         );
         makeButton(this, fixed, 1280 - 20 - 190, 720 - 20 - 46, 190, `Card Album  ${cards} / 9`, () => this.album(), { center: true, fontSize: 18, fill: 0xffd23f });
+        makeButton(this, fixed, 1280 - 20 - 190 - 12 - 190, 720 - 20 - 46, 190, "Industry Practice", () => this.toIndustry(), { center: true, fontSize: 18, fill: 0xdcecff });
         makeButton(this, fixed, 1280 - 20 - 56, 540, 56, "▲", () => this.scrollBy(-360), { center: true, fontSize: 22, fill: 0xfff6e0 });
         makeButton(this, fixed, 1280 - 20 - 56, 598, 56, "▼", () => this.scrollBy(360), { center: true, fontSize: 22, fill: 0xfff6e0 });
         fixed.add(
@@ -262,6 +263,12 @@ export class HubScene extends Phaser.Scene {
     private go(id: string): void {
         this.cameras.main.fadeOut(250, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Place", { id }));
+    }
+
+    private toIndustry(): void {
+        if (this.albumOpen) return;
+        this.cameras.main.fadeOut(250, 0, 0, 0);
+        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: "hub" }));
     }
 
     private album(): void {

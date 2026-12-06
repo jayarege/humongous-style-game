@@ -85,7 +85,7 @@ async function smoke(browser, url) {
                 if (o.list) {
                     const r = find(o.list);
                     if (r) return r;
-                } else if (o.type === "Text" && o.text === "Start") return o;
+                } else if (o.type === "Text" && o.text === "Start story") return o;
             }
         };
         const label = find(scene.children.list);
@@ -100,6 +100,39 @@ async function smoke(browser, url) {
     await waitFor(page, () => window.__game.scene.isActive("Place") && window.__game.scene.getScene("Place").place?.id === "office", "office scene after Start", 15000);
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/smoke-office.png` });
+    await page.close();
+    return errors;
+}
+
+/** Industry Practice: title → menu → a ready room → one full Quick Math round (auto answers), saved. */
+async function industry(browser, url) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+    const errors = watch(page);
+    await page.goto(`${url}?auto=${SEED}`);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await waitFor(page, () => window.__game?.scene.isActive("Title"), "title screen");
+    await page.evaluate(() => window.__game.scene.getScene("Title").practice());
+    await waitFor(page, () => window.__game.scene.isActive("Industry"), "Industry Practice menu");
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/industry-menu.png` });
+    // Click the first playable tile the way a player would.
+    const ready = await page.evaluate(() => {
+        const scene = window.__game.scene.getScene("Industry");
+        const tile = scene.children.list.find((o) => o.type === "Zone" && o.getData("industry"));
+        if (!tile) return null;
+        tile.emit("pointerup");
+        return tile.getData("industry");
+    });
+    if (!ready) throw new Error("no playable industry tile");
+    await waitFor(page, () => window.__game.scene.isActive("Place") && window.__game.scene.getScene("Place").place?.formulas, `${ready} room`);
+    const id = await page.evaluate(() => window.__game.scene.getScene("Place").place.id);
+    await waitFor(page, placeIdle, `${id} idle`, 60000, id);
+    await page.evaluate(() => {
+        const s = window.__game.scene.getScene("Place");
+        s.run(() => s.talkToHost());
+    });
+    await waitFor(page, (id) => JSON.parse(localStorage.getItem("casebound-save") || "{}").formulaBest?.[id] !== undefined, "Quick Math score saved", 60000, id);
     await page.close();
     return errors;
 }
@@ -211,6 +244,8 @@ let failures = [];
 try {
     console.log("smoke: title, images, Start click");
     failures.push(...(await smoke(browser, server.url)).map((e) => `[smoke] ${e}`));
+    console.log("industry: menu, a Quick Math room, one round");
+    failures.push(...(await industry(browser, server.url)).map((e) => `[industry] ${e}`));
     console.log(`playthrough: tutorial, every district, finale, quiz (seed ${SEED})`);
     const t0 = Date.now();
     failures.push(...(await playthrough(browser, server.url)).map((e) => `[playthrough] ${e}`));

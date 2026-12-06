@@ -1,4 +1,5 @@
 import type { PlaceDef } from "../types";
+import { INDUSTRY_ART } from "./industryArt.generated";
 
 /**
  * Every location: background, where Wren / Gus / the host stand, clickable props, and the two hiding spots for the
@@ -398,3 +399,40 @@ export const PLACES: Record<string, PlaceDef> = {
         props: [],
     },
 };
+
+/**
+ * Industry Practice rooms (Quick Math, content/formulas.ts). Airline reuses Runway Row. Every other industry becomes
+ * a room as soon as `npm run art:pick` adds its background to industryArt.generated.ts. Hosts reuse the cast.
+ */
+const INDUSTRY_PLACES: Record<string, { title: string; host: string; bg?: string }> = {
+    airline: { title: "Airline", host: "okafor", bg: "room_runway_row" },
+    automotive: { title: "Automotive", host: "moss" },
+    retail: { title: "Consumer & Retail", host: "barnaby" },
+    energy: { title: "Energy", host: "okafor" },
+    finserv: { title: "Financial Services", host: "quill" },
+    healthcare: { title: "Healthcare", host: "helga" },
+    manufacturing: { title: "Manufacturing", host: "fizz" },
+    media: { title: "Media & Entertainment", host: "tug" },
+    nonprofit: { title: "Non-Profit", host: "barnaby" },
+    pharma: { title: "Pharmaceutical", host: "helga" },
+    pe: { title: "Private Equity & M&A", host: "duke" },
+    restaurant: { title: "Restaurant", host: "barnaby" },
+    tech: { title: "Technology", host: "tug" },
+    telecom: { title: "Telecommunications", host: "quill" },
+    utilities: { title: "Utilities", host: "moss" },
+};
+
+for (const [id, d] of Object.entries(INDUSTRY_PLACES)) {
+    if (!d.bg && !INDUSTRY_ART.includes(id)) continue;
+    PLACES[id] = {
+        id,
+        bg: d.bg ?? `room_industry_${id}`,
+        title: d.title,
+        wrenX: 240,
+        gusX: 400,
+        host: { speaker: d.host, key: `char_${d.host}_closed`, x: 1000 },
+        formulas: true,
+        props: [],
+    };
+}
+

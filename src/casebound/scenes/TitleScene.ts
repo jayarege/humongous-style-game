@@ -44,19 +44,26 @@ export class TitleScene extends Phaser.Scene {
 
         const ui = this.add.container(0, 0);
         const started = s.introDone;
-        makeButton(this, ui, 520, 340, 240, started ? "Continue" : "Start", () => this.begin(), { center: true, fontSize: 26, fill: 0xffd23f });
+        makeButton(this, ui, 500, 320, 280, started ? "Continue story" : "Start story", () => this.begin(), { center: true, fontSize: 26, fill: 0xffd23f });
+        makeButton(this, ui, 500, 384, 280, "Industry Practice", () => this.practice(), { center: true, fontSize: 22, fill: 0xdcecff });
         if (started) {
-            makeButton(this, ui, 520, 410, 240, "New game", () => {
+            makeButton(this, ui, 500, 446, 280, "New game", () => {
                 resetSave();
                 this.begin();
             }, { center: true, fontSize: 20 });
         }
         this.add
-            .text(640, 478, "Click to talk and choose. Space or Enter also advances dialogue.", { fontFamily: FONT, fontSize: "18px", color: "#e8dcc0" })
+            .text(640, started ? 514 : 452, "Click to talk and choose. Space or Enter also advances dialogue.", { fontFamily: FONT, fontSize: "18px", color: "#e8dcc0" })
             .setOrigin(0.5);
     }
 
-    private begin(): void {
+    /** Industry Practice: pick an industry and drill its formulas, no story needed. */
+    private practice(): void {
+        this.cameras.main.fadeOut(300, 0, 0, 0);
+        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: "title" }));
+    }
+
+    begin(): void {
         const s = save();
         this.cameras.main.fadeOut(300, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => {

@@ -18,6 +18,8 @@ export interface SaveData {
     detectives: string[];
     quizCorrect: string[];
     quizBest: number;
+    /** Industry Wing: best Quick Math score per room id (out of 3). */
+    formulaBest: Record<string, number>;
     finaleDone: boolean;
     unlockAll: boolean;
 }
@@ -35,6 +37,7 @@ function fresh(): SaveData {
         detectives: [],
         quizCorrect: [],
         quizBest: 0,
+        formulaBest: {},
         finaleDone: false,
         unlockAll: false,
     };
