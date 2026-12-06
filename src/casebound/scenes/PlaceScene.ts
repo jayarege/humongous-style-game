@@ -150,6 +150,21 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.restart({ id }));
     }
 
+    private async skipTutorial(): Promise<void> {
+        const [pick] = await this.choose({
+            title: "Skip tutorial?",
+            prompt: "Go straight to the city map. You can still play this practice case from the Lobby on the map.",
+            options: ["Skip to the map", "Keep playing"],
+            keepOrder: true,
+        });
+        if (pick !== 0) return;
+        const s = save();
+        s.introDone = true;
+        s.tutorialDone = true;
+        commit();
+        this.toMap();
+    }
+
     toMap(): void {
         this.cameras.main.fadeOut(300, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Hub"));
@@ -173,6 +188,14 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 if (this.busy) return;
                 this.cameras.main.fadeOut(300, 0, 0, 0);
                 this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: s.tutorialDone ? "hub" : "title" }));
+            }, { center: true, fontSize: 18, fill: 0xffd23f });
+            return;
+        }
+        if (!s.tutorialDone && this.place.id === "lobby") {
+            // The example case can be skipped; it stays playable from the map.
+            const bar = this.add.container(0, 0).setDepth(9000);
+            makeButton(this, bar, 20 + title.width + 12, 12, 170, "Skip tutorial", () => {
+                if (!this.busy) this.run(() => this.skipTutorial());
             }, { center: true, fontSize: 18, fill: 0xffd23f });
             return;
         }

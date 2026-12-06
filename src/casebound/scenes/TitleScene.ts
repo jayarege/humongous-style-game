@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { IMAGES } from "../assets";
-import { resetSave, save } from "../save";
+import { commit, resetSave, save } from "../save";
 import { FONT, makeButton } from "../ui";
 import { bringToLife } from "../alive";
 
@@ -53,8 +53,11 @@ export class TitleScene extends Phaser.Scene {
                 this.begin();
             }, { center: true, fontSize: 20 });
         }
+        if (!s.tutorialDone) {
+            makeButton(this, ui, 500, started ? 508 : 446, 280, "Skip tutorial", () => this.skipTutorial(), { center: true, fontSize: 20 });
+        }
         this.add
-            .text(640, started ? 514 : 452, "Click to talk and choose. Space or Enter also advances dialogue.", { fontFamily: FONT, fontSize: "18px", color: "#e8dcc0" })
+            .text(640, 452 + (started ? 62 : 0) + (s.tutorialDone ? 0 : 62), "Click to talk and choose. Space or Enter also advances dialogue.", { fontFamily: FONT, fontSize: "18px", color: "#e8dcc0" })
             .setOrigin(0.5);
     }
 
@@ -62,6 +65,16 @@ export class TitleScene extends Phaser.Scene {
     private practice(): void {
         this.cameras.main.fadeOut(300, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: "title" }));
+    }
+
+    /** Straight to the city map: the intro and the Lobby's example case count as seen (the case stays playable there). */
+    skipTutorial(): void {
+        const s = save();
+        s.introDone = true;
+        s.tutorialDone = true;
+        commit();
+        this.cameras.main.fadeOut(300, 0, 0, 0);
+        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Hub"));
     }
 
     begin(): void {
