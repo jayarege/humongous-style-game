@@ -15,7 +15,7 @@ const substation: CaseData = {
     id: "util_substation",
     brief: {
         company: "Creek Light & Power",
-        text: "Your client is Creek Light & Power, the only power company in the town of Kilowatt Creek. On the hottest summer afternoons, everyone's air conditioning overloads the Maple Street substation, and next summer it could fail. Upgrading it would cost $30M. The operations chief has asked how to keep the lights on next summer at the lowest cost to customers.",
+        text: "Your client is Creek Light & Power, the only power company in the town of Kilowatt Creek. On the hottest summer afternoons, everyone's air conditioning overloads the Maple Street substation, and next summer it could fail. Upgrading it would cost $30M. The operations chief wants a plan, and customers will pay for whatever gets built.",
     },
     host: "okafor",
     title: "The Substation",
@@ -131,7 +131,7 @@ const waterTower: CaseData = {
     id: "util_water_tower",
     brief: {
         company: "Clearbrook Water",
-        text: "Your client is Clearbrook Water, the only water company in Kilowatt Creek. The town is growing and will run short of water in 5 years. The CEO plans a $150M new reservoir, but a third of the clean water leaks out of old pipes before it reaches a tap. The CEO has asked which to build, and how to win the regulator's approval.",
+        text: "Your client is Clearbrook Water, the only water company in Kilowatt Creek. The town is growing and will run short of water in 5 years. The CEO plans a $150M new reservoir, but a third of the clean water leaks out of old pipes before it reaches a tap. The CEO wants your advice, and the regulator must approve it.",
     },
     host: "barnaby",
     title: "The Water Tower",
@@ -147,7 +147,7 @@ const waterTower: CaseData = {
             options: [
                 { text: "decide whether to build the reservoir or fix the leaks", ok: true },
                 { text: "find how to get customers to use a lot less water at home", reply: [["gus", "That could help, but the choice on the table is what to build."]] },
-                { text: "find the best place to put more buckets", reply: [["barnaby", "I'm very good at buckets!"], ["gus", "The buckets are a symptom."]] },
+                { text: "find how to raise money for the $150M reservoir", reply: [["barnaby", "A bake sale?"], ["gus", "That assumes the reservoir wins. First decide what to build."]] },
             ],
         },
         {
@@ -248,7 +248,7 @@ const hearingRoom: CaseData = {
     id: "util_hearing_room",
     brief: {
         company: "Creek Light & Power",
-        text: "Your client is Creek Light & Power. The regulator sets its price for power, which hasn't changed in 5 years while the company's costs have grown. At next month's rate hearing, it must ask for a new price per kilowatt-hour. The CFO has asked what price to ask for, and how to justify it.",
+        text: "Your client is Creek Light & Power. The regulator sets its price for power, which hasn't changed in 5 years while the company's costs have grown. A rate hearing is coming up next month, where it can ask for a new price per kilowatt-hour. The CFO wants your help.",
     },
     host: "quill",
     title: "The Hearing Room",
@@ -264,7 +264,7 @@ const hearingRoom: CaseData = {
             options: [
                 { text: "set the price to ask for at the hearing, with reasons", ok: true },
                 { text: "find how to sell more power so the old price is enough", reply: [["gus", "Sales are steady. The question is the price."]] },
-                { text: "decide whether to move to a bigger town", reply: [["quill", "We are the wires! We can't leave!"], ["gus", "Stay in town."]] },
+                { text: "plan how to explain a higher bill to customers", reply: [["quill", "Very gently!"], ["gus", "Good manners, but first you need the price itself, and why."]] },
             ],
         },
         {
@@ -365,7 +365,7 @@ const solarStreet: CaseData = {
     id: "util_solar_street",
     brief: {
         company: "Creek Light & Power",
-        text: "Your client is Creek Light & Power. On Sunny Street, 1 in 5 homes now has rooftop solar, and power sales there have fallen 15%. The wires cost the same to run, so the price for everyone else may have to rise. The CEO has asked how to respond over the next 3 years.",
+        text: "Your client is Creek Light & Power. On Sunny Street, 1 in 5 homes now has rooftop solar, and power sales there have fallen 15%. The wires cost the same to run, so the price for everyone else may have to rise. The CEO wants a plan, looking 3 years ahead.",
     },
     host: "plum",
     title: "Solar Street",
@@ -381,7 +381,7 @@ const solarStreet: CaseData = {
             options: [
                 { text: "decide how to respond to rooftop solar", ok: true },
                 { text: "stop people putting solar on their roofs", reply: [["gus", "You can't, and the regulator wouldn't let you try."]] },
-                { text: "find new towns to sell power to", reply: [["gus", "The wires stop at the town line. One town, one utility."]] },
+                { text: "raise the power price for homes without solar", reply: [["gus", "That's one option, and the unfair one. Weigh all the choices first."]] },
             ],
         },
         {

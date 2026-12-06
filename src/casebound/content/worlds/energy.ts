@@ -14,7 +14,7 @@ const oilRig: CaseData = {
     id: "oil_rig",
     brief: {
         company: "Gusher Oil",
-        text: "Your client is Gusher Oil, which pumps oil from three wells under the sea. The oil price fell from $80 to $50 a barrel this year, and Gusher went from a big profit to a loss. The CEO wants Gusher profitable again within a year, even if oil stays at $50, and has asked what to do.",
+        text: "Your client is Gusher Oil, which pumps oil from three wells under the sea. The oil price fell from $80 to $50 a barrel this year, and Gusher went from a big profit to a loss. The CEO has one year to fix things, and wants a plan.",
     },
     host: "helga",
     title: "The Oil Rig",
@@ -29,7 +29,7 @@ const oilRig: CaseData = {
             label: "Goal",
             options: [
                 { text: "get Gusher profitable again, even with oil at $50", ok: true },
-                { text: "find a way to push the oil price back up to $80", reply: [["helga", "I shall shout at the ocean!"], ["gus", "Nobody controls the oil price. Not even Helga."]] },
+                { text: "find out when the oil price will climb back to $80", reply: [["helga", "I shall ask the ocean!"], ["gus", "Nobody can know that, and nobody controls it. Plan for $50."]] },
                 { text: "pump as many barrels as possible to make up the gap", reply: [["gus", "If a barrel loses money, more barrels lose more money."]] },
             ],
         },
@@ -130,7 +130,7 @@ const pumpStation: CaseData = {
     id: "pump_station",
     brief: {
         company: "Longpipe Partners",
-        text: "Your client is Longpipe Partners, an investment firm. It wants to buy the Sandy Pipe, the pipeline that carries oil from the coast to the refinery, for $600M. Longpipe wants about 10% of what it pays back in cash every year. Its boss has asked whether to buy the pipe at that price.",
+        text: "Your client is Longpipe Partners, an investment firm. The Sandy Pipe, the pipeline that carries oil from the coast to the refinery, is for sale for $600M. Longpipe wants about 10% of what it pays back in cash every year. Its boss wants your take.",
     },
     host: "quill",
     title: "The Pump Station",
@@ -145,8 +145,8 @@ const pumpStation: CaseData = {
             label: "Goal",
             options: [
                 { text: "decide whether to buy the Sandy Pipe at that price", ok: true },
-                { text: "decide whether to build a second pipe next to it", reply: [["gus", "Building is a different question. Quill asked about buying this one."]] },
-                { text: "find how to raise the toll on the pipe", reply: [["gus", "That's after you own it. First, is it worth the price?"]] },
+                { text: "decide how much debt to use to fund the purchase", reply: [["gus", "Funding comes later. First, is the pipe worth the price?"]] },
+                { text: "estimate how much oil will flow through the pipe next year", reply: [["gus", "You'll need that to work out the cash. But it's a step, not the goal."]] },
             ],
         },
         {
@@ -247,7 +247,7 @@ const gasStation: CaseData = {
     id: "gas_station",
     brief: {
         company: "Pump & Munch",
-        text: "Your client is Pump & Munch, a chain of 50 gas stations. Fuel brings in most of its sales but surprisingly little profit. The owner wants profit up 20% within 2 years. She has heard chargers for electric cars might help, and has asked how Pump & Munch should grow.",
+        text: "Your client is Pump & Munch, a chain of 50 gas stations. Fuel brings in most of its sales but surprisingly little profit. The owner wants 20% more profit, and gives it 2 years. She has heard chargers for electric cars might help, and wants a plan.",
     },
     host: "barnaby",
     title: "The Gas Station",
@@ -363,7 +363,7 @@ const windFarm: CaseData = {
     id: "wind_farm",
     brief: {
         company: "Gusher Oil",
-        text: "Your client is Gusher Oil. Its oil wells will run dry in about 15 years, so the CEO is thinking about entering wind power, starting with a $300M wind farm on Breezy Hill. The board wants the money back within 10 years. The CEO has asked whether Gusher should enter wind, and how.",
+        text: "Your client is Gusher Oil. Its oil wells will run dry in about 15 years, so the CEO is looking at wind power, starting with a $300M wind farm on Breezy Hill. The board wants its money repaid in 10 years or less. The CEO wants your advice.",
     },
     host: "moss",
     title: "The Wind Farm",

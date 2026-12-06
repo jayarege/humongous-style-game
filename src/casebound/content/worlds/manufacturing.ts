@@ -14,7 +14,7 @@ const hopper: CaseData = {
     id: "hopper",
     brief: {
         company: "Spokesmith",
-        text: "Your client is Spokesmith, a bicycle maker. Its steel tube supplier, Tubeco, is for sale for $60M. Last year Tubeco ran short and Spokesmith's line stood still for 3 weeks. The CEO has asked whether Spokesmith should buy Tubeco. The board wants any deal to pay back within 8 years.",
+        text: "Your client is Spokesmith, a bicycle maker. Its steel tube supplier, Tubeco, is for sale for $60M. Last year Tubeco ran short and Spokesmith's line stood still for 3 weeks. The CEO wants your take. The board's rule: any deal must earn back its cost in 8 years.",
     },
     host: "barnaby",
     title: "The Hopper",
@@ -46,7 +46,7 @@ const hopper: CaseData = {
             options: [
                 { text: "the deal must pay back within 8 years", ok: true },
                 { text: "the deal must cost less than $30M", reply: [["gus", "Tubeco costs $60M. Don't shrink the price tag."]] },
-                { text: "Spokesmith must own every supplier it uses", reply: [["gus", "Nobody said that. The board set a payback rule."]] },
+                { text: "Tubeco must keep selling to other bike makers", reply: [["gus", "Nobody said that. The board set a payback rule."]] },
             ],
         },
     ],
@@ -130,7 +130,7 @@ const machineHall: CaseData = {
     id: "machine_hall",
     brief: {
         company: "Clatterbox Toys",
-        text: "Your client is Clatterbox Toys, which makes wind-up tin robots. Its plant could make 1M robots a year but makes only 500,000. A big store, Gigglemart, wants 100,000 robots at $8 each, below the usual $12 price. The owner must answer Gigglemart this week, and has asked whether to take the order.",
+        text: "Your client is Clatterbox Toys, which makes wind-up tin robots. Its plant could make 1M robots a year but makes only 500,000. A big store, Gigglemart, wants 100,000 robots at $8 each, below the usual $12 price. The owner must answer Gigglemart this week, and wants your take.",
     },
     host: "okafor",
     title: "The Machine Hall",
@@ -247,7 +247,7 @@ const warehouse: CaseData = {
     id: "warehouse",
     brief: {
         company: "Brollyworks",
-        text: "Your client is Brollyworks, an umbrella maker. Its profit fell from $12M to $4M in two years, even though sales held steady. Last year the plant won a prize for keeping its machines 95% busy. The CEO wants profit back to $12M within 18 months, and has asked what went wrong.",
+        text: "Your client is Brollyworks, an umbrella maker. Its profit fell from $12M to $4M in two years, even though sales held steady. Last year the plant won a prize for keeping its machines 95% busy. The CEO wants a plan, with results in 18 months.",
     },
     host: "quill",
     title: "The Warehouse",

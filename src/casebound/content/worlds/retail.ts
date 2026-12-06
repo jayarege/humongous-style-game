@@ -15,7 +15,7 @@ const stockpile: CaseData = {
     id: "stock_depot",
     brief: {
         company: "Plum's Toy Barn",
-        text: "Your client is Plum's Toy Barn, a chain of 40 toy stores. Its warehouse is overflowing and its bank wants a loan paid down. The CEO wants to free up $20M of cash stuck in toys within 12 months, without running out of best-sellers at the holidays, and has asked how.",
+        text: "Your client is Plum's Toy Barn, a chain of 40 toy stores. Its warehouse is overflowing, and its bank wants $20M of its loan paid back within 12 months. Shoppers who can't find the hit toys at the holidays go elsewhere. The CEO wants a plan.",
     },
     host: "plum",
     title: "The Stockpile",
@@ -29,8 +29,8 @@ const stockpile: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "free up $20M of cash stuck in toys", ok: true },
-                { text: "find a bigger warehouse so all the toys fit", reply: [["gus", "That's more room for the problem."]] },
+                { text: "turn $20M of extra stock back into cash", ok: true },
+                { text: "borrow $20M more to pay the bank on time", reply: [["gus", "That swaps one loan for another. The cash is already sitting in the warehouse."]] },
                 { text: "sell more toys at the holidays to grow revenue", reply: [["gus", "Sales are fine. The cash is stuck on the shelves."]] },
             ],
         },
@@ -47,7 +47,7 @@ const stockpile: CaseData = {
             options: [
                 { text: "no empty shelves of best-sellers at the holidays", ok: true },
                 { text: "no toy may be dropped from the range, even slow ones", reply: [["gus", "Plum never said that. Dropping slow toys may be the fix."]] },
-                { text: "no discounts or clearance sales of any kind, ever", reply: [["gus", "Clearing old toys may need a sale. Plum only said keep the best-sellers."]] },
+                { text: "no discounts or clearance sales of any kind, ever", reply: [["gus", "Clearing old toys may need a sale. Only the best-sellers must stay in stock."]] },
             ],
         },
     ],
@@ -131,7 +131,7 @@ const checkoutLane: CaseData = {
     id: "checkout_lane",
     brief: {
         company: "Reelcraft",
-        text: "Your client is Reelcraft, a chain of 50 arts-and-crafts stores selling $100M a year. Sales have been flat for two years. The CEO wants sales to reach $150M within 3 years, and has asked how to get there.",
+        text: "Your client is Reelcraft, a chain of 50 arts-and-crafts stores selling $100M a year. Sales have been flat for two years. The CEO has set a target of $150M in sales, 3 years from now, and wants a plan.",
     },
     host: "reel",
     title: "Checkout Lane",

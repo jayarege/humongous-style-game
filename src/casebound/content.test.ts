@@ -118,6 +118,27 @@ describe("dialogue", () => {
     });
 });
 
+const SMALL = new Set("a an the of to for in on at and or its it is be by with that this as from their our your his her them they we you i into than then so do does".split(" "));
+/** Words that carry meaning, lowercased, in order. */
+const briefWords = (t: string) =>
+    t
+        .toLowerCase()
+        .replace(/[^a-z0-9$%. ]/g, " ")
+        .split(/\s+/)
+        .map((w) => w.replace(/\.$/, ""))
+        .filter((w) => w && !SMALL.has(w));
+/** The longest run of `tile` words that appears, in the same order, in `text`. */
+function longestRun(tile: string[], text: string[]): string[] {
+    let best: string[] = [];
+    for (let i = 0; i < tile.length; i++)
+        for (let j = 0; j < text.length; j++) {
+            let k = 0;
+            while (i + k < tile.length && tile[i + k] === text[j + k]) k++;
+            if (k > best.length) best = tile.slice(i, i + k);
+        }
+    return best;
+}
+
 describe("cases", () => {
     it("ids match their keys", () => {
         for (const [k, c] of Object.entries(CASES)) expect(c.id, k).toBe(k);
@@ -144,6 +165,20 @@ describe("cases", () => {
                         known += ` ${(o.reply ?? []).map((l) => l[1]).join(" ")}`;
                     }
                 }
+            });
+
+            it("the brief doesn't give away the right objective tiles", () => {
+                // Run of the tile's words, in order, inside the brief and opening lines. Small words don't count, so
+                // "whether to buy the pipe at that price" in the brief gives away "buy the Sandy Pipe at that price".
+                const said = briefWords(`${c.brief.text} ${c.prompt.map((l) => l[1]).join(" ")}`);
+                const echoed = c.objective.flatMap((row) =>
+                    row.options
+                        .filter((x) => x.ok)
+                        .map((o) => ({ row: row.label, tile: o.text, run: longestRun(briefWords(o.text), said) }))
+                        .filter((e) => e.run.length >= 3)
+                        .map((e) => `${e.row} tile "${e.tile}" is in the brief as "${e.run.join(" ")}"`),
+                );
+                expect(echoed).toEqual([]);
             });
 
             it("every objective row is answerable", () => {
