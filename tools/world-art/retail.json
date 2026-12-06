@@ -1,0 +1,12 @@
+{
+    "world_retail_map": {
+        "map": true,
+        "prompt": "sunny daytime bird's-eye view of a flat cartoon island in a turquoise sea, a giant grey factory conveyor belt with rollers (not a road) zigzags across the island carrying boxes, toothbrushes, toys and fruit, and it links five separate landmarks spread far apart: top left a toothbrush factory on a hill with toothbrush-shaped chimneys, top right a huge open warehouse piled high with toy boxes, center a cheerful grocery store with striped awnings and fruit crates, bottom right a giant cash register checkout counter where the belt ends, bottom left a huge red shopping cart turned into a clubhouse with windows and a door, palm trees and sandy beaches between them"
+    },
+    "retail_stock_depot": {
+        "prompt": "inside a huge toy warehouse with towering shelves overflowing with dusty toy boxes, teddy bears, kites and yo-yos, a forklift, cardboard boxes stacked on pallets, open concrete floor in front"
+    },
+    "retail_checkout_lane": {
+        "prompt": "front of a colorful arts-and-crafts store with checkout counters and cash registers, shelves of yarn, paint, glitter and googly eyes, a craft class table in the back, open tiled floor in front"
+    }
+}
