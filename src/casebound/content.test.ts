@@ -171,11 +171,14 @@ describe("cases", () => {
                 // Run of the tile's words, in order, inside the brief and opening lines. Small words don't count, so
                 // "whether to buy the pipe at that price" in the brief gives away "buy the Sandy Pipe at that price".
                 const said = briefWords(`${c.brief.text} ${c.prompt.map((l) => l[1]).join(" ")}`);
-                for (const row of c.objective)
-                    for (const o of row.options.filter((x) => x.ok)) {
-                        const run = longestRun(briefWords(o.text), said);
-                        expect(run.length, `${row.label} tile "${o.text}" is in the brief as "${run.join(" ")}"`).toBeLessThan(3);
-                    }
+                const echoed = c.objective.flatMap((row) =>
+                    row.options
+                        .filter((x) => x.ok)
+                        .map((o) => ({ row: row.label, tile: o.text, run: longestRun(briefWords(o.text), said) }))
+                        .filter((e) => e.run.length >= 3)
+                        .map((e) => `${e.row} tile "${e.tile}" is in the brief as "${e.run.join(" ")}"`),
+                );
+                expect(echoed).toEqual([]);
             });
 
             it("every objective row is answerable", () => {
