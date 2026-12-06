@@ -14,6 +14,7 @@ import { DISTRICTS, PLACES } from "./content/places";
 import { INDUSTRY_MENU, INDUSTRY_ROOMS, QUESTIONS, ROUND } from "./content/formulas";
 import { PICK, PLAYERS } from "./content/players";
 import { BUCKET_PICKS, DRILLS, DRILL_TYPES, pickDrill } from "./content/drills";
+import { parseCase } from "./content/caseFile";
 import { shuffledOrder } from "./rng";
 import { caseboundSpeakerDefs } from "./speakerDefs";
 import type { Choice, L } from "./types";
@@ -378,6 +379,19 @@ describe("Who Does What (Industry Practice)", () => {
 describe("Case Drills", () => {
     const rooms = INDUSTRY_MENU.map((m) => m.id);
 
+    it("loads every case file in cases/", () => {
+        const files = readdirSync("cases", { recursive: true }).filter((f) => String(f).endsWith(".md") && !String(f).endsWith("README.md"));
+        expect(DRILLS.length).toBe(files.length);
+        expect(DRILLS.length).toBeGreaterThanOrEqual(30);
+    });
+
+    it("explains what's wrong with a broken case file", () => {
+        const good = readFileSync("cases/profitability/rubicon.md", "utf8");
+        expect(() => parseCase(good.replace("- [x] About $59M", "- [ ] About $59M"), "x.md")).toThrow(/x.md: Math: needs two or more options with exactly one checked/);
+        expect(() => parseCase(good.replace("type: Profitability", "type: Profit"), "x.md")).toThrow(/type "Profit"/);
+        expect(() => parseCase(good.replace("## Key facts", "## Facts"), "x.md")).toThrow(/missing the "## Key facts" section/);
+    });
+
     it("has unique ids and a book page for every drill", () => {
         expect(new Set(DRILLS.map((d) => d.id)).size).toBe(DRILLS.length);
         for (const d of DRILLS) expect(d.page, d.id).toBeGreaterThan(0);
@@ -406,6 +420,17 @@ describe("Case Drills", () => {
             expect(d.close.options[d.close.answer], d.id).toBeDefined();
             expect(d.facts.length, d.id).toBeGreaterThan(1);
         }
+    });
+
+    it("has well-formed exhibits", () => {
+        for (const d of DRILLS) {
+            const e = d.exhibit;
+            if (!e) continue;
+            expect(e.options[e.answer], d.id).toBeDefined();
+            for (const row of e.series) expect(row.values.length, `${d.id}: ${row.name}`).toBe(e.categories.length);
+            if (e.kind !== "table") for (const row of e.series) for (const v of row.values) expect(v === null || typeof v === "number", `${d.id}: ${row.name}`).toBe(true);
+        }
+        expect(DRILLS.filter((d) => d.exhibit).length).toBeGreaterThanOrEqual(20);
     });
 
     it("can roll every type with drills, and prefers the room's industry", () => {
