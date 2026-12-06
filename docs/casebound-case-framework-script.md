@@ -955,7 +955,7 @@ Every image the game still needs, with a filename that matches the repo. Backgro
 | The Blank Page | `public/characters/blank_page/` | Dim, glow and gold states done |
 | Barnaby Bunch | `public/characters/barnaby/` | Closed frame done |
 | Dr. Helga Sprocket | `public/characters/helga/` | Closed frame done |
-| Tug (Runway Row) | `public/characters/tug/` | All three frames done |
+| Plum (Runway Row) | `public/characters/plum/` | Closed frame only (bobs while talking) |
 | Quill (The Greenhouse) | `public/characters/quill/` | All three frames done |
 | Duke Mergeworth | `public/characters/duke/` | Closed frame done |
 | Okafor (The Vault) | `public/characters/okafor/` | All three frames done |

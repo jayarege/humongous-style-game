@@ -161,7 +161,7 @@ export const PLACES: Record<string, PlaceDef> = {
         title: "Runway Row",
         wrenX: 170,
         gusX: 340,
-        host: { speaker: "tug", key: "char_tug_closed", x: 1070 },
+        host: { speaker: "plum", key: "char_plum_closed", x: 1070 },
         caseId: "runway_row",
         exhibit: { x: 640, y: 160 },
         exhibitProp: "departure_board",
@@ -190,7 +190,7 @@ export const PLACES: Record<string, PlaceDef> = {
             b: { x: 560, y: 420, label: "stuck to the departure board" },
             text: "Segment before you set a price.",
         },
-        doneLines: [["tug", "Still got the coin. Haven't needed it once."]],
+        doneLines: [["plum", "Still got the coin. Haven't needed it once."]],
     },
     greenhouse: {
         id: "greenhouse",
