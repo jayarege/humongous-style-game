@@ -6,6 +6,7 @@
     "description": "Humongous-style point-and-click adventure game. TypeScript + Vite + Phaser 3, runs in the browser.",
     "scripts": {
         "dev": "vite --host",
+        "build:artifact": "vite build --mode artifact --outDir dist-artifact",
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview --host",
         "typecheck": "tsc --noEmit",
