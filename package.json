@@ -17,7 +17,8 @@
         "art:generate": "node tools/generate-assets.mjs",
         "art:import": "node tools/import-art.mjs",
         "art:mj": "node tools/mj-rooms.mjs",
-        "art:pick": "node tools/pick-art.mjs"
+        "art:pick": "node tools/pick-art.mjs",
+        "art:blink": "node tools/add-blink.mjs"
     },
     "dependencies": {
         "phaser": "3.90.0"

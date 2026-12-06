@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { IMAGES } from "../assets";
 import { resetSave, save } from "../save";
 import { FONT, makeButton } from "../ui";
+import { bringToLife } from "../alive";
 
 /** Loads every image, with a progress bar. */
 export class BootScene extends Phaser.Scene {
@@ -39,8 +40,8 @@ export class TitleScene extends Phaser.Scene {
         this.add
             .text(640, 260, "A case interview adventure", { fontFamily: FONT, fontSize: "28px", color: "#fff6e0" })
             .setOrigin(0.5);
-        this.add.image(330, 708, "char_wren_closed").setOrigin(0.5, 1).setScale(0.5);
-        this.add.image(1010, 708, "char_gus_closed").setOrigin(0.5, 1).setScale(0.42);
+        bringToLife(this, this.add.image(330, 708, "char_wren_closed").setOrigin(0.5, 1).setScale(0.5), "wren");
+        bringToLife(this, this.add.image(1010, 708, "char_gus_closed").setOrigin(0.5, 1).setScale(0.42), "gus");
 
         const ui = this.add.container(0, 0);
         const started = s.introDone;
