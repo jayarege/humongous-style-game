@@ -616,14 +616,14 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     private async claudeStep(sample: NonNullable<Awaited<ReturnType<typeof claudeSample>>>, d: Drill, step: Step, title: string, question: string, around?: () => { close: () => void }): Promise<number | null> {
         const view = around?.();
         try {
-            const answer = await askTyped({ title, question });
+            const answer = await askTyped({ title, question, confirmLeave: () => confirmLeave(this) });
             if (answer === null) return null;
             toast(this, "Claude is reading your answer...");
             let v = await grade(sample, d, step, question, answer);
             if (v.score === 1 && v.followUp) {
                 view?.close();
                 await this.notice("Claude", v.feedback, "Answer it", 900);
-                const again = await askTyped({ title: "Follow-up", question: v.followUp });
+                const again = await askTyped({ title: "Follow-up", question: v.followUp, confirmLeave: () => confirmLeave(this) });
                 if (again !== null) {
                     toast(this, "Claude is reading your answer...");
                     v = await grade(sample, d, step, v.followUp, again, [`Question: ${question}`, `Answer: ${answer}`, `Interviewer: ${v.feedback} ${v.followUp}`]);
