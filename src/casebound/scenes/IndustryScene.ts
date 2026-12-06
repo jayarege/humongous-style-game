@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { INDUSTRY_MENU, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { save } from "../save";
+import { worldForIndustry } from "../content/worlds";
 import { FONT, INK, makeButton } from "../ui";
 
 /** The painted menu (art/ui/industry_menu.webp) is 1536 x 1024. It's shown at full height, centred. */
@@ -31,7 +32,10 @@ export class IndustryScene extends Phaser.Scene {
         super("Industry");
     }
 
+    private from: "title" | "hub" = "title";
+
     create(data: { from?: "title" | "hub" }): void {
+        this.from = data?.from ?? "title";
         const back = data?.from === "hub" ? "Hub" : "Title";
         const s = save();
         const ready = new Set(INDUSTRY_ROOMS.map((r) => r.id));
@@ -101,9 +105,13 @@ export class IndustryScene extends Phaser.Scene {
         return c;
     }
 
+    /** An industry with a world opens its map; the others go straight to their practice room. */
     private go(id: string): void {
+        const world = worldForIndustry(id);
         this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Place", { id }));
+        this.cameras.main.once("camerafadeoutcomplete", () =>
+            world ? this.scene.start("World", { world: world.id, from: this.from }) : this.scene.start("Place", { id }),
+        );
     }
 
     private leave(to: "Hub" | "Title"): void {

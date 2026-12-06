@@ -1,0 +1,18 @@
+{
+    "world_automotive_map": {
+        "map": true,
+        "prompt": "bird's-eye view of a big oval cartoon race track loop on a sunny grassy island, seen from high above at a slight angle, with five clearly separate buildings: in the green infield at the center a small checkered-flag garage clubhouse with a control tower, and around the outside of the track four separate stations, top left a parts yard with huge stacks of tires, crates of bolts and gears, top right a long factory with a sawtooth roof and conveyor belts with half-built cars, bottom right a car dealer lot with rows of shiny colorful cars under bunting flags and balloons, bottom left a repair garage pit stop with open bay doors, a car lift and tool racks"
+    },
+    "automotive_parts_yard": {
+        "prompt": "outdoor parts yard full of tall stacks of tires, crates of bolts, gears, steering wheels and car doors on shelves, a forklift"
+    },
+    "automotive_assembly_line": {
+        "prompt": "car factory assembly line with robot arms welding half-built cartoon cars on a conveyor belt, sparks, yellow safety lines on the floor"
+    },
+    "automotive_dealer_lot": {
+        "prompt": "sunny car dealership showroom with shiny colorful cars on display, balloons, bunting flags and a little sales desk"
+    },
+    "automotive_pit_stop": {
+        "prompt": "cozy car repair garage with a car up on a hydraulic lift, tool walls, tire racks and oil cans"
+    }
+}

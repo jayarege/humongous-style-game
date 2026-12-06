@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { rand, shuffledOrder } from "./rng";
-import { AUTO, autoLog, FONT, INK, makeButton, makePanel } from "./ui";
+import { AUTO, autoLog, CLOSE_SIZE, confirmLeave, FONT, INK, Leave, makeButton, makePanel } from "./ui";
 
 export type Mark = "good" | "bad";
 
@@ -78,7 +78,23 @@ function autoBoard(o: BoardOptions): BoardHandle {
 export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
     if (AUTO) return autoBoard(o);
 
-    const panel = makePanel(scene, W_PANEL);
+    // The X: while waiting for Continue it's the same as Continue; otherwise it asks "Leave?" and leaves the case.
+    let onSubmit: ((picked: number[]) => void) | null = null;
+    let onLeave: ((e: Leave) => void) | null = null;
+    let onContinue: (() => void) | null = null;
+    let left = false;
+    const panel = makePanel(scene, W_PANEL, () => {
+        if (onContinue) return onContinue();
+        panel.root.setVisible(false);
+        void confirmLeave(scene).then((yes) => {
+            if (!yes) return panel.root.setVisible(true);
+            left = true;
+            panel.destroy();
+            const fail = onLeave;
+            onSubmit = onLeave = null;
+            fail?.(new Leave());
+        });
+    });
     const { content, x, top } = panel;
     const poolX = x + 28;
     const slotX = x + W_PANEL - 28 - CARD_W - 16;
@@ -94,7 +110,7 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
     label(poolX, rowsY - 28, "Cards (drag or click)", 17, true);
     if (o.onHint) {
         const onHint = o.onHint;
-        const hint = makeButton(scene, content, x + W_PANEL - 28 - 92, top + 18, 92, "Hint", () => {
+        const hint = makeButton(scene, content, x + W_PANEL - 28 - 92 - CLOSE_SIZE, top + 18, 92, "Hint", () => {
             hint.set({ disabled: true });
             void onHint().then(() => hint.set({ disabled: false }));
         }, { center: true, fontSize: 18, fill: 0xdcecff });
@@ -245,7 +261,6 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
         });
     }
 
-    let onSubmit: ((picked: number[]) => void) | null = null;
     submitBtn = makeButton(
         scene,
         content,
@@ -259,7 +274,7 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
             refresh();
             const picked = [...byIndex].filter(([, k]) => k.slot >= 0).map(([i]) => i).sort((a, b) => a - b);
             const done = onSubmit;
-            onSubmit = null;
+            onSubmit = onLeave = null;
             done(picked);
         },
         { center: true, fill: 0xc9f0c0 },
@@ -269,11 +284,16 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
 
     return {
         submit() {
+            if (left) return Promise.reject(new Leave());
             active = true;
             refresh();
-            return new Promise((resolve) => (onSubmit = resolve));
+            return new Promise((resolve, reject) => {
+                onSubmit = resolve;
+                onLeave = reject;
+            });
         },
         mark(marks) {
+            if (left) return;
             for (const [i, m] of marks) {
                 const card = byIndex.get(i);
                 if (!card) continue;
@@ -284,6 +304,7 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
             }
         },
         unplace(indexes) {
+            if (left) return;
             for (const i of indexes) {
                 const card = byIndex.get(i);
                 if (card && !card.locked) sendHome(card);
@@ -291,6 +312,7 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
             refresh();
         },
         show(indexes) {
+            if (left) return;
             for (const card of cards) if (card.slot >= 0 && ![...indexes].some((i) => byIndex.get(i) === card)) sendHome(card);
             const want = indexes.map((i) => byIndex.get(i)!).filter((k) => k.slot < 0);
             for (const card of want) {
@@ -306,14 +328,18 @@ export function openBoard(scene: Phaser.Scene, o: BoardOptions): BoardHandle {
             refresh();
         },
         status(text) {
+            if (left) return;
             statusText.setText(text);
         },
         finish(labelText = "Continue") {
+            if (left) return Promise.reject(new Leave());
             return new Promise((resolve) => {
-                const btn = makeButton(scene, content, slotX + CARD_W + 16 - 170, statusText.y + 34, 170, labelText, () => {
+                onContinue = () => {
+                    onContinue = null;
                     panel.destroy();
                     resolve();
-                }, { center: true, fill: 0xffd23f });
+                };
+                const btn = makeButton(scene, content, slotX + CARD_W + 16 - 170, statusText.y + 34, 170, labelText, () => onContinue?.(), { center: true, fill: 0xffd23f });
                 submitBtn?.zone.destroy();
                 void btn;
             });

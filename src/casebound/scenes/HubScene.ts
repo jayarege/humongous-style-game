@@ -4,6 +4,8 @@ import { DISTRICTS, PLACES } from "../content/places";
 import { clearedCount, commit, save } from "../save";
 import { addText, FONT, INK, makeButton, makePanel, toast } from "../ui";
 import { finaleUnlocked, QUIZ_UNLOCK, quizUnlocked, rankTitle } from "./finale";
+import { worldOf } from "../content/worlds";
+import { worldSolved } from "./WorldScene";
 
 /** The island map's source art is 816 px wide; the game shows it 1280 wide and scrolls up and down. */
 const SRC_W = 816;
@@ -98,6 +100,13 @@ export class HubScene extends Phaser.Scene {
             const status = r ? `★ ${r.total} / 25${s.cards.includes(id) ? "  ·  card" : ""}` : CASES[id].caseType;
             this.area(id, PLACES[id].title, status, r ? 0xd9f5cf : 0xfff6e0);
         }
+        // Districts that moved into an industry world are now its door: click to open that world's map.
+        for (const id of Object.keys(AREAS)) {
+            const w = worldOf(id);
+            if (!w || (DISTRICTS as readonly string[]).includes(id)) continue;
+            const done = s.worldsDone.includes(w.id);
+            this.area(id, w.name, done ? "★ Complete" : `World · ${worldSolved(w)} of ${w.places.length}`, done ? 0xd9f5cf : 0xdcecff, () => this.goWorld(w.id));
+        }
         this.area("lobby", "The Lobby", s.tutorialDone ? "Vending Oracle" : "Start here", 0xfff6e0);
         const doorsStatus = finaleUnlocked()
             ? s.finaleDone
@@ -105,7 +114,7 @@ export class HubScene extends Phaser.Scene {
                 : "Finale is open!"
             : quizUnlocked()
               ? "Case Quiz is open"
-              : `Quiz at ${QUIZ_UNLOCK} cleared`;
+              : `Quiz at ${QUIZ_UNLOCK} cases`;
         this.area("doors", "The Two Doors", doorsStatus, finaleUnlocked() ? 0xffd23f : quizUnlocked() ? 0xdcecff : 0xe6e0d4);
 
         this.hud(s.cards.length);
@@ -131,7 +140,7 @@ export class HubScene extends Phaser.Scene {
     }
 
     /** One clickable area: a traced outline that glows on hover, plus a sign with its name and progress. */
-    private area(id: string, name: string, status: string, fill: number): void {
+    private area(id: string, name: string, status: string, fill: number, onClick?: () => void): void {
         const a = AREAS[id];
         const pts = a.outline.map(([x, y]) => new Phaser.Math.Vector2(x * K, y * K));
         const poly = new Phaser.Geom.Polygon(pts);
@@ -180,7 +189,8 @@ export class HubScene extends Phaser.Scene {
         };
         const go = () => {
             if (this.dragged > 8) return;
-            this.go(id);
+            if (onClick) onClick();
+            else this.go(id);
         };
 
         // Hover and click on the area itself, or on its sign.
@@ -211,7 +221,7 @@ export class HubScene extends Phaser.Scene {
         );
         fixed.add(
             this.add
-                .text(640, 52, `${clearedCount()} of 8 cleared  ·  ${total} stars  ·  ${rankTitle(total)}`, { fontFamily: FONT, fontSize: "16px", color: "#fff6e0" })
+                .text(640, 52, `${clearedCount()} of ${DISTRICTS.length} cleared  ·  ${total} stars  ·  ${rankTitle(total)}`, { fontFamily: FONT, fontSize: "16px", color: "#fff6e0" })
                 .setOrigin(0.5, 0),
         );
         makeButton(this, fixed, 1280 - 20 - 190, 720 - 20 - 46, 190, `Card Album  ${cards} / 9`, () => this.album(), { center: true, fontSize: 18, fill: 0xffd23f });
@@ -265,6 +275,12 @@ export class HubScene extends Phaser.Scene {
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Place", { id }));
     }
 
+    private goWorld(world: string): void {
+        if (this.albumOpen) return;
+        this.cameras.main.fadeOut(250, 0, 0, 0);
+        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("World", { world, from: "hub" }));
+    }
+
     private toIndustry(): void {
         if (this.albumOpen) return;
         this.cameras.main.fadeOut(250, 0, 0, 0);
@@ -273,7 +289,11 @@ export class HubScene extends Phaser.Scene {
 
     private album(): void {
         const s = save();
-        const panel = makePanel(this, 860);
+        const close = () => {
+            this.albumOpen = false;
+            panel.destroy();
+        };
+        const panel = makePanel(this, 860, close);
         // Open the album over whatever part of the island is on screen.
         panel.root.setY(this.cameras.main.scrollY);
         const { content, x, top, width } = panel;
@@ -282,7 +302,8 @@ export class HubScene extends Phaser.Scene {
         const img = this.add.image(x + 28, y, "ui_album").setOrigin(0, 0);
         img.setScale(300 / img.width);
         content.add(img);
-        const order = ["lobby", ...DISTRICTS];
+        // Every place with a Framework Card, wherever it lives now (the Greenhouse's is in Circuit Cove).
+        const order = ["lobby", ...DISTRICTS, ...Object.keys(PLACES).filter((id) => id !== "lobby" && !(DISTRICTS as readonly string[]).includes(id) && PLACES[id].card)];
         const lines = order.map((id) => {
             const place = PLACES[id];
             return s.cards.includes(id) && place.card ? `★ ${place.title}: ${place.card.text}` : `☆ ${place.title}: not found yet`;
@@ -290,10 +311,7 @@ export class HubScene extends Phaser.Scene {
         const t = addText(this, content, x + 350, y, width - 380, lines.join("\n"), 17);
         y += Math.max(img.displayHeight, t.height) + 16;
         this.albumOpen = true;
-        const b = makeButton(this, content, x + width / 2 - 100, y, 200, "Close", () => {
-            this.albumOpen = false;
-            panel.destroy();
-        }, { center: true, fill: 0xc9f0c0 });
+        const b = makeButton(this, content, x + width / 2 - 100, y, 200, "Close", close, { center: true, fill: 0xc9f0c0 });
         y += b.height;
         panel.layout(y - top + 22);
     }
