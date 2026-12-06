@@ -142,6 +142,12 @@ async function industry(browser, url) {
     await waitFor(page, placeIdle, `${id} idle after Who Does What`, 60000, id);
     const log = await page.evaluate(() => window.__cbLog ?? []);
     if (!log.some((l) => l.includes("Say it in an interview"))) throw new Error("Who Does What did not reach its interview line");
+    await page.evaluate(() => {
+        const s = window.__game.scene.getScene("Place");
+        s.run(() => s.caseDrill());
+    });
+    await waitFor(page, () => Object.keys(JSON.parse(localStorage.getItem("casebound-save") || "{}").drillBest ?? {}).length > 0, "Case Drill score saved", 60000);
+    await waitFor(page, placeIdle, `${id} idle after Case Drill`, 60000, id);
     await page.close();
     return errors;
 }

@@ -13,6 +13,7 @@ import { BLANK_PROMPTS, GAUGE_REPLAY, GUIDED_DOOR, MYSTERIES, OPEN_DOOR, QUIZ, S
 import { DISTRICTS, PLACES } from "./content/places";
 import { INDUSTRY_MENU, INDUSTRY_ROOMS, QUESTIONS, ROUND } from "./content/formulas";
 import { PICK, PLAYERS } from "./content/players";
+import { BUCKET_PICKS, DRILLS, DRILL_TYPES, pickDrill } from "./content/drills";
 import { shuffledOrder } from "./rng";
 import { caseboundSpeakerDefs } from "./speakerDefs";
 import type { Choice, L } from "./types";
@@ -373,3 +374,50 @@ describe("Who Does What (Industry Practice)", () => {
     }
 });
 
+
+describe("Case Drills", () => {
+    const rooms = INDUSTRY_MENU.map((m) => m.id);
+
+    it("has unique ids and a book page for every drill", () => {
+        expect(new Set(DRILLS.map((d) => d.id)).size).toBe(DRILLS.length);
+        for (const d of DRILLS) expect(d.page, d.id).toBeGreaterThan(0);
+    });
+
+    it("tags every drill with real industry rooms and a known type", () => {
+        for (const d of DRILLS) {
+            expect(DRILL_TYPES, d.id).toContain(d.type);
+            expect(d.industries.length, d.id).toBeGreaterThan(0);
+            for (const i of d.industries) expect(rooms, `${d.id} industry ${i}`).toContain(i);
+        }
+    });
+
+    it("has exactly the right number of good buckets, each decoy explained", () => {
+        for (const d of DRILLS) {
+            expect(d.buckets.filter((b) => b.good).length, d.id).toBe(BUCKET_PICKS);
+            expect(d.buckets.length, d.id).toBeGreaterThan(BUCKET_PICKS);
+            for (const b of d.buckets.filter((x) => !x.good)) expect(b.why, `${d.id}: ${b.text}`).toBeTruthy();
+        }
+    });
+
+    it("has valid answers for the math and the recommendation", () => {
+        for (const d of DRILLS) {
+            expect(d.math.options[d.math.answer], d.id).toBeDefined();
+            expect(new Set(d.math.options).size, d.id).toBe(d.math.options.length);
+            expect(d.close.options[d.close.answer], d.id).toBeDefined();
+            expect(d.facts.length, d.id).toBeGreaterThan(1);
+        }
+    });
+
+    it("can roll every type with drills, and prefers the room's industry", () => {
+        const seen = new Set<string>();
+        let seed = 1;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 400; i++) seen.add(pickDrill("retail", [], rnd).type);
+        expect([...seen].sort()).toEqual([...new Set(DRILLS.map((d) => d.type))].sort());
+        // A Profitability roll in the airline room lands on the airline drill.
+        const always = (v: number) => () => v;
+        const profit = DRILL_TYPES.filter((t) => DRILLS.some((d) => d.type === t)).indexOf("Profitability");
+        const types = DRILL_TYPES.filter((t) => DRILLS.some((d) => d.type === t)).length;
+        expect(pickDrill("airline", [], always((profit + 0.5) / types)).industries).toContain("airline");
+    });
+});
