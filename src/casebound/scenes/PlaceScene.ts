@@ -120,6 +120,16 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         return conversation(this, clean);
     }
 
+    /**
+     * Clicking someone or something shouldn't commit you to a whole activity: asks first, with "Not now" to back out.
+     * Always yes in ?auto test mode, which answers menus at random.
+     */
+    async confirmStart(title: string, prompt: string, yes: string): Promise<boolean> {
+        if (AUTO) return true;
+        const [pick] = await this.choose({ title, prompt, options: [yes, "Not now"], keepOrder: true });
+        return pick === 0;
+    }
+
     choose(o: ChooseOptions): Promise<number[]> {
         return choose(this, o);
     }
@@ -216,7 +226,10 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             if (!prop) return;
             // The district's data prop (a spreadsheet, a gauge) is where Exhibit A's mystery lives.
             if (id === this.place.exhibitProp) {
-                if (this.exhibit) return this.detective();
+                if (this.exhibit) {
+                    if (await this.confirmStart("Exhibit A", "Solve Exhibit A's mystery?", "Solve the mystery")) await this.detective();
+                    return;
+                }
                 if (!save().results[this.place.id] && !this.clicks.has(id)) {
                     this.clicks.set(id, 0);
                     await this.talk([["gus", "There's a mystery hiding in those numbers. Crack the case first, then click here again."]]);
@@ -272,7 +285,11 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         this.exhibit = this.add.image(p.exhibit.x, p.exhibit.y, "talk_exhibit_a_still").setScale(0.26).setDepth(3);
         this.exhibit.setInteractive({ useHandCursor: true });
         this.tweens.add({ targets: this.exhibit, y: p.exhibit.y - 6, duration: 1100, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-        this.exhibit.on("pointerup", () => this.run(() => this.detective()));
+        this.exhibit.on("pointerup", () =>
+            this.run(async () => {
+                if (await this.confirmStart("Exhibit A", "Solve Exhibit A's mystery?", "Solve the mystery")) await this.detective();
+            }),
+        );
     }
 
     private async detective(): Promise<void> {
@@ -370,8 +387,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 ...(PLAYERS[p.id] ? [[`Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`, () => this.whoDoesWhat()] as [string, () => Promise<void>]] : []),
                 [`Case Drill: a 5-minute casebook case${drills ? ` (${drills} played)` : ""}`, () => this.caseDrill()],
             ];
-            const [pick] = await this.choose({ title: "What do you want to play?", options: games.map((g) => g[0]), keepOrder: true });
-            return games[pick][1]();
+            const [pick] = await this.choose({ title: "What do you want to play?", options: [...games.map((g) => g[0]), "Not now"], keepOrder: true });
+            return games[pick]?.[1](); // "Not now" is past the end of the list
         }
         const c = p.caseId ? CASES[p.caseId] : undefined;
         if (!c) return;
@@ -381,6 +398,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             if (p.doneLines) await this.talk(p.doneLines);
             const [again] = await this.choose({ title: c.title, prompt: "Play this case again for a better score?", options: ["Yes, run it again", "Not now"] });
             if (again !== 0) return;
+        } else if (!(await this.confirmStart(c.title, "Start this case?", "Start the case"))) {
+            return;
         }
         const result = await runCase(this, c);
         await this.showResult(c.title, result);
