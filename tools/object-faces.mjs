@@ -22,7 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { blendBlink } from "./add-blink.mjs";
+import { PNG_OPTIONS, blendBlink } from "./add-blink.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROPS = path.join(ROOT, "public/art/props");
@@ -178,7 +178,7 @@ function doorPatch(orig, edit, W, H, [bx0, by0, bx1, by1]) {
             out[o + 3] = Math.round(255 * t * t * (3 - 2 * t));
         }
     }
-    return { patch: sharp(out, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer(), shift: best, frac };
+    return { patch: sharp(out, { raw: { width: w, height: h, channels: 4 } }).png(PNG_OPTIONS).toBuffer(), shift: best, frac };
 }
 
 /** Uploads a picture to APIFRAME (deleted there after 1-2 hours) and returns its https URL. */
