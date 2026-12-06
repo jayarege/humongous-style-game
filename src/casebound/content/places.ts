@@ -412,7 +412,7 @@ const INDUSTRY_PLACES: Record<string, { title: string; host: string; bg?: string
     finserv: { title: "Financial Services", host: "quill" },
     healthcare: { title: "Healthcare", host: "helga" },
     manufacturing: { title: "Manufacturing", host: "fizz" },
-    media: { title: "Media & Entertainment", host: "quill" },
+    media: { title: "Media & Entertainment", host: "reel" },
     nonprofit: { title: "Non-Profit", host: "barnaby" },
     pharma: { title: "Pharmaceutical", host: "helga" },
     pe: { title: "Private Equity & M&A", host: "duke" },

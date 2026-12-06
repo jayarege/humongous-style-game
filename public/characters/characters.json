@@ -147,6 +147,19 @@
         "x": 0.5,
         "y": 1.0
       }
+    },
+    "reel": {
+      "frames": {
+        "closed": "characters/reel/reel-closed.png",
+        "half": "characters/reel/reel-closed.png",
+        "wide": "characters/reel/reel-closed.png"
+      },
+      "width": 495,
+      "height": 768,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
     }
   }
 }

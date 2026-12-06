@@ -23,6 +23,7 @@ export function caseboundSpeakerDefs(): Record<string, SpeakerDef> {
         tug: { name: "Tug", color: "#c58cff", mouths: three("tug") },
         quill: { name: "Quill", color: "#9ff0c8", mouths: three("quill"), cps: 46 },
         duke: { name: "Duke Mergeworth", color: "#b78cff", bob: true, cps: 32 },
+        reel: { name: "Reel", color: "#ff9a5c", bob: true, cps: 36 },
         okafor: { name: "Okafor", color: "#6fd0a0", mouths: three("okafor"), cps: 34 },
         moss: { name: "Moss", color: "#ffb36b", mouths: three("moss") },
         fizz: { name: "Fizz", color: "#ffd84a", mouths: three("fizz") },

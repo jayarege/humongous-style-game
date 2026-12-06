@@ -25,6 +25,7 @@ const HOST_NAMES: Record<string, string> = {
     okafor: "Okafor",
     moss: "Moss",
     fizz: "Fizz",
+    reel: "Reel",
 };
 
 /**
@@ -86,7 +87,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         // Every speaker gets a binding, so a stale sprite from the last room never flaps.
         bindSpeaker(this, "wren", () => this.wren);
         bindSpeaker(this, "gus", () => this.gus);
-        for (const id of ["oracle", "barnaby", "helga", "tug", "quill", "duke", "okafor", "moss", "fizz"]) {
+        for (const id of ["oracle", "barnaby", "helga", "tug", "quill", "duke", "okafor", "moss", "fizz", "reel"]) {
             bindSpeaker(this, id, () => (p.host?.speaker === id ? this.host : undefined));
         }
         bindSpeaker(this, "blank", () => this.blank);
