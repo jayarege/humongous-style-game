@@ -1,0 +1,18 @@
+{
+    "world_airline_map": {
+        "map": true,
+        "prompt": "bird's-eye cartoon map of a turquoise sea with five islands arranged like a wheel: a big round island in the exact center with a busy airport, a tall control tower and runways crossing like a star, and four smaller islands far apart in the four corners, each joined to the center island by a long curving dotted flight path with a tiny airplane on it; top-left island a long runway strip lined with little ticket booths and a windsock; top-right island a crowded city airport with skyscrapers and a long queue of planes on the taxiway; bottom-left island a fuel depot with big round silver fuel tanks, pipes and a fuel truck; bottom-right island a tiny sandy beach with palm trees, a grass airstrip and a straw beach hut"
+    },
+    "airline_hq": {
+        "prompt": "inside an airport control tower cab, wide slanted windows looking out over a busy hub airport with runways and parked planes, radar screens and blinking consoles along the back wall, open floor in front"
+    },
+    "airline_palm_strip": {
+        "prompt": "tiny tropical island airstrip, a grass runway, a straw beach hut terminal with a palm-leaf roof, palm trees, a small propeller plane parked at the side, the sea behind, sandy open ground in front"
+    },
+    "airline_fuel_farm": {
+        "prompt": "airport fuel depot beside a hangar, big round silver fuel tanks, pipes and valves, a fuel truck parked at the side, open concrete ground in front"
+    },
+    "airline_gridlock_field": {
+        "prompt": "crowded big city airport departure gate, huge windows showing a long queue of planes waiting on the taxiway and skyscrapers beyond, departure screens, open carpeted floor in front"
+    }
+}
