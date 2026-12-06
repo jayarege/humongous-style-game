@@ -9,8 +9,8 @@
  *   npm run art:mj -- --list                 what's done, what's left
  *
  * Needs APIFRAME_API_KEY (Codespaces secret). Each room comes back as 4 options, saved as
- * public/art/rooms/industry_<name>_1.webp through _4.webp at 1920x1080. Pick one per room, then
- * delete the other three and rename the keeper to industry_<name>.webp (or ask Claude to).
+ * public/art/rooms/industry_<name>_1.webp through _4.webp at 1920x1080. Keep one per room with
+ * `npm run art:pick -- <name>=<number>`, which also turns the room on in the game and pushes it.
  */
 
 import fs from "node:fs";
@@ -156,7 +156,7 @@ async function main() {
 
     console.log(`\nDone.${totalCredits ? ` Used ${totalCredits} credits.` : ""}`);
     if (failed.length) console.log(`Failed: ${failed.join(", ")}. Run again to retry just those.`);
-    console.log("Open public/art/rooms to compare the options, then tell Claude which number to keep for each room.");
+    console.log("Open public/art/rooms to compare the options, then keep one per room with: npm run art:pick -- pe=2 media=3 ...");
 }
 
 main().catch((e) => {

@@ -3,6 +3,7 @@
  * To swap art, replace the file at the same path.
  */
 import { GENERATED_MOUTH_FRAMES } from "./mouthFrames.generated";
+import { INDUSTRY_ART } from "./content/industryArt.generated";
 
 const ROOMS = [
     "office_desk",
@@ -19,7 +20,7 @@ const ROOMS = [
     "skyline_base",
     "skyline_top",
     "island_map",
-    "industry_healthcare",
+    ...INDUSTRY_ART.map((id) => `industry_${id}`),
 ];
 
 /** Characters drawn with closed / half / wide mouth frames. */
@@ -88,6 +89,7 @@ Object.assign(IMAGES, {
     ui_suspect_volume: "art/ui/suspect_volume.png",
     ui_suspect_mix: "art/ui/suspect_mix.png",
     ui_suspect_cost: "art/ui/suspect_cost.png",
+    ui_industry_menu: "art/ui/industry_menu.webp",
 });
 
 export { ONE_FRAME, THREE_FRAME };

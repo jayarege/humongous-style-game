@@ -8,7 +8,7 @@ formulas that industry leans on. It runs separately from the story, so it can be
 | # | Screen | What the player sees | What they do | Where it goes |
 | --- | --- | --- | --- | --- |
 | 1 | Title | Casebound logo, Wren and Gus. Buttons: Start / Continue story, Industry Practice, New game. | Click Industry Practice. | 2 |
-| 2 | Industry Practice menu | 15 tiles, one per casebook industry, each listing the formulas it drills. Ready rooms say "▶ Play" (or "best 2 / 3"); the rest say "Room coming soon". A perfect score turns the tile green. | Click a ready tile. "◀ Menu" goes back. | 3 or 1 |
+| 2 | Industry Practice menu | The painted "Choose an industry" map: 15 floating islands, one per casebook industry. Playable islands show PLAY NOW; the rest show a padlock. Hovering shows the formulas it drills and your best score along the bottom; a perfect score adds a ★ 3/3 tag. | Click a playable island. "◀ Menu" goes back. | 3 or 1 |
 | 3 | Industry room | The room's background with Wren, Gus and the room's host. Gus points at the host on the first visit. Top-left: room name and an "Industries" button. | Click the host. | 4, or 2 via Industries |
 | 4 | Quick Math intro | The host explains: 3 questions, real numbers, speed star for answering within 20 seconds. | Click to continue. | 5 |
 | 5 | Question (×3) | "Quick Math 1 of 3: Break-even", a short case-style prompt, 3 answers in random order. | Pick an answer. | 6 |
@@ -30,9 +30,11 @@ A room turns playable once its background exists and it has a place.
 
 ## Adding a room
 
-1. Make the background: `npm run art:mj -- --only <id>`, pick one of the 4, save it as `public/art/rooms/industry_<id>.webp`.
-2. Add `industry_<id>` to `ROOMS` in `src/casebound/assets.ts`.
-3. Add a place with `formulas: true` and a host in `src/casebound/content/places.ts`.
-4. Its questions are already in `QUESTIONS` in `src/casebound/content/formulas.ts`; edit them there if you like (the content tests check every one).
+1. Make the backgrounds: `npm run art:mj` (all missing rooms) or `npm run art:mj -- --only pe` (one).
+2. Keep one option per room and upload: `npm run art:pick -- pe=2 media=3`. That renames the keeper to
+   `industry_<id>.webp`, deletes the other options, adds the room to `src/casebound/content/industryArt.generated.ts`,
+   commits and pushes. The room is playable on the next load, with its host from `INDUSTRY_PLACES` in `places.ts`
+   and its questions from `QUESTIONS` in `formulas.ts`.
 
-The tile on the menu switches from "coming soon" to "Play" on its own.
+The menu art is `public/art/ui/industry_menu.webp`. Its padlocks and PLAY NOW pills are painted on, so the game
+draws its own badge over any island whose state differs (see `PAINTED_READY` in `IndustryScene.ts`).
