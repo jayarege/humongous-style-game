@@ -8,7 +8,7 @@
  *
  * For each room=number: public/art/rooms/industry_<room>_<number>.webp becomes industry_<room>.webp, the other
  * options (_1 to _4) are deleted, and the room is added to src/casebound/content/industryArt.generated.ts, which
- * makes it playable from the Industry Practice menu. Then it commits and pushes.
+ * makes it playable from the Industry Practice menu. Then it commits, pulls in anything pushed meanwhile, and pushes.
  */
 
 import { execFileSync } from "node:child_process";
@@ -86,6 +86,8 @@ function main() {
     git("add", "--", ...changed);
     git("commit", "-m", `Add industry room backgrounds: ${done.join(", ")}`);
     if (push) {
+        // Someone else may have pushed meanwhile: bring that in first, so the push isn't rejected.
+        git("pull", "--rebase");
         git("push");
         console.log(`\nPushed. ${done.join(", ")} ${done.length === 1 ? "is" : "are"} now playable from Industry Practice.`);
     } else {
