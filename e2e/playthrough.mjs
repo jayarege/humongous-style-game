@@ -180,8 +180,9 @@ async function playthrough(browser, url) {
 
     const results = {};
     // The first district is entered the way a player would: by clicking its building on the town map.
+    // (Once every district has moved into an industry world, there are none left to play here.)
     const first = content.districts[0];
-    const spot = await page.evaluate((id) => {
+    const spot = first && await page.evaluate((id) => {
         // Scroll the island so the area is on screen, then click its sign like a player.
         const p = window.__game.scene.getScene("Hub").focus(id);
         const r = window.__game.canvas.getBoundingClientRect();
@@ -189,9 +190,11 @@ async function playthrough(browser, url) {
         return p ? { x: r.left + p.x * k, y: r.top + p.y * k } : null;
     }, first);
     await page.waitForTimeout(300);
-    if (!spot) throw new Error(`no map spot for ${first}`);
-    await page.mouse.click(spot.x, spot.y);
-    await waitFor(page, placeIdle, `enter ${first} from the map`, 60000, first);
+    if (first) {
+        if (!spot) throw new Error(`no map spot for ${first}`);
+        await page.mouse.click(spot.x, spot.y);
+        await waitFor(page, placeIdle, `enter ${first} from the map`, 60000, first);
+    }
 
     for (const id of content.districts) {
         if (id !== first) await page.evaluate((id) => window.__game.scene.start("Place", { id }), id);

@@ -1,0 +1,15 @@
+{
+    "world_tech_map": {
+        "map": true,
+        "prompt": "dollhouse cutaway cross-section of a wide five-story cartoon tower at night on a little harbor, every floor open to view and clearly separated by thick floor slabs: ground floor a cozy lobby with a help desk and a big stage, second floor a microchip clean room lab with glowing silicon wafers and microscopes, third floor a data center hall with long rows of blinking blue server racks and cables, fourth floor a glass greenhouse garden full of plants and floating calendar screens, top floor a video streaming studio with big screens, cameras and ring lights, a satellite dish on the roof"
+    },
+    "tech_chip_lab": {
+        "prompt": "microchip clean room laboratory with glowing silicon wafers, microscopes and robot arms"
+    },
+    "tech_server_farm": {
+        "prompt": "data center hall with long rows of blinking server racks, cables and cooling pipes"
+    },
+    "tech_stream_studio": {
+        "prompt": "video streaming studio with big screens, cameras, ring lights and a comfy couch set"
+    }
+}

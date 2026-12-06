@@ -1,24 +1,29 @@
 import type { PlaceDef } from "../types";
 import { INDUSTRY_ART } from "./industryArt.generated";
+import { WORLDS } from "./worlds";
 
 /**
- * The Undercase's districts. As each industry world is built (content/worlds.ts), its district moves there: the
- * Greenhouse now lives in Circuit Cove, the Technology world.
- *
- * Every location: background, where Wren / Gus / the host stand, clickable props, and the two hiding spots for the
- * Framework Card. Coordinates are in the 1280x720 game screen. Characters stand with their feet at y = 705.
+ * The Undercase's districts, before the industry worlds. A world claims a district by listing it in its `places`
+ * (the Greenhouse is in Circuit Cove); claimed districts leave DISTRICTS below but keep their place and case here.
  */
-export const DISTRICTS = [
+export const ALL_DISTRICTS = [
     "margin_market",
     "border_docks",
     "runway_row",
+    "greenhouse",
     "auction_hall",
     "vault",
     "abacus_heights",
     "foundry",
-] as const;
+];
 
-export type DistrictId = (typeof DISTRICTS)[number];
+/** Districts still in the Undercase (not yet moved into an industry world). */
+export const DISTRICTS: readonly string[] = ALL_DISTRICTS.filter((d) => !Object.values(WORLDS).some((w) => w.places.includes(d)));
+
+/**
+ * Every location: background, where Wren / Gus / the host stand, clickable props, and the two hiding spots for the
+ * Framework Card. Coordinates are in the 1280x720 game screen. Characters stand with their feet at y = 705.
+ */
 
 export const PLACES: Record<string, PlaceDef> = {
     office: {
@@ -377,40 +382,6 @@ export const PLACES: Record<string, PlaceDef> = {
         },
         doneLines: [["fizz", "Scrap's already down. Lunch was great."]],
     },
-    // ---------- Circuit Cove (the Technology world, content/worlds.ts): The Stack's floors ----------
-    chip_lab: {
-        id: "chip_lab",
-        bg: "room_tech_chip_lab",
-        title: "The Chip Lab",
-        wrenX: 190,
-        gusX: 350,
-        host: { speaker: "moss", key: "char_moss_closed", x: 1040 },
-        caseId: "chip_lab",
-        props: [],
-        doneLines: [["moss", "Fifty dollars a chip. I've framed the clipboard."]],
-    },
-    server_farm: {
-        id: "server_farm",
-        bg: "room_tech_server_farm",
-        title: "The Server Farm",
-        wrenX: 190,
-        gusX: 350,
-        host: { speaker: "plum", key: "char_plum_closed", x: 1050 },
-        caseId: "server_farm",
-        props: [],
-        doneLines: [["plum", "Three startups signed. The servers are humming. So am I."]],
-    },
-    stream_studio: {
-        id: "stream_studio",
-        bg: "room_tech_stream_studio",
-        title: "The Stream Studio",
-        wrenX: 190,
-        gusX: 350,
-        host: { speaker: "reel", key: "char_reel_closed", x: 1040 },
-        caseId: "stream_studio",
-        props: [],
-        doneLines: [["reel", "Fewer shows, bigger hits. The lighthouse is getting a cameo."]],
-    },
     doors: {
         id: "doors",
         bg: "room_skyline_base",
@@ -472,3 +443,5 @@ for (const [id, d] of Object.entries(INDUSTRY_PLACES)) {
     };
 }
 
+// Each industry world's own places. An entry for a world's HQ replaces the practice room made above.
+for (const w of Object.values(WORLDS)) Object.assign(PLACES, w.placeDefs);

@@ -4,7 +4,7 @@ import { DISTRICTS, PLACES } from "../content/places";
 import { clearedCount, commit, save } from "../save";
 import { addText, FONT, INK, makeButton, makePanel, toast } from "../ui";
 import { finaleUnlocked, QUIZ_UNLOCK, quizUnlocked, rankTitle } from "./finale";
-import { WORLDS } from "../content/worlds";
+import { worldOf } from "../content/worlds";
 import { worldSolved } from "./WorldScene";
 
 /** The island map's source art is 816 px wide; the game shows it 1280 wide and scrolls up and down. */
@@ -38,9 +38,8 @@ const AREAS: Record<string, { label: [number, number]; outline: [number, number]
         label: [350, 585],
         outline: [[235, 600], [330, 588], [420, 640], [475, 700], [460, 762], [315, 762], [300, 715], [235, 690]],
     },
-    // The Greenhouse moved to Circuit Cove; its glasshouse on the island is now the way to that world.
     greenhouse: {
-        what: "the domed glasshouse: the way to Circuit Cove",
+        what: "the domed glasshouse",
         label: [175, 675],
         outline: [[70, 700], [215, 665], [300, 715], [315, 762], [300, 822], [230, 842], [100, 832], [55, 775]],
     },
@@ -101,11 +100,13 @@ export class HubScene extends Phaser.Scene {
             const status = r ? `★ ${r.total} / 25${s.cards.includes(id) ? "  ·  card" : ""}` : CASES[id].caseType;
             this.area(id, PLACES[id].title, status, r ? 0xd9f5cf : 0xfff6e0);
         }
-        const cove = WORLDS.tech;
-        const coveDone = s.worldsDone.includes(cove.id);
-        this.area("greenhouse", cove.name, coveDone ? "★ Launched" : `Tech world · ${worldSolved(cove)} of ${cove.places.length}`, coveDone ? 0xd9f5cf : 0xdcecff, () =>
-            this.goWorld(cove.id),
-        );
+        // Districts that moved into an industry world are now its door: click to open that world's map.
+        for (const id of Object.keys(AREAS)) {
+            const w = worldOf(id);
+            if (!w || (DISTRICTS as readonly string[]).includes(id)) continue;
+            const done = s.worldsDone.includes(w.id);
+            this.area(id, w.name, done ? "★ Complete" : `World · ${worldSolved(w)} of ${w.places.length}`, done ? 0xd9f5cf : 0xdcecff, () => this.goWorld(w.id));
+        }
         this.area("lobby", "The Lobby", s.tutorialDone ? "Vending Oracle" : "Start here", 0xfff6e0);
         const doorsStatus = finaleUnlocked()
             ? s.finaleDone

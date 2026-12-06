@@ -23,17 +23,21 @@ apps run on software, and money flows down from the app you pay for to the chips
 
 ## Adding a world
 
-1. **Story and cases.** Pick four cases that each teach one part of the industry, ideally one per case type. Move
-   the industry's Undercase district in if it has one (take it out of `DISTRICTS` in `content/places.ts`). Write new
-   cases in `src/casebound/content/worldCases/<world>.ts` and add them to `CASES` in `content/cases.ts`.
-2. **Art.** Add the world to `WORLD_ART` in `tools/world-art.mjs`: a 16:9 map whose places are easy to tell apart
-   (separate buildings, or floors of one building), plus a prompt for each new room. Run
-   `npm run art:world -- <world>`, look at the sheets in `art-review/`, then keep one of each with
-   `npm run art:world -- --pick <name>=<n> ...`. Add the room names to `ROOMS` in `src/casebound/assets.ts`.
-3. **Places.** Add each new place to `PLACES` in `content/places.ts` (background, host, case, `doneLines`).
-4. **World.** Add it to `WORLDS` in `content/worlds.ts`: map, HQ (the industry's practice room id), places, the
-   traced `areas` (in the map's 1920x1080 pixels), the intro, one lesson per place, the "ready" lines and the finale.
-5. **The Undercase.** If a district moved, point its spot on the island map at the world (see the glasshouse in
-   `HubScene.ts`).
-6. `npm test` checks every world: real places and cases, an area for each place inside the map, speakers for every
-   line, and a finale that pitches each case once and can be won. `npm run e2e` plays every world through.
+A world is two files, plus its art. Nothing shared needs editing: worlds are found automatically.
+
+1. **`src/casebound/content/worlds/<industry>.ts`** exports `world: WorldDef` (types in `content/worldTypes.ts`).
+   Copy the shape of `worlds/tech.ts`:
+   - `industry` and `hq`: the Industry menu id (`content/formulas.ts`). The HQ is that industry's practice room;
+     an entry for it in `placeDefs` can rename it or give it its own background.
+   - `places`: four case places in story order. A district moved in from the Undercase is just listed here (its
+     place and case stay in `places.ts` and `cases.ts`, and it leaves the Undercase automatically). New places go
+     in `placeDefs`, new cases in `cases`. No Framework Cards on new places (the album holds nine).
+   - `rooms`: every new background, map included, as `public/art/rooms/<name>.webp` names.
+   - `areas`: each place's outline and sign position, traced in the map's 1920x1080 pixels.
+   - `intro`, `lessons` (one per place: how this part of the industry makes money), `ready`, `finale`.
+2. **`tools/world-art/<industry>.json`**: the map (`"map": true`) and each new room, as Midjourney subjects. Run
+   `npm run art:world -- <industry>`, look at the sheets in `art-review/`, then keep one of each with
+   `npm run art:world -- --pick <name>=<n> ...`.
+3. `npm test` checks every world: real places and cases, nothing overwritten, an area for each place inside the map,
+   speakers for every line, art that exists, and a finale that pitches each case once and can be won.
+   `npm run e2e` plays every world through.

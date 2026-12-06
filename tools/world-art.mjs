@@ -4,7 +4,7 @@
  * Midjourney through APIFRAME in the same style as the industry rooms (tools/mj-rooms.mjs).
  *
  *   npm run art:world -- --list                 what's done, what's left
- *   npm run art:world -- tech                   every missing picture for one world, 4 at a time
+ *   npm run art:world -- tech                   every missing picture for one world, all at once
  *   npm run art:world -- tech --only tech_chip_lab --force   redo one
  *   npm run art:world -- --pick tech_chip_lab=2 world_tech_map=1   keep an option, delete the rest
  *
@@ -27,24 +27,18 @@ const MAP_STYLE =
     "hand-painted 2D cartoon illustration for a point-and-click adventure game map, 1990s children's adventure game " +
     "style, bold clean outlines, warm saturated colors, no people, no characters, no text, no letters, no signs with words";
 
-/** Per world: its map, then its new rooms. A room's prompt is the subject; the shared room style is added. */
-export const WORLD_ART = {
-    tech: {
-        world_tech_map: {
-            map: true,
-            prompt:
-                "dollhouse cutaway cross-section of a wide five-story cartoon tower at night on a little harbor, every floor " +
-                "open to view and clearly separated by thick floor slabs: ground floor a cozy lobby with a help desk and a big " +
-                "stage, second floor a microchip clean room lab with glowing silicon wafers and microscopes, third floor a " +
-                "data center hall with long rows of blinking blue server racks and cables, fourth floor a glass greenhouse " +
-                "garden full of plants and floating calendar screens, top floor a video streaming studio with big screens, " +
-                "cameras and ring lights, a satellite dish on the roof",
-        },
-        tech_chip_lab: { prompt: "microchip clean room laboratory with glowing silicon wafers, microscopes and robot arms" },
-        tech_server_farm: { prompt: "data center hall with long rows of blinking server racks, cables and cooling pipes" },
-        tech_stream_studio: { prompt: "video streaming studio with big screens, cameras, ring lights and a comfy couch set" },
-    },
-};
+/**
+ * Per world, one JSON file in tools/world-art/<world>.json: { "<name>": { "prompt": "...", "map": true }, ... }.
+ * Each name becomes public/art/rooms/<name>.webp. The map (map: true) uses the map style; rooms use the shared room
+ * style from tools/mj-rooms.mjs. A prompt is just the subject.
+ */
+const SPEC_DIR = path.join(ROOT, "tools/world-art");
+export const WORLD_ART = Object.fromEntries(
+    fs
+        .readdirSync(SPEC_DIR)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => [path.basename(f, ".json"), JSON.parse(fs.readFileSync(path.join(SPEC_DIR, f), "utf8"))]),
+);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const optionPath = (name, n) => path.join(OUT_DIR, `${name}_${n}.webp`);

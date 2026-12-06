@@ -1,5 +1,5 @@
 import type { CaseData } from "../types";
-import { chipLab, serverFarm, streamStudio } from "./worldCases/tech";
+import { WORLDS } from "./worlds";
 
 /**
  * Every case, written from docs/casebound-case-framework-script.md (Option A of each district).
@@ -1081,8 +1081,6 @@ export const CASES: Record<string, CaseData> = {
     vault,
     abacus_heights: abacusHeights,
     foundry,
-    // Circuit Cove (the Technology world)
-    chip_lab: chipLab,
-    server_farm: serverFarm,
-    stream_studio: streamStudio,
+    // Each industry world's own cases (content/worlds/).
+    ...Object.assign({}, ...Object.values(WORLDS).map((w) => w.cases)),
 };

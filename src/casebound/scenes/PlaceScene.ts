@@ -295,7 +295,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     }
 
     private async detective(): Promise<void> {
-        const idx = DISTRICTS.indexOf(this.place.id as (typeof DISTRICTS)[number]);
+        const idx = DISTRICTS.indexOf(this.place.id);
         const m = MYSTERIES[Math.max(0, idx) % MYSTERIES.length];
         const order = [0, 1, 2].sort(() => rand() - 0.5);
         const clues = order.map((i) => m.clues[i]);
@@ -423,7 +423,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             commit();
             await this.talk([
                 ["gus", "That's the whole loop! Every district out there has a client with a problem just like that."],
-                ["gus", `Crack all ${DISTRICTS.length} and we go talk to the Blank Page. And the industry islands each have a whole world of their own. Circuit Cove is open: try the glasshouse.`],
+                ["gus", `Crack all ${DISTRICTS.length} and we go talk to the Blank Page. And the industry islands each have a whole world of their own.`],
                 ["gus", "Oh, and keep an eye out for Framework Cards. They're hidden everywhere."],
             ]);
             this.toMap();

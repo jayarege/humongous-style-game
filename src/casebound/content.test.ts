@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { IMAGES } from "./assets";
 import { CASES } from "./content/cases";
 import { BLANK_PROMPTS, GAUGE_REPLAY, GUIDED_DOOR, MYSTERIES, OPEN_DOOR, QUIZ, SCAFFOLDS } from "./content/minigames";
-import { DISTRICTS, PLACES } from "./content/places";
+import { ALL_DISTRICTS, DISTRICTS, PLACES } from "./content/places";
 import { INDUSTRY_MENU, INDUSTRY_ROOMS, QUESTIONS, ROUND } from "./content/formulas";
 import { PICK, PLAYERS } from "./content/players";
 import { BUCKET_PICKS, DRILLS, DRILL_TYPES, pickDrill } from "./content/drills";
@@ -471,6 +471,21 @@ describe("industry worlds", () => {
             it("opens from a real Industry menu island, and its map is loaded", () => {
                 expect(INDUSTRY_MENU.some((m) => m.id === w.industry), w.industry).toBe(true);
                 expect(IMAGES[w.map], w.map).toBeDefined();
+            });
+
+            it("adds places, cases and art without overwriting anyone else's", () => {
+                const story = ["office", "landing", "lobby", "doors", "rooftop", "ending", ...ALL_DISTRICTS];
+                for (const id of Object.keys(w.placeDefs)) {
+                    expect(story.includes(id), `${id} would replace a story place`).toBe(false);
+                    expect(id === w.hq || w.places.includes(id), `${id} is defined but not on the map`).toBe(true);
+                    for (const o of Object.values(WORLDS)) if (o !== w) expect(Object.keys(o.placeDefs).includes(id), `${id} also in ${o.id}`).toBe(false);
+                }
+                for (const id of Object.keys(w.cases)) {
+                    expect(w.places.some((p) => PLACES[p].caseId === id), `case ${id} isn't played in any place`).toBe(true);
+                    for (const o of Object.values(WORLDS)) if (o !== w) expect(Object.keys(o.cases).includes(id), `case ${id} also in ${o.id}`).toBe(false);
+                }
+                expect(w.rooms.includes(w.map.replace(/^room_/, "")), "the map is in rooms").toBe(true);
+                for (const id of [w.hq, ...w.places]) expect(IMAGES[PLACES[id].bg], `${id} background ${PLACES[id].bg}`).toBeDefined();
             });
 
             it("its HQ is the industry's practice room", () => {
