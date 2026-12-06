@@ -3,7 +3,7 @@ import type { Exhibit } from "./content/drills";
 import { rand, shuffledOrder } from "./rng";
 import { addText, AUTO, autoLog, FONT, INK, makeButton, makePanel } from "./ui";
 
-const COLORS = [0x3b7dd8, 0xf2a33a, 0x5bb36b, 0xc0504d];
+const COLORS = [0x3b7dd8, 0xf2a33a, 0x5bb36b, 0xc0504d, 0x8e5bc7, 0x2a9d9b];
 const GRID = 0xd8cdb4;
 const AXIS = 0x6b5a80;
 const CHART_H = 230;
@@ -39,7 +39,7 @@ export function drawExhibit(scene: Phaser.Scene, parent: Phaser.GameObjects.Cont
         const cols = ex.categories.length + 1;
         const first = Math.min(260, w * 0.34);
         const cw = (w - first) / (cols - 1);
-        const rowH = 34;
+        const rowH = ex.series.length > 9 ? 26 : 34;
         g.fillStyle(0xf3e6c4, 1).fillRect(x, y, w, rowH);
         ex.categories.forEach((c, i) => label(scene, parent, x + first + cw * i + cw / 2, y + 8, c, { bold: true, w: cw - 6, size: 15 }));
         ex.series.forEach((r, ri) => {
