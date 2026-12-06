@@ -2,7 +2,7 @@
  * Writes docs/dialogue-script.md: everything every character says, world by world, pulled straight from the game's
  * content and scene code so it always matches what plays.
  *
- *   npx tsx tools/export-dialogue.ts
+ *   npm run dialogue
  *
  * Rerun it after changing any dialogue. Options marked ✓ are the best answer, ~ are partial credit.
  */
@@ -13,6 +13,7 @@ import { CASES } from "../src/casebound/content/cases";
 import { INDUSTRY_MENU, QUESTIONS } from "../src/casebound/content/formulas";
 import { BLANK_PROMPTS, GUIDED_DOOR, MYSTERIES, OPEN_DOOR, QUIZ, SCAFFOLDS } from "../src/casebound/content/minigames";
 import { DISTRICTS, PLACES } from "../src/casebound/content/places";
+import { WORLDS } from "../src/casebound/content/worlds";
 import { caseboundSpeakerDefs } from "../src/casebound/speakerDefs";
 import type { CaseData, Choice, L } from "../src/casebound/types";
 
@@ -138,9 +139,9 @@ const finaleLines = inlineLines("src/casebound/scenes/finale.ts");
 
 w("# Casebound: dialogue script");
 w();
-w("Everything every character says, world by world. Generated from the game's code by `npx tsx tools/export-dialogue.ts`, so it matches what plays; rerun it after editing dialogue. In choices, ✓ is the best answer and ~ is partial credit. Indented lines are the reply to that choice. … stands for a number the game fills in.");
+w("Everything every character says, world by world. Generated from the game's code by `npm run dialogue`, so it matches what plays; rerun it after editing dialogue. In choices, ✓ is the best answer and ~ is partial credit. Indented lines are the reply to that choice. … stands for a number the game fills in.");
 w();
-w("Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, props and hidden cards in `content/places.ts`; minigames and the finale's doors in `content/minigames.ts`; Industry Practice questions in `content/formulas.ts`; scene lines in `scenes/PlaceScene.ts` and `scenes/finale.ts`.");
+w("Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, props and hidden cards in `content/places.ts`; minigames and the finale's doors in `content/minigames.ts`; Industry Practice questions in `content/formulas.ts`; each industry world (its story, places, cases and finale) in `content/worlds/<industry>.ts`; scene lines in `scenes/PlaceScene.ts` and `scenes/finale.ts`.");
 w();
 
 w("## 1. Opening: the office and the Undercase");
@@ -169,6 +170,50 @@ DISTRICTS.forEach((d, i) => {
 });
 
 let n = DISTRICTS.length + 3;
+
+// Industry worlds: one per Industry menu island, in story order.
+for (const world of Object.values(WORLDS)) {
+    w(`## ${n++}. ${world.name}: the ${INDUSTRY_MENU.find((i) => i.id === world.industry)?.name ?? world.industry} world`);
+    w();
+    w(`*${world.tagline}*`);
+    w();
+    w(`### ${PLACES[world.hq]?.title ?? world.hq} (the world's HQ)`);
+    w();
+    lines(world.intro);
+    w();
+    for (const id of world.places) {
+        const p = PLACES[id];
+        const c = CASES[p.caseId!];
+        w(`### ${p.title} (${c.caseType})`);
+        w();
+        w(`*Host: ${NAMES[c.host]?.name ?? c.host}*`);
+        w();
+        w("*What this place teaches:*");
+        w();
+        lines(world.lessons[id]);
+        w();
+        placeScript(id);
+        caseScript(c);
+    }
+    w("*Every case solved:*");
+    w();
+    lines(world.ready);
+    w();
+    const f = world.finale;
+    w(`### Finale: ${f.title}`);
+    w();
+    lines(f.intro);
+    w();
+    f.steps.forEach((step, i) => {
+        lines(step.ask);
+        w();
+        choices(`Pitch ${i + 1} of ${f.steps.length} (${PLACES[world.places.find((id) => PLACES[id].caseId === step.caseId) ?? ""]?.title ?? step.caseId})`, step.options);
+    });
+    choices(f.wrap.question, f.wrap.options);
+    lines(f.outro);
+    w();
+}
+
 w(`## ${n++}. Finale: the Two Doors, the rooftop and the Blank Page`);
 w();
 const FINALE_PARTS: Record<string, string> = {
