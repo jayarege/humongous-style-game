@@ -14,7 +14,7 @@ const partsYard: CaseData = {
     id: "parts_yard",
     brief: {
         company: "Boltwright",
-        text: "Your client is Boltwright, a supplier that makes steering wheels for Gearland's carmakers. It could build a new line of heated steering wheels. The CEO will only build it if the market is worth at least $30M a year, and has asked how big the heated wheel market is.",
+        text: "Your client is Boltwright, a supplier that makes steering wheels for Gearland's carmakers. It could start a new line of heated ones. The CEO will only build it if heated wheels could bring in at least $30M in sales each year across Gearland, and wants your take.",
     },
     host: "okafor",
     title: "The Parts Yard",
@@ -28,9 +28,9 @@ const partsYard: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "size Gearland's yearly market for heated steering wheels", ok: true },
-                { text: "size the market for every steering wheel ever sold in Gearland", reply: [["gus", "Every wheel isn't the question. Only the heated ones."]] },
-                { text: "decide how to build a heated wheel as cheaply as possible", reply: [["okafor", "Cheap warm hands!"], ["gus", "That's a cost question. First, is there a market?"]] },
+                { text: "size Gearland's yearly market for heated wheels", ok: true },
+                { text: "size Gearland's market for all steering wheels", reply: [["gus", "Every wheel isn't the question. Only the heated ones."]] },
+                { text: "find how many heated wheels Boltwright can build a year", reply: [["okafor", "A heap a year!"], ["gus", "That's the factory side. First, is there a market?"]] },
             ],
         },
         {
@@ -45,7 +45,7 @@ const partsYard: CaseData = {
             label: "Bar to clear",
             options: [
                 { text: "at least $30M a year", ok: true },
-                { text: "at least $30M in total, over all years", reply: [["gus", "Listen again. The CEO said a year."]] },
+                { text: "at least $30M in total, over all years", reply: [["gus", "Listen again. The CEO said each year."]] },
                 { text: "bigger than the plain steering wheel market", reply: [["gus", "The CEO set a dollar bar, not a race between wheels."]] },
             ],
         },
@@ -130,7 +130,7 @@ const assemblyLine: CaseData = {
     id: "assembly_line",
     brief: {
         company: "Zoomline Motors",
-        text: "Your client is Zoomline Motors. Its car plant can build 200,000 cars a year but built only 100,000 last year, and lost $100M. The plant boss wants the plant to make a profit next year, and has asked how.",
+        text: "Your client is Zoomline Motors. Its car plant can build 200,000 cars a year but built only 100,000 last year, and lost $100M. The plant boss wants it in the black next year, and wants a plan.",
     },
     host: "helga",
     title: "The Assembly Line",
@@ -246,7 +246,7 @@ const dealerLot: CaseData = {
     id: "dealer_lot",
     brief: {
         company: "Sunnyside Motors",
-        text: "Your client is Sunnyside Motors, a car dealer. Last year it turned its repair garage into extra parking for new cars and sold more cars than ever, but profit fell from $4M to $1M. The owner wants profit back to $4M next year, and has asked why it fell and how to fix it.",
+        text: "Your client is Sunnyside Motors, a car dealer. Last year it turned its repair garage into extra parking for new cars and sold more cars than ever, but profit fell from $4M to $1M. The owner is aiming for $4M again next year, and wants your take.",
     },
     host: "barnaby",
     title: "The Dealer Lot",
@@ -363,7 +363,7 @@ const pitStop: CaseData = {
     id: "pit_stop",
     brief: {
         company: "Gearhart Motors",
-        text: "Your client is Gearhart Motors, a carmaker. It can buy QuickLug, a chain of 200 repair garages, for $300M. The board will only buy if the deal pays for itself within 8 years. The CEO has asked whether Gearhart should buy QuickLug.",
+        text: "Your client is Gearhart Motors, a carmaker. It can buy QuickLug, a chain of 200 repair garages, for $300M. The board's rule: a deal must earn back its price in 8 years or less. The CEO wants your take.",
     },
     host: "fizz",
     title: "The Pit Stop",
@@ -378,7 +378,7 @@ const pitStop: CaseData = {
             label: "Goal",
             options: [
                 { text: "decide whether Gearhart should buy QuickLug", ok: true },
-                { text: "find how Gearhart can sell more new cars", reply: [["gus", "Different question. This one's about buying the garages."]] },
+                { text: "decide how much Gearhart should bid for QuickLug", reply: [["gus", "The price is already $300M. The question is whether it's worth it."]] },
                 { text: "decide how many new garages QuickLug should open", reply: [["fizz", "More lifts!"], ["gus", "Gearhart doesn't own them yet. First, should it buy?"]] },
             ],
         },

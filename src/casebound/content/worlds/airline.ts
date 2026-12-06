@@ -15,7 +15,7 @@ const palmStrip: CaseData = {
     id: "palm_strip",
     brief: {
         company: "Gullwing Air",
-        text: "Your client is Gullwing Air, an airline that flies every route through its hub. It is thinking about adding one daily flight from the hub to Palm Key, a small beach island no airline serves today. The CEO wants the route to make a profit in its first year, and has asked whether to launch it.",
+        text: "Your client is Gullwing Air, an airline that flies every route through its hub. It is thinking about adding one daily flight from the hub to Palm Key, a small beach island no airline serves today. The CEO wants the route to make a profit in its first year, and wants your take.",
     },
     host: "barnaby",
     title: "Palm Strip",
@@ -131,7 +131,7 @@ const fuelFarm: CaseData = {
     id: "fuel_farm",
     brief: {
         company: "Puffin Airways",
-        text: "Your client is Puffin Airways, an airline whose fuel bill jumped this year. Fuel now costs it $300M a year, its biggest cost. The CFO wants to cut $25M a year from costs within one year, without cutting any flights or safety, and has asked where to find it.",
+        text: "Your client is Puffin Airways, an airline whose fuel bill jumped this year. Fuel now costs it $300M a year, its biggest cost. The CFO needs $25M a year of savings within one year. Flights and safety are off limits. The CFO wants a plan.",
     },
     host: "helga",
     title: "The Fuel Farm",
@@ -248,7 +248,7 @@ const gridlockField: CaseData = {
     id: "gridlock_field",
     brief: {
         company: "Bigsky Airways",
-        text: "Your client is Bigsky Airways, a big airline. It wants to buy Hopscotch Air, a tiny airline, for $300M, mostly for its 20 daily takeoff and landing slots at Gridlock Field, a full airport with no new slots to give. Bigsky's board wants any deal to pay back within 10 years. The CEO has asked whether to buy.",
+        text: "Your client is Bigsky Airways, a big airline. Hopscotch Air, a tiny airline, is for sale for $300M. What Bigsky really wants is its 20 daily takeoff and landing slots at Gridlock Field, a full airport with no new slots to give. Bigsky's board won't do a deal that takes more than 10 years to earn back its price. The CEO wants your take.",
     },
     host: "quill",
     title: "Gridlock Field",
