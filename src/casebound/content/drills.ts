@@ -30,6 +30,23 @@ export interface DrillChoice {
     explain: string;
 }
 
+/** A chart or table from the case's exhibits, redrawn from its numbers, with a question about what it shows. */
+export interface Exhibit {
+    title: string;
+    kind: "bar" | "line" | "table";
+    /** Bar/line: x-axis labels. Table: column headers. */
+    categories: string[];
+    /** Bar/line: one series per color. Table: one row each (name is the row label). */
+    /** null leaves a gap (e.g. a cost line with no revenue). */
+    series: { name: string; values: (number | string | null)[] }[];
+    unit?: { prefix?: string; suffix?: string; decimals?: number };
+    note?: string;
+    q: string;
+    options: string[];
+    answer: number;
+    explain: string;
+}
+
 export interface Drill {
     id: string;
     title: string;
@@ -43,8 +60,10 @@ export interface Drill {
     prompt: string;
     /** Framework: pick exactly three. Good ones get credit; decoys explain why not. */
     buckets: { text: string; good: boolean; why?: string }[];
-    /** Key facts revealed after the framework, like the exhibits. */
+    /** Key facts revealed after the framework. */
     facts: string[];
+    /** A chart or table from the case, with a question about what it shows. */
+    exhibit?: Exhibit;
     math: DrillChoice & { q: string };
     close: DrillChoice;
 }
@@ -88,6 +107,25 @@ export const DRILLS: Drill[] = [
             "HR and property costs came in about 25% below the two airlines added together. Marketing ($90M) and IT ($145M) did not: they still equal the two old budgets combined.",
             "In the Pacific Northwest, Rubicon flies three routes with about 500,000 passengers each. Two of them lose money per seat, while rivals fly them at lower cost.",
         ],
+        exhibit: {
+            title: "Northwest routes: profit per seat",
+            kind: "bar",
+            categories: ["Seattle–Denver", "Portland–Seattle", "Denver–Portland"],
+            series: [
+                { name: "Rubicon today", values: [91, -4, -21] },
+                { name: "At rivals' cost per seat", values: [131, 30, 29] },
+            ],
+            unit: { prefix: "$" },
+            note: "About 500,000 passengers fly each route a year.",
+            q: "What stands out?",
+            options: [
+                "Two routes lose money today, but at rivals' costs all three would make money. It's a cost problem, not a demand problem.",
+                "Seattle–Denver is the problem route, since it's the one that differs most.",
+                "All three routes lose money, so the region should be shut down.",
+            ],
+            answer: 0,
+            explain: "Read the gap between the bars: rivals fly the same routes profitably, so match their cost per seat before cutting anything. That's worth about $62M a year.",
+        },
         math: {
             q: "If Rubicon cuts marketing ($90M) and IT ($145M) by the same 25% it already found in HR and property, how much profit does it add?",
             options: ["About $36M", "About $59M", "About $90M", "About $235M"],
@@ -127,6 +165,23 @@ export const DRILLS: Drill[] = [
             "Today the café makes $607.50 a day. Three baristas in the morning and one at night would make $787.50.",
             "A $2,000 espresso machine would cut order time to 90 seconds, raising daily profit to $922.50.",
         ],
+        exhibit: {
+            title: "Customers per hour vs what two baristas can serve",
+            kind: "bar",
+            categories: ["7–10 a.m.", "10 a.m.–1 p.m.", "1–4 p.m.", "4–7 p.m.", "7–10 p.m."],
+            series: [
+                { name: "Customers who show up", values: [100, 80, 60, 40, 15] },
+                { name: "Two baristas can serve", values: [60, 60, 60, 60, 60] },
+            ],
+            q: "Where is Marie losing the most money?",
+            options: [
+                "The morning rush: 40 customers an hour walk out because two baristas can't keep up.",
+                "The evening: only 15 customers an hour come in.",
+                "Midday: demand exactly matches capacity, which wastes nothing.",
+            ],
+            answer: 0,
+            explain: "Lost sales hurt more than idle time. 40 walkouts an hour × 3 hours × $1.50 profit is $180 a day. The evening's cost is only the extra barista.",
+        },
         math: {
             q: "How many days does the $2,000 espresso machine take to pay for itself? (Daily profit goes from $787.50 to $922.50.)",
             options: ["About 2 days", "About 7 days", "About 15 days", "About 25 days"],
@@ -165,6 +220,26 @@ export const DRILLS: Drill[] = [
             "Revenue is $19M. Variable costs are $14M ($14,000 a surgery) and fixed costs are $7M, so the department loses $2M.",
             "Competitor D has an even heavier Medicare mix and is still profitable.",
         ],
+        exhibit: {
+            title: "Joint replacement: Midwest vs competitors",
+            kind: "table",
+            categories: ["Surgeries", "Commercial", "Insurance", "Medicare", "Profitable?"],
+            series: [
+                { name: "Midwest Hospital", values: ["1,000", "10%", "30%", "60%", "No"] },
+                { name: "Competitor A", values: ["1,200", "20%", "20%", "40%", "Yes"] },
+                { name: "Competitor B", values: ["800", "30%", "20%", "50%", "Yes"] },
+                { name: "Competitor C", values: ["900", "10%", "20%", "70%", "Yes"] },
+                { name: "Competitor D", values: ["1,000", "5%", "25%", "75%", "Yes"] },
+            ],
+            q: "What does Competitor D tell you?",
+            options: [
+                "Same volume and a worse payer mix, yet still profitable, so the issue is our costs or payer rates, not just our mix.",
+                "Medicare-heavy hospitals are the most profitable, so we should add more Medicare patients.",
+                "Bigger hospitals are profitable, so we just need more surgeries.",
+            ],
+            answer: 0,
+            explain: "When a rival with a worse setup still wins, look at how it runs: lower costs or better negotiated rates.",
+        },
         math: {
             q: "How many surgeries a year does the department need to break even, with the same patient mix?",
             options: ["1,000", "1,200", "1,400", "2,000"],
@@ -204,6 +279,25 @@ export const DRILLS: Drill[] = [
             "Revenue should grow to $80M by year four. At the new margins, the business throws off $26.5M of free cash over the four years.",
             "The firm expects to sell at 10× EBITDA.",
         ],
+        exhibit: {
+            title: "Favored Flavors: share of revenue vs share of cost, by product",
+            kind: "bar",
+            categories: ["Black pepper", "Cloves", "Coriander", "Cumin", "Oregano", "Paprika", "Saffron", "Sage", "Thyme", "Other", "Packaging"],
+            series: [
+                { name: "% of revenue ($50M)", values: [26, 6, 11, 8, 15, 4, 5, 6, 11, 8, null] },
+                { name: "% of cost ($33M)", values: [20, 5, 7, 8, 12, 5, 9, 4, 8, 6, 16] },
+            ],
+            unit: { suffix: "%" },
+            note: "The industry spends about 10% of cost on packaging.",
+            q: "Where are the easy profit fixes?",
+            options: [
+                "Packaging (16% of cost vs 10% for the industry) and saffron, which costs more than it brings in.",
+                "Black pepper, since it's the biggest cost.",
+                "Oregano, since it's the second biggest seller.",
+            ],
+            answer: 0,
+            explain: "Saffron: 5% of $50M = $2.5M of revenue vs 9% of $33M ≈ $3M of cost. Packaging at the industry's 10% saves about $2M. Big products aren't the problem: compare each one's revenue to its cost.",
+        },
         math: {
             q: "In year four, revenue is $80M at a 16% EBITDA margin and the exit is 10× EBITDA. Add the $26.5M of cash earned along the way. What's the total value, and does it beat 2x ($150M)?",
             options: ["$106.5M, no", "$128M, no", "$154.5M, yes", "$180M, yes"],
@@ -281,6 +375,21 @@ export const DRILLS: Drill[] = [
             "One trip: Spain costs about $55K to ship and earns $600K. China costs about $66K and earns $750K.",
             "Two of GasCo's biggest customers are in China and Japan.",
         ],
+        exhibit: {
+            title: "Natural gas prices",
+            kind: "bar",
+            categories: ["United States", "Europe (Russian gas)", "China"],
+            series: [{ name: "Price per unit", values: [1.5, 1.25, 2] }],
+            unit: { prefix: "$", decimals: 2 },
+            q: "What do the prices tell you?",
+            options: [
+                "Europe already buys gas cheaper than ours, so we'd face a price fight there. China pays a premium.",
+                "Europe is closest, so it's the best market regardless of price.",
+                "Prices are about the same everywhere, so pick the cheapest shipping route.",
+            ],
+            answer: 0,
+            explain: "A market where the local price is below yours means a price war. China's higher price leaves room to win share.",
+        },
         math: {
             q: "Per trip, how much more profit does China earn than Spain? (Spain: $600K revenue, $55K cost. China: $750K revenue, $66K cost.)",
             options: ["About $40K", "About $95K", "About $140K", "About $150K"],
@@ -320,6 +429,25 @@ export const DRILLS: Drill[] = [
             "US and French export rules ban selling these abroad, so a US plant can only sell to the US. A Brazil plant can sell to both.",
             "Five-year spending on this helicopter: $20B in the US (200 units) and $7.5B in Brazil (75 units).",
         ],
+        exhibit: {
+            title: "Plant options",
+            kind: "table",
+            categories: ["Setup cost", "Cost per helicopter", "5-year defense budget", "Share spent on our helicopter", "Can export?"],
+            series: [
+                { name: "United States", values: ["$500M", "$15M", "$100B", "20%", "No"] },
+                { name: "Brazil", values: ["$2B", "$20M", "$15B", "50%", "Yes"] },
+                { name: "France", values: ["$3B", "$25M", "$10B", "15%", "No"] },
+            ],
+            note: "Fixed cost is $100M a year everywhere. Helicopters sell for $100M. Imports into the US need $15M of certification each.",
+            q: "Which site can you rule out first, and why?",
+            options: [
+                "France: the highest costs, the smallest market and no exports.",
+                "The US: it can't export, so it's the worst.",
+                "Brazil: its setup cost is four times the US's.",
+            ],
+            answer: 0,
+            explain: "Eliminate the clearly worst option first so you only have to calculate two. Then the US vs Brazil comes down to five-year profit.",
+        },
         math: {
             q: "A US plant sells 200 helicopters at $100M over five years. Costs: $15M each, $100M a year fixed, and $500M to set up. What's the five-year profit?",
             options: ["$14.5B", "$16B", "$16.5B", "$17B"],
@@ -437,6 +565,25 @@ export const DRILLS: Drill[] = [
             "The plan costs $4 a year per customer.",
             "Costs: $500M of bandwidth leases and $125M of operating costs over five years, plus $7.5M a year of maintenance. That's about $132.5M a year.",
         ],
+        exhibit: {
+            title: "India telecom outlook",
+            kind: "line",
+            categories: ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5"],
+            series: [
+                { name: "People with a mobile plan", values: [60, 65, 70, 75, 75] },
+                { name: "Our share of long-distance plans", values: [7, 12, 20, 28, 32] },
+            ],
+            unit: { suffix: "%" },
+            note: "30% of mobile plans are long-distance every year. Population grows from 1,000M to 1,200M. In years 1 to 3, 3, 2 and 1 points of our share just move our own customers over.",
+            q: "What does this mean for the CEO's two-year deadline?",
+            options: [
+                "Our share is still small in years 1 and 2. Most of the payoff comes in years 3 to 5, after his deadline.",
+                "Share grows every year, so it will break even quickly.",
+                "Mobile use stops growing in year 4, so the plan fails.",
+            ],
+            answer: 0,
+            explain: "Match the shape of the curve to the client's timeline. A product that ramps slowly can be good and still miss a two-year target.",
+        },
         math: {
             q: "What is year-1 revenue? (1,000M people × 60% mobile × 30% long-distance × (7% − 3% cannibalized) × $4)",
             options: ["$28.8M", "$50.4M", "$72M", "$216M"],
@@ -515,6 +662,20 @@ export const DRILLS: Drill[] = [
             "Trees capture different amounts over 30 years: oaks 1 credit per tree, mangroves 0.75, rubber 0.8, alder 0.6, maple 0.55, acacia 0.5, acai 0.4, apple 0.3.",
             "Project A plants 3M oaks in France, and Project B plants 7M mangroves in India.",
         ],
+        exhibit: {
+            title: "Carbon credits per tree, over its 30-year life",
+            kind: "bar",
+            categories: ["Oak", "Rubber", "Mangrove", "Alder", "Maple", "Acacia", "Acai palm", "Apple"],
+            series: [{ name: "Credits per tree", values: [1, 0.8, 0.75, 0.6, 0.55, 0.5, 0.4, 0.3] }],
+            q: "What's the first thing this tells you?",
+            options: [
+                "Credits per tree vary more than 3× by species, so whether a project pays will depend mostly on the tree.",
+                "Oak projects are the only ones worth doing.",
+                "Every tree earns at least some credits, so every project is worth funding.",
+            ],
+            answer: 0,
+            explain: "Big variation in a key driver tells you where to look. Next step: find the break-even credits per tree and compare.",
+        },
         math: {
             q: "Ignoring fixed costs, how many credits must a tree earn to break even? (Each credit sells for $10 and costs $2 to issue; each tree costs $5.)",
             options: ["0.5", "0.625", "0.8", "1.0"],
@@ -554,6 +715,22 @@ export const DRILLS: Drill[] = [
             "That adds about $700M at 15% to 30% margins, which raises the overall margin to about 18%, but leaves the goal $300M short.",
             "Of four tech ideas, only voice-enabled tech ($350M, 3 years to revenue) is big and fast enough to close the gap.",
         ],
+        exhibit: {
+            title: "Profit margin by customer segment (after growing)",
+            kind: "bar",
+            categories: ["SMEs", "Big companies", "Startups"],
+            series: [{ name: "Profit margin", values: [15, 30, 20] }],
+            unit: { suffix: "%" },
+            note: "Today DoWork's revenue is 20% SMEs, 8% big companies and 72% startups.",
+            q: "What stands out?",
+            options: [
+                "Big companies earn the best margin (30%) but are only 8% of our revenue. That's the profit opportunity.",
+                "Startups are 72% of revenue, so focus there.",
+                "SMEs match our 15% margin, so they're the safest bet.",
+            ],
+            answer: 0,
+            explain: "Compare where the money is made with where we sell. A high-margin segment we barely serve is the growth story.",
+        },
         math: {
             q: "How much revenue can DoWork win from startups? (30% of AllWork's $1B of startups + 20% of BeeWork's $0.4B)",
             options: ["$80M", "$300M", "$380M", "$500M"],
@@ -593,6 +770,25 @@ export const DRILLS: Drill[] = [
             "Repurposing: $50M of capex, then $75M a year of profit starting in year three.",
             "Selling: the best bid is $200M.",
         ],
+        exhibit: {
+            title: "Cost and profit per pound (cents)",
+            kind: "bar",
+            categories: ["CavalierChem", "Competitor"],
+            series: [
+                { name: "Variable cost", values: [2.7, 2.7] },
+                { name: "Fixed cost", values: [2.3, 2.3] },
+                { name: "Profit", values: [0.5, 2] },
+            ],
+            unit: { suffix: "¢" },
+            q: "What explains the profit gap?",
+            options: [
+                "Costs are identical, so the rival must be charging more per pound. It's a price problem.",
+                "Our fixed costs are too high.",
+                "The rival must be much bigger.",
+            ],
+            answer: 0,
+            explain: "Same costs, four times the profit per pound: the difference has to be price. Go look at contract prices.",
+        },
         math: {
             q: "How much more profit a year if CavalierChem raises its contract price to match the rival's 7.67¢/lb?",
             options: ["$14M", "$28M", "$42M", "$56M"],
@@ -632,6 +828,27 @@ export const DRILLS: Drill[] = [
             "Distero already runs an e-commerce site for grocers. Suppliers don't mind the idea, but grocers (its current customers) hate it.",
             "Last-mile delivery to homes is a capability Distero doesn't have at all.",
         ],
+        exhibit: {
+            title: "How each group feels about selling direct to consumers (1 to 5)",
+            kind: "table",
+            categories: ["Importance to us now", "Importance after", "Happy with the idea"],
+            series: [
+                { name: "Suppliers", values: [5, 5, 4] },
+                { name: "Grocers (our customers)", values: [5, 4, 1] },
+                { name: "Consumers", values: [2, 4, 4] },
+                { name: "Our warehouses", values: [4, 4, 2] },
+                { name: "Our trucking", values: [5, 5, 5] },
+                { name: "Last-mile delivery", values: [1, 4, 4] },
+            ],
+            q: "What's the biggest red flag?",
+            options: [
+                "Grocers, our biggest customers today, hate the idea, and last-mile delivery goes from unimportant to critical with no capability behind it.",
+                "Suppliers are unhappy.",
+                "Consumers don't care about the idea.",
+            ],
+            answer: 0,
+            explain: "Look for what changes most: who loses (grocers) and what we suddenly need (last-mile delivery).",
+        },
         math: {
             q: "Estimate Distero's yearly revenue opportunity. (75M households × $500 a month, one-third online, 10% share)",
             options: ["$1.5B", "$15B", "$45B", "$150B"],
@@ -671,6 +888,21 @@ export const DRILLS: Drill[] = [
             "Costs are $250M a year (mostly player salaries).",
             "Assume he keeps the team forever. Use a 14% hurdle rate and 4% growth.",
         ],
+        exhibit: {
+            title: "Ticket sales per home game",
+            kind: "table",
+            categories: ["Seats", "Price", "Expected sold"],
+            series: [
+                { name: "Lower bowl", values: ["20,000", "$200", "90%"] },
+                { name: "Mezzanine", values: ["35,000", "$100", "80%"] },
+                { name: "Upper deck", values: ["80,000", "$50", "75%"] },
+                { name: "Luxury boxes", values: ["1,200", "$500", "100%"] },
+            ],
+            q: "Which section brings in the most ticket money per game?",
+            options: ["Lower bowl ($3.6M)", "Upper deck ($3.0M)", "Mezzanine ($2.8M)", "Luxury boxes ($0.6M)"],
+            answer: 0,
+            explain: "Seats × price × share sold. Lower bowl: 20,000 × $200 × 90% = $3.6M. All four together make $10M a game.",
+        },
         math: {
             q: "Yearly revenue is $530M and costs are $250M. Valued forever at 14% with 4% growth, minus the $3.0B upfront, what's the NPV?",
             options: ["−$1.0B", "−$0.2B", "+$0.2B", "+$2.8B"],
@@ -710,6 +942,21 @@ export const DRILLS: Drill[] = [
             "Build costs: survey $2M, installation $8M, cable-laying $8M, foundation $10M, transport $3M. Operating costs run $100K to $500K a year.",
             "The cable-laying ship runs for 3 of the 5 years, at $500K a year.",
         ],
+        exhibit: {
+            title: "Offshore wind projects planned",
+            kind: "bar",
+            categories: ["2023", "2024", "2025", "2026", "2027"],
+            series: [{ name: "Projects", values: [2, 6, 4, 6, 2] }],
+            note: "Ships come ready in different years: survey 2023, installation and transport 2024, cable-laying and foundation 2025. Jobs take 1 to 6 months.",
+            q: "What limits how many jobs a ship can do?",
+            options: [
+                "When the ship is ready, how long each job takes, and how many projects exist that year.",
+                "Only how many projects there are.",
+                "Only how fast the ship can sail.",
+            ],
+            answer: 0,
+            explain: "Capacity is the tightest of several limits. A ship finished in 2025 misses the busy 2024 year.",
+        },
         math: {
             q: "What's the five-year profit from a cable-laying ship? (10 jobs × $1.2M; $8M to build; $500K a year for 3 years)",
             options: ["$0.5M", "$1.0M", "$2.5M", "$4.0M"],
@@ -748,6 +995,22 @@ export const DRILLS: Drill[] = [
             "Covering the zone takes 24,000 square feet of tiles at $3,000 each. Tiles last three years.",
             "Each footstep makes about 5 Wh, and about 400,000 people walk through the zone daily.",
         ],
+        exhibit: {
+            title: "Where the city's power goes",
+            kind: "bar",
+            categories: ["Zone A", "Zone B", "Zone C", "Zone D"],
+            series: [{ name: "Share of daily power", values: [21, 54, 10, 15] }],
+            unit: { suffix: "%" },
+            note: "The pilot covers Zone C: 800 MWh a day, 24,000 sq ft, about 400,000 walkers.",
+            q: "Why is Zone C a sensible place for a pilot?",
+            options: [
+                "It's the smallest load (10%), so the test is cheap and low risk before scaling to bigger zones.",
+                "It uses the most power, so it saves the most.",
+                "It doesn't matter which zone you pilot in.",
+            ],
+            answer: 0,
+            explain: "Pilot where a failure is cheap. If it works in Zone C, Zone B (54%) is the big prize.",
+        },
         math: {
             q: "The zone's power costs $56M a year ($160K a day × 350 days). Tiles cost $72M and last three years. If the tiles cover all of it, how much is saved over the three years?",
             options: ["$16M", "$56M", "$96M", "$168M"],
@@ -826,6 +1089,21 @@ export const DRILLS: Drill[] = [
             "At $16, the new ticket adds about $3,000 a day: $1.05M a year.",
             "The entrance, wall and parking cost $2M. The profit margin is 20%.",
         ],
+        exhibit: {
+            title: "Daily demand for an animal-only ticket",
+            kind: "bar",
+            categories: ["$10", "$12", "$14", "$16"],
+            series: [{ name: "Visitors a day", values: [1300, 1100, 700, 500] }],
+            note: "Half of these buyers would otherwise have bought the full $20 ticket.",
+            q: "Why isn't $10 the best price?",
+            options: [
+                "Half the buyers would have paid $20. At $10, what we lose on them cancels out the new sales.",
+                "$10 is too cheap to be believable.",
+                "The park can't handle 1,300 extra visitors a day.",
+            ],
+            answer: 0,
+            explain: "At $10: 650 new × $10 = $6,500, but 650 switchers each pay $10 less: −$6,500. Net zero. At $16 the net is +$3,000 a day.",
+        },
         math: {
             q: "At $16, extra ticket revenue is $1.05M a year at a 20% margin. How long does the $2M build take to pay back?",
             options: ["About 2 years", "About 5 years", "About 9.5 years", "About 19 years"],
@@ -904,6 +1182,26 @@ export const DRILLS: Drill[] = [
             "Revenue fell from $47M to $27M and then $28.5M.",
             "Associates ($250K each) went from 7 to 16 while analysts ($100K) fell from 13 to 9. Salaries rose from $10.2M to $12.7M.",
         ],
+        exhibit: {
+            title: "Canyon Capital: three years",
+            kind: "table",
+            categories: ["Year 1", "Year 2", "Year 3"],
+            series: [
+                { name: "Average money managed", values: ["$1.6B", "$1.8B", "$1.9B"] },
+                { name: "Management fee", values: ["2.0%", "1.5%", "1.5%"] },
+                { name: "Investment return", values: ["20%", "5%", "0%"] },
+                { name: "Total revenue", values: ["$47M", "$27M", "$28.5M"] },
+            ],
+            note: "The fund keeps 20% of gains above a 15% return.",
+            q: "Why did revenue fall even though the fund grew?",
+            options: [
+                "The fee was cut to 1.5%, and returns fell below 15%, so the share of gains (carried interest) disappeared.",
+                "Investors pulled money out.",
+                "Costs went up.",
+            ],
+            answer: 0,
+            explain: "Money managed rose, so look at the rate and the performance. Costs matter too, but they don't explain falling revenue.",
+        },
         math: {
             q: "In the good year the fund started with $1.5B and returned 20%. It keeps 20% of gains above a 15% hurdle. What carried interest did it earn?",
             options: ["$15M", "$45M", "$60M", "$75M"],
@@ -943,6 +1241,21 @@ export const DRILLS: Drill[] = [
             "A bundle with both would cost $15 a month. In year one, 20% of family-only and 25% of broader-only subscribers would switch to it, as would everyone who has both.",
             "Today the two bring in about $13.0B a year. With the bundle, about $14.35B.",
         ],
+        exhibit: {
+            title: "Streaming market share",
+            kind: "bar",
+            categories: ["Market leader", "Our family service", "Online retailer's service", "Our broader service", "Others"],
+            series: [{ name: "Share", values: [40, 30, 15, 10, 5] }],
+            unit: { suffix: "%" },
+            q: "What would merging our two services do?",
+            options: [
+                "Together they'd hold 40%, level with the leader, and the few small rivals left make a counter-move by acquisition unlikely.",
+                "Nothing: share is about content, not how many apps you have.",
+                "It would make us the clear number one with 70%.",
+            ],
+            answer: 0,
+            explain: "Add our two slices: 30% + 10% = 40%. Notice the long tail is tiny, so rivals have few acquisitions left to catch up.",
+        },
         math: {
             q: "How many bundle subscribers in year one? (15M already have both; 20% of the 85M family-only; 25% of the 20M broader-only)",
             options: ["22M", "32M", "37M", "52M"],
@@ -982,6 +1295,17 @@ export const DRILLS: Drill[] = [
             "R&D costs: $160M, $125M, $75M and $5M by stage, paid only if the drug gets that far. Making and selling it costs 20% of sales.",
             "Weighing each cost by its odds, SM1 is worth about $739M.",
         ],
+        exhibit: {
+            title: "Chance a drug passes each stage",
+            kind: "bar",
+            categories: ["Phase I", "Phase II", "Phase III", "Approval"],
+            series: [{ name: "Pass rate", values: [70, 40, 50, 90] }],
+            unit: { suffix: "%" },
+            q: "Which stage is the biggest hurdle?",
+            options: ["Phase II (40%)", "Phase III (50%)", "Phase I (70%)", "Approval (90%)"],
+            answer: 0,
+            explain: "Phase II drops 60% of drugs. Multiply all four and only about 12.6% of candidates reach market.",
+        },
         math: {
             q: "What are SM1's expected sales, adjusting for its chance of making it? ($10B × 70% × 40% × 50% × 90%)",
             options: ["$630M", "$1.26B", "$2.8B", "$6.3B"],
@@ -1020,6 +1344,22 @@ export const DRILLS: Drill[] = [
             "Demand for the phone: 3.2M at $800, 2M at $900, 1.6M at $1,000, 1M at $1,100. Everything except the chip costs $600 per phone.",
             "Pine-apple will likely price at $1,000 and wants about a 20% margin, which leaves up to about $200 for the chip.",
         ],
+        exhibit: {
+            title: "Phone demand by price",
+            kind: "bar",
+            categories: ["$800", "$900", "$1,000", "$1,100"],
+            series: [{ name: "Phones sold", values: [3.2, 2, 1.6, 1] }],
+            unit: { suffix: "M" },
+            note: "Everything in the phone except our chip costs $600.",
+            q: "Before paying for our chip, at which prices does the phone maker earn the most?",
+            options: [
+                "$800 and $1,000 tie at about $640M.",
+                "$1,100, since each phone earns the most.",
+                "$800 only, since it sells the most phones.",
+            ],
+            answer: 0,
+            explain: "(Price − $600) × units: $800 → $640M, $900 → $600M, $1,000 → $640M, $1,100 → $500M. At $1,000 there's more room per phone for our chip.",
+        },
         math: {
             q: "What does one working chip cost to make? ($1,500 wafer + $900 fabrication; 60 chips per wafer at 80% yield)",
             options: ["$25", "$40", "$50", "$62.50"],
@@ -1059,6 +1399,24 @@ export const DRILLS: Drill[] = [
             "A new manufacturer would save $210M a year. Closing 30 of 90 offices saves $500K each.",
             "Each office job cut saves $170K a year in pay and benefits, minus $20K of severance.",
         ],
+        exhibit: {
+            title: "Pedal Pals revenue vs costs ($M)",
+            kind: "bar",
+            categories: ["2021", "2022", "2023"],
+            series: [
+                { name: "Revenue", values: [1826, 4022, 5000] },
+                { name: "Total costs", values: [1897, 4212, 5125] },
+            ],
+            unit: { prefix: "$" },
+            q: "What does the trend tell you?",
+            options: [
+                "Costs grew right alongside revenue, so the company never turned a profit despite almost tripling sales.",
+                "Revenue is collapsing.",
+                "Costs are under control; it's a revenue problem.",
+            ],
+            answer: 0,
+            explain: "Two lines moving together means growth isn't creating profit. That's why the fix is costs.",
+        },
         math: {
             q: "Revenue is $5B and the company loses $125M. How much must costs fall to reach a 5% profit?",
             options: ["$125M", "$250M", "$375M", "$500M"],
@@ -1175,6 +1533,26 @@ export const DRILLS: Drill[] = [
             "Production house B reaches 50% of single screens and 100% of multiplexes. Its lowest-rated film got 3.0 stars.",
             "Getting from 3.0 to 4.5 stars needs a 50% boost from the co-star and director together.",
         ],
+        exhibit: {
+            title: "Production house partners",
+            kind: "table",
+            categories: ["Single screens reached", "Multiplexes reached", "Lowest film rating"],
+            series: [
+                { name: "House A", values: ["100%", "33%", "1.5★"] },
+                { name: "House B", values: ["50%", "100%", "3.0★"] },
+                { name: "House C", values: ["25%", "50%", "3.5★"] },
+                { name: "House D", values: ["75%", "50%", "2.5★"] },
+            ],
+            note: "Multiplexes run twice as many opening-weekend showings (12 vs 6).",
+            q: "What trade-off does this show?",
+            options: [
+                "The houses with the widest reach (A, D) have the weakest rating floors, and the best floor (C) has small reach. B balances both.",
+                "House A reaches every single screen, so it's the clear winner.",
+                "House C has the best rating, so pick it.",
+            ],
+            answer: 0,
+            explain: "Two goals pull in opposite directions. Weigh multiplexes double, and B comes out ahead on revenue with a decent rating floor.",
+        },
         math: {
             q: "What opening weekend can Production House B deliver? (50% of 120,000 single screens × 6 showings, plus 100% of 75,000 multiplexes × 12; 200 tickets × $1 each)",
             options: ["$126M", "$204M", "$252M", "$324M"],

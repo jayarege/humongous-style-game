@@ -408,6 +408,17 @@ describe("Case Drills", () => {
         }
     });
 
+    it("has well-formed exhibits", () => {
+        for (const d of DRILLS) {
+            const e = d.exhibit;
+            if (!e) continue;
+            expect(e.options[e.answer], d.id).toBeDefined();
+            for (const row of e.series) expect(row.values.length, `${d.id}: ${row.name}`).toBe(e.categories.length);
+            if (e.kind !== "table") for (const row of e.series) for (const v of row.values) expect(v === null || typeof v === "number", `${d.id}: ${row.name}`).toBe(true);
+        }
+        expect(DRILLS.filter((d) => d.exhibit).length).toBeGreaterThanOrEqual(20);
+    });
+
     it("can roll every type with drills, and prefers the room's industry", () => {
         const seen = new Set<string>();
         let seed = 1;
