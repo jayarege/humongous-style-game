@@ -63,6 +63,15 @@ const placeIdle = (id) => {
     const s = window.__game?.scene.getScene("Place");
     return !!s && s.scene.isActive() && s.place?.id === id && !s.busy;
 };
+/**
+ * Switches scene like the game does: stops every running scene first. (game.scene.start alone leaves the old scene
+ * running on top, where it can catch clicks meant for the new one.)
+ */
+const goScene = ([key, data]) => {
+    const g = window.__game;
+    for (const sc of g.scene.getScenes(true)) if (sc.scene.key !== key) g.scene.stop(sc.scene.key);
+    g.scene.start(key, data);
+};
 const notBusy = () => !window.__game.scene.getScene("Place").busy;
 const saved = () => JSON.parse(localStorage.getItem("casebound-save") || "{}");
 
@@ -212,7 +221,7 @@ async function playthrough(browser, url) {
     }
 
     for (const id of content.districts) {
-        if (id !== first) await page.evaluate((id) => window.__game.scene.start("Place", { id }), id);
+        if (id !== first) await page.evaluate(goScene, ["Place", { id }]);
         await waitFor(page, placeIdle, `enter ${id}`, 60000, id);
         await page.evaluate(() => {
             const s = window.__game.scene.getScene("Place");
@@ -236,7 +245,7 @@ async function playthrough(browser, url) {
 
     // Industry worlds: open the map, enter the first place by clicking its sign, solve every case, win the finale.
     for (const w of content.worlds) {
-        await page.evaluate((world) => window.__game.scene.start("World", { world, from: "hub" }), w.id);
+        await page.evaluate(goScene, ["World", { world: w.id, from: "hub" }]);
         await waitFor(page, () => window.__game.scene.isActive("World"), `${w.id} world map`);
         await page.waitForTimeout(400);
         await page.screenshot({ path: `${OUT}/auto-world-${w.id}.png` });
@@ -249,7 +258,7 @@ async function playthrough(browser, url) {
         if (!sign) throw new Error(`no map sign for ${w.places[0]} in ${w.id}`);
         await page.mouse.click(sign.x, sign.y);
         for (const id of w.places) {
-            if (id !== w.places[0]) await page.evaluate((id) => window.__game.scene.start("Place", { id }), id);
+            if (id !== w.places[0]) await page.evaluate(goScene, ["Place", { id }]);
             await waitFor(page, placeIdle, `enter ${id} (${w.id})`, 60000, id);
             await page.evaluate(() => {
                 const s = window.__game.scene.getScene("Place");
@@ -265,7 +274,7 @@ async function playthrough(browser, url) {
             results[id] = (await page.evaluate(saved)).results[id];
             console.log(`  ${id.padEnd(16)} ${results[id].total} / 25  (${w.id})`);
         }
-        await page.evaluate((id) => window.__game.scene.start("Place", { id }), w.hq);
+        await page.evaluate(goScene, ["Place", { id: w.hq }]);
         await waitFor(page, placeIdle, `${w.id} HQ`, 60000, w.hq);
         await page.evaluate(() => {
             const s = window.__game.scene.getScene("Place");
@@ -275,12 +284,12 @@ async function playthrough(browser, url) {
         await waitFor(page, notBusy, `idle after ${w.id} finale`);
     }
 
-    await page.evaluate(() => window.__game.scene.start("Place", { id: "doors" }));
+    await page.evaluate(goScene, ["Place", { id: "doors" }]);
     await waitFor(page, () => JSON.parse(localStorage.getItem("casebound-save") || "{}").finaleDone, "finale", 120000);
     await waitFor(page, placeIdle, "ending and rank screen", 60000, "ending");
     await page.screenshot({ path: `${OUT}/auto-ending.png` });
 
-    await page.evaluate(() => window.__game.scene.start("Place", { id: "doors" }));
+    await page.evaluate(goScene, ["Place", { id: "doors" }]);
     await waitFor(page, placeIdle, "doors", 60000, "doors");
     await page.evaluate(() => {
         const s = window.__game.scene.getScene("Place");

@@ -1,7 +1,7 @@
 import type { WorldDef } from "../content/worlds";
 import { commit, save } from "../save";
 import type { Choice } from "../types";
-import { toast } from "../ui";
+import { AUTO, toast } from "../ui";
 import type { PlaceScene } from "./PlaceScene";
 
 /** Asks until right, greying out wrong picks. Returns whether it was right first time. */
@@ -35,4 +35,8 @@ export async function runWorldFinale(scene: PlaceScene, w: WorldDef): Promise<vo
     commit();
     await scene.notice(`${w.name}: launched!`, `You pitched all ${f.steps.length} floors and tied the industry together.\nRight first time: ${first} of ${f.steps.length + 1}.`, "To the map");
     toast(scene, `${w.name} complete`);
+    // "To the map": back to the world's map, where every spot now shows its star. (Test mode stays put.)
+    if (AUTO) return;
+    scene.cameras.main.fadeOut(300, 0, 0, 0);
+    scene.cameras.main.once("camerafadeoutcomplete", () => scene.scene.start("World", { world: w.id }));
 }
