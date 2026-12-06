@@ -59,6 +59,7 @@ timing (`src/casebound/alive.ts`). Characters with an eyes-closed frame also bli
 twice.
 
 To add a blink: open the character's closed-mouth frame (`public/characters/<id>/<id>-closed.png`) in Midjourney's
-Editor, erase only the eyes, prompt "same character, eyes closed", download, then run
-`npm run art:blink -- <id> <file> --push`. The tool blends in only the eye area, so nothing else shifts.
-
+Editor, erase only the eyes, and make two versions: "same character, eyes fully closed" and "same character, eyes
+half closed". Download both, then run `npm run art:blink -- <id> <closed eyes file> <half eyes file> --push`. The
+half version is optional, but with it the blink eases open, half, closed, half, open. The tool blends in only the
+eye area, so nothing else shifts.
