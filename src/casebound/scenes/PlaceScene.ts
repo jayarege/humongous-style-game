@@ -545,6 +545,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         const s = save();
         const d = pickDrill(p.id, Object.keys(s.drillBest), rand);
         await this.talk([
+            ...(d.industries.includes(p.id) ? [] : [[host, "You've played every case from this world, so this one comes from another industry."] as L]),
             [host, `Case drill! The dice say: ${d.type}.`],
             [host, `This one's ${d.title}, from ${d.book}, page ${d.page}. Five minutes, like the real thing.`],
         ]);

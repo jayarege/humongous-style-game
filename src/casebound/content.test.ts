@@ -469,17 +469,30 @@ describe("Case Drills", () => {
         expect(DRILLS.filter((d) => d.exhibit).length).toBeGreaterThanOrEqual(20);
     });
 
-    it("can roll every type with drills, and prefers the room's industry", () => {
-        const seen = new Set<string>();
+    it("stays in the room's industry and still rolls every type it has", () => {
         let seed = 1;
         const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-        for (let i = 0; i < 400; i++) seen.add(pickDrill("retail", [], rnd).type);
-        expect([...seen].sort()).toEqual([...new Set(DRILLS.map((d) => d.type))].sort());
-        // A Profitability roll in the airline room lands on the airline drill.
-        const always = (v: number) => () => v;
-        const profit = DRILL_TYPES.filter((t) => DRILLS.some((d) => d.type === t)).indexOf("Profitability");
-        const types = DRILL_TYPES.filter((t) => DRILLS.some((d) => d.type === t)).length;
-        expect(pickDrill("airline", [], always((profit + 0.5) / types)).industries).toContain("airline");
+        for (const room of ["tech", "airline", "retail"]) {
+            const here = DRILLS.filter((d) => d.industries.includes(room));
+            expect(here.length, room).toBeGreaterThan(0);
+            const seen = new Set<string>();
+            for (let i = 0; i < 400; i++) {
+                const d = pickDrill(room, [], rnd);
+                expect(d.industries, `${room}: ${d.id}`).toContain(room);
+                seen.add(d.type);
+            }
+            expect([...seen].sort(), room).toEqual([...new Set(here.map((d) => d.type))].sort());
+        }
+    });
+
+    it("plays the room's unplayed drills first, then unplayed ones elsewhere, then repeats the room's own", () => {
+        const tech = DRILLS.filter((d) => d.industries.includes("tech"));
+        const allButOne = tech.slice(1).map((d) => d.id);
+        expect(pickDrill("tech", allButOne).id).toBe(tech[0].id);
+        const borrowed = pickDrill("tech", tech.map((d) => d.id));
+        expect(borrowed.industries).not.toContain("tech");
+        expect(pickDrill("tech", DRILLS.map((d) => d.id)).industries).toContain("tech");
+        expect(DRILLS).toContain(pickDrill("no-such-room", []));
     });
 });
 
