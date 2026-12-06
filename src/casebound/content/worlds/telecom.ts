@@ -13,7 +13,7 @@ const tower: CaseData = {
     id: "telecom_tower",
     brief: {
         company: "Peakline Mobile",
-        text: "Your client is Peakline Mobile, a mobile phone network. It wants to enter Pebble Valley, where 200K people use one network, Bigbar, and complain about its signal. Building 60 towers would cost $120M. The board wants the valley network to pay its own way within 3 years. The CEO has asked whether Peakline should enter, and how.",
+        text: "Your client is Peakline Mobile, a mobile phone network. Next door is Pebble Valley, where 200K people use one network, Bigbar, and complain about its signal. Building 60 towers there would cost $120M, and the board wants the valley to cover its costs in 3 years or less. The CEO wants your advice.",
     },
     host: "helga",
     title: "Tower Peak",
@@ -29,13 +29,13 @@ const tower: CaseData = {
             options: [
                 { text: "decide whether to enter Pebble Valley, and how", ok: true },
                 { text: "find how to win more customers where Peakline has towers today", reply: [["gus", "That's the business it has. The question is the new valley."]] },
-                { text: "decide how tall each of the new towers should be", reply: [["helga", "Tall! Next question."], ["gus", "Engineering detail. The CEO asked whether to go at all."]] },
+                { text: "estimate how many towers Pebble Valley really needs", reply: [["helga", "Sixty! They are packed!"], ["gus", "Part of the how, later. First, should Peakline go in at all?"]] },
             ],
         },
         {
             label: "Metric",
             options: [
-                { text: "whether the valley network pays its own way", ok: true },
+                { text: "whether the valley network pays for itself", ok: true },
                 { text: "Peakline's share of the valley's 200K people", reply: [["gus", "Share only matters if it pays for the towers."]] },
                 { text: "how many towers Peakline owns in total", reply: [["gus", "More towers isn't the goal. Paying for them is."]] },
             ],
@@ -253,7 +253,7 @@ const shop: CaseData = {
     id: "telecom_shop",
     brief: {
         company: "Bramble Mobile",
-        text: "Your client is Bramble Mobile, a phone network that also sells home internet. Its shop gives a free $600 phone to everyone who signs up for a $30-a-month plan. Sign-ups are high, but each new customer loses money. The head of sales has asked how to change the offer so new customers make money, within the next year.",
+        text: "Your client is Bramble Mobile, a phone network that also sells home internet. Its shop gives a free $600 phone to everyone who signs up for a $30-a-month plan. Sign-ups are high, but each new customer loses money. The head of sales wants a fix, and gives you a year.",
     },
     host: "barnaby",
     title: "The Phone Shop",
@@ -269,7 +269,7 @@ const shop: CaseData = {
             options: [
                 { text: "change the sign-up offer so new customers make money", ok: true },
                 { text: "sign up even more new customers every single week", reply: [["gus", "More customers who lose money just loses more money."]] },
-                { text: "stop selling phones in the shop, and sell only plans", reply: [["barnaby", "But the shop is all phones!"], ["gus", "Too far. The question is the offer, not the shop."]] },
+                { text: "cut the cost of the free phone the shop gives away", reply: [["barnaby", "A cheaper free phone?"], ["gus", "That helps a bit. The question is the whole offer."]] },
             ],
         },
         {
@@ -284,8 +284,8 @@ const shop: CaseData = {
             label: "Timeframe",
             options: [
                 { text: "within the next year", ok: true },
-                { text: "by this coming weekend", reply: [["barnaby", "This weekend it might rain."], ["gus", "The ask was within the next year."]] },
-                { text: "within five years", reply: [["gus", "He said within the next year."]] },
+                { text: "by this coming weekend", reply: [["barnaby", "This weekend it might rain."], ["gus", "The head of sales gave you a year."]] },
+                { text: "within five years", reply: [["gus", "He gave you one year."]] },
             ],
         },
     ],
@@ -373,7 +373,7 @@ const callCenter: CaseData = {
     id: "telecom_call_center",
     brief: {
         company: "Chatterbox Telecom",
-        text: "Your client is Chatterbox Telecom, a phone and internet company with 1M customers. Its call center costs $60M a year, and the finance chief wants that cut by 20% within a year. The head of the call center has asked where to cut.",
+        text: "Your client is Chatterbox Telecom, a phone and internet company with 1M customers. Its call center costs $60M a year, and the finance chief wants that cut by 20% within a year. The head of the call center wants a plan.",
     },
     host: "fizz",
     title: "The Call Center",
@@ -388,7 +388,7 @@ const callCenter: CaseData = {
             label: "Goal",
             options: [
                 { text: "find where to cut the call center's costs", ok: true },
-                { text: "find how to win more new customers", reply: [["gus", "That's the shop's job. This is about the call center's cost."]] },
+                { text: "find how to win back customers who left", reply: [["gus", "That's the shop's job. This is about the call center's cost."]] },
                 { text: "decide whether to close the call center", reply: [["fizz", "Tempting."], ["gus", "The ask is a cut, not closing it."]] },
             ],
         },

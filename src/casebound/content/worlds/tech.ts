@@ -12,7 +12,7 @@ const chipLab: CaseData = {
     id: "chip_lab",
     brief: {
         company: "Tinyvolt",
-        text: "Your client is Tinyvolt, a startup that designs tiny, low-power chips for smartwatches. A big watch maker, Tock, wants 2M chips a year for its next watch, and price talks start next month. The founder has asked what price per chip Tinyvolt should ask.",
+        text: "Your client is Tinyvolt, a startup that designs tiny, low-power chips for smartwatches. A big watch maker, Tock, wants 2M chips a year for its next watch. The two sides sit down to talk next month, and the founder wants your help.",
     },
     host: "moss",
     title: "The Chip Lab",
@@ -26,9 +26,9 @@ const chipLab: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "set the price per chip to ask Tock for its 2M-chip order", ok: true },
-                { text: "set a list price for every customer who might buy the chip someday", reply: [["gus", "One buyer, one deal, one price to set. Stay on Tock."]] },
-                { text: "decide whether Tinyvolt should build its own smartwatch instead", reply: [["moss", "I can't even make the chips myself!"], ["gus", "Different question. She asked for a price."]] },
+                { text: "set the price to ask Tock for its 2M-chip order", ok: true },
+                { text: "cut the cost of making each chip at the foundry", reply: [["gus", "Cost matters, but it only sets the floor. The founder needs a price for Tock."]] },
+                { text: "estimate how many watches Tock will sell next year", reply: [["moss", "Lots, I hope!"], ["gus", "Tock already said 2M chips a year. The open question is the price."]] },
             ],
         },
         {
@@ -128,7 +128,7 @@ const serverFarm: CaseData = {
     id: "server_farm",
     brief: {
         company: "Plumcloud",
-        text: "Your client is Plumcloud, a cloud company that rents servers to small businesses. It is thinking about entering AI computing: renting powerful AI servers to AI startups. Entry would cost $200M, and the board wants the money back within 4 years. The CEO has asked whether Plumcloud should enter, and how.",
+        text: "Your client is Plumcloud, a cloud company that rents servers to small businesses. It is thinking about entering AI computing: renting powerful AI servers to AI startups. Getting in would cost $200M, and the board will only say yes if that money comes back in 4 years or less. The CEO wants a plan.",
     },
     host: "plum",
     title: "The Server Farm",
@@ -143,8 +143,8 @@ const serverFarm: CaseData = {
             label: "Goal",
             options: [
                 { text: "decide whether to enter AI computing, and how", ok: true },
-                { text: "find how to win more small-business customers for the servers we rent today", reply: [["gus", "That's the business they have. The question is the new one."]] },
-                { text: "pick which AI startups to invest in", reply: [["plum", "We rent them servers, we don't buy them!"], ["gus", "Renting, not investing."]] },
+                { text: "find how to win more small businesses for today's servers", reply: [["gus", "That's the business they have. The question is the new one."]] },
+                { text: "decide which AI chips to buy for the new servers", reply: [["plum", "The shiny ones!"], ["gus", "A detail for later. First, should Plumcloud go in at all, and how?"]] },
             ],
         },
         {
@@ -244,7 +244,7 @@ const streamStudio: CaseData = {
     id: "stream_studio",
     brief: {
         company: "ReelBox",
-        text: "Your client is ReelBox, a streaming app with 10M subscribers paying $10 a month. Its profit fell from $200M to $50M over the past two years. The founder wants profit back to $200M within 2 years, and has asked why it fell and how to fix it.",
+        text: "Your client is ReelBox, a streaming app with 10M subscribers paying $10 a month. Its profit fell from $200M to $50M over the past two years. The founder wants the old $200M back, gives you 2 years, and wants your take.",
     },
     host: "reel",
     title: "The Stream Studio",
@@ -258,9 +258,9 @@ const streamStudio: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "find why profit fell and how to fix it", ok: true },
-                { text: "find how to double subscribers", reply: [["gus", "More subscribers might help. The question is why profit fell."]] },
-                { text: "decide which new shows to make next", reply: [["reel", "Ooh, more shows!"], ["gus", "That might be the problem. Diagnose first."]] },
+                { text: "find what made profit drop, and how to fix it", ok: true },
+                { text: "find how to win back viewers who canceled", reply: [["gus", "Maybe part of the fix. First find why profit fell, all of it."]] },
+                { text: "decide whether to raise the $10 monthly price", reply: [["reel", "Ooh, more money!"], ["gus", "A price rise might be a fix. You don't know the cause yet. Diagnose first."]] },
             ],
         },
         {
@@ -275,8 +275,8 @@ const streamStudio: CaseData = {
             label: "Timeframe",
             options: [
                 { text: "within 2 years", ok: true },
-                { text: "by next quarter", reply: [["gus", "He said within 2 years. Don't rush the fix."]] },
-                { text: "within 5 years", reply: [["gus", "He said within 2."]] },
+                { text: "by next quarter", reply: [["gus", "He gave you 2 years. Don't rush the fix."]] },
+                { text: "within 5 years", reply: [["gus", "He gave you 2."]] },
             ],
         },
     ],
