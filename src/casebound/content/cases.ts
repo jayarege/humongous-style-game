@@ -15,7 +15,7 @@ const prologue: CaseData = {
     id: "lobby",
     brief: {
         company: "The Vending Oracle",
-        text: "Your client is the Vending Oracle, a snack machine in the lobby of the Grand Undercase Hotel. Its profit fell 20% this quarter compared with last quarter. The owner has asked you to find out why, and what to do about it.",
+        text: "Your client is the Vending Oracle, a snack machine in the lobby of the Grand Undercase Hotel. Its profit fell 20% this quarter compared with last quarter. The owner wants your help.",
     },
     host: "oracle",
     title: "The Vending Oracle",
@@ -40,7 +40,7 @@ const prologue: CaseData = {
             label: "Goal",
             options: [
                 { text: "figure out why profit fell and how to fix it", ok: true },
-                { text: "sell more snacks to make up the gap", reply: [["gus", "That's a fix. We don't know what broke yet."]] },
+                { text: "raise snack prices to win back the lost profit", reply: [["gus", "That's a fix. We don't know what broke yet."]] },
                 { text: "figure out why sales fell and win them back", reply: [["gus", "Did sales fall? The Oracle said profit. Sales might be fine."]] },
             ],
         },
@@ -57,7 +57,7 @@ const prologue: CaseData = {
             options: [
                 { text: "this quarter vs last", ok: true },
                 { text: "this year vs last year", reply: [["gus", "The drop is this quarter. Compare like with like."]] },
-                { text: "since the dawn of snacks", reply: [["oracle", "That depends."]] },
+                { text: "over the next two quarters", reply: [["oracle", "That depends."], ["gus", "The drop already happened. Compare this quarter with last."]] },
             ],
         },
     ],
@@ -142,7 +142,7 @@ const marginMarket: CaseData = {
     id: "margin_market",
     brief: {
         company: "Barnaby's Market",
-        text: "Your client is Barnaby's Market, a regional grocery chain with 60 stores. Profit has fallen 15% over the past two years. The owners want profit back to its old level within 18 months, and have asked you to find what's driving the decline and how to fix it.",
+        text: "Your client is Barnaby's Market, a regional grocery chain with 60 stores. Profit has fallen 15% over the past two years. The owners want it back to its old level within 18 months. They want your take.",
     },
     host: "barnaby",
     title: "Margin Market",
@@ -172,9 +172,9 @@ const marginMarket: CaseData = {
         {
             label: "Timeframe",
             options: [
-                { text: "down over two years; recover within 18 months", ok: true },
-                { text: "down this year; recover by next quarter", reply: [["barnaby", "It's been two years of drizzle. One quarter is a miracle."]] },
-                { text: "down over two years; recover within 5 years", reply: [["gus", "He wants it back in 18 months. Use his clock."]] },
+                { text: "last two years; back on track in 18 months", ok: true },
+                { text: "this year; back on track by next quarter", reply: [["barnaby", "It's been two years of drizzle. One quarter is a miracle."]] },
+                { text: "last two years; back on track in 5 years", reply: [["gus", "He wants it back in 18 months. Use his clock."]] },
             ],
         },
     ],
@@ -262,7 +262,7 @@ const borderDocks: CaseData = {
     id: "border_docks",
     brief: {
         company: "Sprocket Surgical",
-        text: "Your client is Sprocket Surgical, a European maker of surgical robots, sold to hospitals in 12 countries. The company is considering entering the United States. The CEO, Dr. Helga Sprocket, has asked you whether it should.",
+        text: "Your client is Sprocket Surgical, a European maker of surgical robots, sold to hospitals in 12 countries. The company is considering entering the United States. The CEO, Dr. Helga Sprocket, wants your take.",
     },
     host: "helga",
     title: "The Border Docks",
@@ -383,7 +383,7 @@ const runwayRow: CaseData = {
     id: "runway_row",
     brief: {
         company: "Tugboat Air",
-        text: "Your client is Tugboat Air, a regional airline flying 40 routes. Management is considering a 5% fare increase on all routes for next year's schedule. They have asked you whether the increase would raise profit over the next year.",
+        text: "Your client is Tugboat Air, a regional airline flying 40 routes. Management plans to raise fares by 5% on every route next year. They want your take first.",
     },
     host: "plum",
     title: "Runway Row",
@@ -399,7 +399,7 @@ const runwayRow: CaseData = {
             options: [
                 { text: "decide whether a 5% fare increase raises profit", ok: true },
                 { text: "decide whether a 5% fare increase raises revenue", reply: [["gus", "Revenue can rise while profit falls. Plum cares about profit."]] },
-                { text: "find the fare that sells the most tickets", reply: [["plum", "That's zero dollars."], ["gus", "Cheap fares sell the most tickets. Not the point."]] },
+                { text: "estimate how many riders a 5% fare increase loses", reply: [["gus", "Lost riders are one input. Plum cares about profit."]] },
             ],
         },
         {
@@ -499,7 +499,7 @@ const greenhouse: CaseData = {
     id: "greenhouse",
     brief: {
         company: "Quillwork",
-        text: "Your client is Quillwork, a scheduling software company that sells to clinics and salons. Revenue is $50M today. The board wants to double it to $100M within four years, and the CEO has asked you which growth options to pursue.",
+        text: "Your client is Quillwork, a scheduling software company that sells to clinics and salons. Revenue is $50M today. The board wants $100M in four years. The CEO wants a plan.",
     },
     host: "quill",
     title: "The Greenhouse",
@@ -615,7 +615,7 @@ const auctionHall: CaseData = {
     id: "auction_hall",
     brief: {
         company: "Mergeworth Foods",
-        text: "Your client is Mergeworth Foods, a large packaged-food company. It has agreed in principle to buy Crunchwell Snacks, a fast-growing snack maker, at a 40% premium to its value on its own. The CEO, Duke Mergeworth, wants to know whether the deal creates value for Mergeworth's shareholders.",
+        text: "Your client is Mergeworth Foods, a large packaged-food company. It has agreed in principle to buy Crunchwell Snacks, a fast-growing snack maker, at a 40% premium to its value on its own. The CEO, Duke Mergeworth, wants your take before he signs.",
     },
     host: "duke",
     title: "The Auction Hall",
@@ -639,13 +639,13 @@ const auctionHall: CaseData = {
             options: [
                 { text: "value for Mergeworth's shareholders", ok: true },
                 { text: "combined revenue after the deal", reply: [["duke", "Bigger!"], ["gus", "Bigger isn't better if you overpay."]] },
-                { text: "the target's revenue growth rate", reply: [["duke", "It's growing!"], ["gus", "A driver, not the goal."]] },
+                { text: "earnings per share in year one", reply: [["duke", "Up is good, right?"], ["gus", "Earnings per share can rise even when you overpay."]] },
             ],
         },
         {
             label: "Terms",
             options: [
-                { text: "at today's price: a 40% premium", ok: true },
+                { text: "as offered, at a 40% premium", ok: true },
                 { text: "at fair value, with no premium", reply: [["gus", "That's not the offer on the table. Judge the real price."]] },
                 { text: "at whatever price wins the auction", reply: [["gus", "Price is the whole question."]] },
             ],
@@ -731,7 +731,7 @@ const vault: CaseData = {
     id: "vault",
     brief: {
         company: "Vaultline Capital",
-        text: "Your client is Vaultline Capital, a private equity fund. It is considering buying StrideWell, a chain of 60 physical therapy clinics, for 10x EBITDA. The fund targets about 2.5x its money over a five-year hold. The partner on the deal has asked you whether the fund should buy at that price.",
+        text: "Your client is Vaultline Capital, a private equity fund. It is considering buying StrideWell, a chain of 60 physical therapy clinics, for 10x EBITDA. The fund aims to make about 2.5x its money and sell within five years. The partner on the deal wants your view.",
     },
     host: "okafor",
     title: "The Vault",
@@ -746,7 +746,7 @@ const vault: CaseData = {
             label: "Goal",
             options: [
                 { text: "decide whether the fund should buy at 10x EBITDA", ok: true },
-                { text: "find synergies with the fund's other clinics", reply: [["narrator", "Okafor finally looks up."], ["okafor", "Whose synergies? We're a fund."]] },
+                { text: "estimate what StrideWell will sell for in five years", reply: [["okafor", "The exit! Finally."], ["gus", "That's one piece. The question is whether to buy at this price."]] },
                 { text: "decide what the fund should bid to win the deal", reply: [["gus", "Close, but the question is whether 10x works, not how to win."]] },
             ],
         },
@@ -962,7 +962,7 @@ const foundry: CaseData = {
     id: "foundry",
     brief: {
         company: "Fizzwick Precision",
-        text: "Your client is Fizzwick Precision, a plant that machines titanium and alloy parts for aircraft. Corporate has asked the plant to take 10% out of its total cost within 12 months, without hurting quality or on-time delivery.",
+        text: "Your client is Fizzwick Precision, a plant that machines titanium and alloy parts for aircraft. Corporate wants the plant to cut 10% of its total cost in 12 months. Customers still expect top quality and on-time delivery. The plant manager wants a plan.",
     },
     host: "fizz",
     title: "The Foundry",

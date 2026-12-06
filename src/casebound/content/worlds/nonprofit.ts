@@ -13,7 +13,7 @@ const galaFalls: CaseData = {
     id: "gala_falls",
     brief: {
         company: "Second Chance Paws",
-        text: "Your client is Second Chance Paws, an animal shelter. Nearly all its money comes from one big gala each spring, and this year's gala raised $200K less than last year's. The director has asked how to close the $200K gap and make funding steadier within a year.",
+        text: "Your client is Second Chance Paws, an animal shelter. Nearly all its money comes from one big gala each spring, and this year's gala raised $200K less than last year's. The director wants a plan for the coming year.",
     },
     host: "plum",
     title: "Gala Falls",
@@ -27,9 +27,9 @@ const galaFalls: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "close the $200K gap and make funding steadier", ok: true },
-                { text: "plan a bigger, fancier gala for next spring", reply: [["plum", "Two fountains!"], ["gus", "That's a fix. We don't know what's wrong yet."]] },
-                { text: "cut the shelter's spending by $200K", reply: [["plum", "That's fewer dogs fed!"], ["gus", "She asked how to grow funding, not shrink the shelter."]] },
+                { text: "cover the $200K shortfall and make funding steadier", ok: true },
+                { text: "plan a bigger, fancier gala for next spring to win it back", reply: [["plum", "Two fountains!"], ["gus", "That's a fix. We don't know what's wrong yet."]] },
+                { text: "cut the shelter's spending by $200K to balance the books", reply: [["plum", "That's fewer dogs fed!"], ["gus", "The fix is more funding, not a smaller shelter."]] },
             ],
         },
         {
@@ -44,7 +44,7 @@ const galaFalls: CaseData = {
             label: "Timeframe",
             options: [
                 { text: "within a year", ok: true },
-                { text: "by tonight's dessert", reply: [["plum", "I wish!"], ["gus", "She said within a year."]] },
+                { text: "by tonight's dessert", reply: [["plum", "I wish!"], ["gus", "She wants a plan for the coming year."]] },
                 { text: "over the next ten years", reply: [["gus", "The gap is this year's. Steady comes after."]] },
             ],
         },
@@ -129,7 +129,7 @@ const soupKitchen: CaseData = {
     id: "soup_kitchen",
     brief: {
         company: "Full Bowl Kitchen",
-        text: "Your client is Full Bowl Kitchen, a community kitchen that serves 500 free meals a day. Its cost per meal rose from $4 to $6 in a year, and its donors give a fixed amount. The director has asked why, and how to get back to $4 a meal within 6 months without serving fewer meals.",
+        text: "Your client is Full Bowl Kitchen, a community kitchen that serves 500 free meals a day. A year ago each meal cost $4 to make. Now each costs $6, and donors give a fixed amount. The director wants a plan, and won't serve fewer meals. She has 6 months.",
     },
     host: "fizz",
     title: "The Soup Kitchen",
@@ -145,7 +145,7 @@ const soupKitchen: CaseData = {
             options: [
                 { text: "find why cost per meal rose, and bring it back down", ok: true },
                 { text: "find new donors to pay for the higher cost of each meal", reply: [["gus", "Maybe later. First find out what got more expensive."]] },
-                { text: "serve fewer meals so the money lasts", reply: [["fizz", "People are hungry!"], ["gus", "The director said no fewer meals."]] },
+                { text: "serve fewer meals each day so the donors' money lasts", reply: [["fizz", "People are hungry!"], ["gus", "The director said no fewer meals."]] },
             ],
         },
         {
@@ -245,7 +245,7 @@ const schoolhouse: CaseData = {
     id: "schoolhouse",
     brief: {
         company: "Bookworm Club",
-        text: "Your client is Bookworm Club, an after-school reading program that helps 200 kids a year in its home town. A foundation will give $150K to open a second site in Far Bank, a town across the river, but only for the first year. The director has asked whether to open there, and how to keep it going after that.",
+        text: "Your client is Bookworm Club, an after-school reading program that helps 200 kids a year in its home town. A foundation offers $150K to open a second site in Far Bank, a town across the river. The money is a one-time grant for the first year. The director wants your take.",
     },
     host: "quill",
     title: "The Schoolhouse",
@@ -259,7 +259,7 @@ const schoolhouse: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "decide whether to open in Far Bank, and how to keep it going", ok: true },
+                { text: "decide whether to take the grant and open a site that lasts", ok: true },
                 { text: "spend the $150K on growing the home town's program instead", reply: [["gus", "The grant is for Far Bank. And the question is whether to go there."]] },
                 { text: "open a site in every town along the river, starting with Far Bank", reply: [["quill", "Yes!"], ["gus", "One town, one grant. Start there."]] },
             ],
@@ -361,7 +361,7 @@ const orchard: CaseData = {
     id: "orchard",
     brief: {
         company: "The Kindwater Fund",
-        text: "Your client is the Kindwater Fund, a foundation with $300K to give this year to help more kids in the valley finish school. Three programs have asked for the whole $300K. The fund's head has asked which one to fund, and how to show by year end that it worked.",
+        text: "Your client is the Kindwater Fund, a foundation with $300K to give this year to help more kids in the valley finish school. Three programs have asked for the whole $300K. The board expects proof it worked by year end. The fund's head wants your advice.",
     },
     host: "okafor",
     title: "The Orchard",
@@ -393,7 +393,7 @@ const orchard: CaseData = {
             options: [
                 { text: "choose now, show results by year end", ok: true },
                 { text: "choose after watching all three for a year", reply: [["okafor", "The money goes out this year."], ["gus", "He has to choose now."]] },
-                { text: "measure in twenty years, when the kids are grown", reply: [["gus", "He asked to show it worked by year end."]] },
+                { text: "measure in twenty years, when the kids are grown", reply: [["gus", "The board wants proof by year end."]] },
             ],
         },
     ],

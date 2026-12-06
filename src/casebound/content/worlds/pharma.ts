@@ -14,7 +14,7 @@ const discoverySpring: CaseData = {
     id: "discovery_spring",
     brief: {
         company: "Sniffle & Co",
-        text: "Your client is Sniffle & Co, a small drug company with two drug ideas ready for clinical trials: a hay fever pill and a drug for a rare bone disease. It has $150M, enough to put only one of them through trials. The CEO has asked which one to fund before the board meets next month.",
+        text: "Your client is Sniffle & Co, a small drug company with two drug ideas ready for clinical trials: a hay fever pill and a drug for a rare bone disease. It has $150M, not enough to test both. The board meets next month, and the CEO wants your take.",
     },
     host: "moss",
     title: "Discovery Spring",
@@ -28,9 +28,9 @@ const discoverySpring: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "pick which of the two drugs to put through trials with the $150M", ok: true },
-                { text: "find a way to raise enough money to put both drugs through trials", reply: [["gus", "Nice dream. The CEO has $150M and asked us to pick one."]] },
-                { text: "invent a third drug that's better than both", reply: [["moss", "I'd need a third spring."], ["gus", "Choose between the two you have."]] },
+                { text: "choose one of the two drugs to fund with the $150M", ok: true },
+                { text: "find a way to raise enough money to fund both drugs", reply: [["gus", "Nice dream. The $150M is all there is, and it covers one."]] },
+                { text: "decide how to split the $150M between the two drugs", reply: [["moss", "Half a trial each!"], ["gus", "Half a trial proves nothing. The money funds one, so pick one."]] },
             ],
         },
         {
@@ -44,9 +44,9 @@ const discoverySpring: CaseData = {
         {
             label: "Timeframe",
             options: [
-                { text: "before the board meets next month", ok: true },
+                { text: "in time for next month's board meeting", ok: true },
                 { text: "once the trials show which drug works", reply: [["moss", "That's years! And we can only afford one trial."], ["gus", "We decide before we know. That's the job."]] },
-                { text: "by the end of the decade", reply: [["gus", "The board meets next month. Listen for the deadline."]] },
+                { text: "over the whole life of the drug's patent", reply: [["gus", "That's how long it earns. The board meets next month. That's the deadline."]] },
             ],
         },
     ],
@@ -130,7 +130,7 @@ const trialLocks: CaseData = {
     id: "trial_locks",
     brief: {
         company: "Pebble Pharma",
-        text: "Your client is Pebble Pharma. Its migraine pill is in its last big trial, which needs 2,000 patients, but they're signing up slowly. Every month of delay is a month less of patent protection, worth $25M in sales. The CEO has asked how to finish the trial sooner without changing its safety rules.",
+        text: "Your client is Pebble Pharma. Its migraine pill is in its last big trial, which needs 2,000 patients, but they're signing up slowly. The patent clock is already ticking, and each month of patent brings in $25M of sales. Patient safety rules can't be touched. The CEO wants a plan.",
     },
     host: "fizz",
     title: "Trial Locks",
@@ -144,9 +144,9 @@ const trialLocks: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "find how to finish the trial sooner", ok: true },
-                { text: "find how to cut the trial's cost", reply: [["fizz", "That was my plan!"], ["gus", "The CEO asked for sooner. Cheaper and slower loses patent months."]] },
-                { text: "decide whether to stop the trial and start a new drug", reply: [["gus", "The pill is in its last trial. The question is speed, not quitting."]] },
+                { text: "get the trial done in fewer months", ok: true },
+                { text: "cut what the trial costs to run", reply: [["fizz", "That was my plan!"], ["gus", "Cheaper and slower loses patent months, at $25M each."]] },
+                { text: "decide whether to drop the trial for a new drug", reply: [["gus", "The pill is in its last trial. The question is speed, not quitting."]] },
             ],
         },
         {
@@ -154,7 +154,7 @@ const trialLocks: CaseData = {
             options: [
                 { text: "months saved, each worth $25M in sales", ok: true },
                 { text: "the trial's total cost, as low as possible", reply: [["gus", "Cost matters, but each month of delay costs more than most savings."]] },
-                { text: "how many clinics run the trial", reply: [["gus", "Clinics are a lever, not the goal."]] },
+                { text: "new patients signed up each month", reply: [["gus", "That's a lever, not the prize. Months saved are what pay."]] },
             ],
         },
         {
@@ -162,7 +162,7 @@ const trialLocks: CaseData = {
             options: [
                 { text: "no changes to the trial's safety rules", ok: true },
                 { text: "no extra money can be spent", reply: [["gus", "Nobody said that. A month is worth $25M; spending to save months may pay."]] },
-                { text: "the trial can use fewer than 2,000 patients", reply: [["gus", "That would change the trial. The safety rules stay."]] },
+                { text: "the trial stays at the clinics it uses today", reply: [["gus", "Nobody said that. Adding clinics may be the fix. Only the safety rules are fixed."]] },
             ],
         },
     ],
@@ -246,7 +246,7 @@ const tollBridge: CaseData = {
     id: "pharma_toll_bridge",
     brief: {
         company: "Bramblegene",
-        text: "Your client is Bramblegene. Its new one-time shot cures Wobble Fever, a rare disease that 2,000 people have. Today insurers pay $50K a year per patient to treat it, for life. The shot launches in six months, and the CEO has asked what price to ask insurers to pay.",
+        text: "Your client is Bramblegene. Its new one-time shot cures Wobble Fever, a rare disease that 2,000 people have. Today insurers pay $50K a year per patient to treat it, for life. The shot launches in six months, and the CEO wants your take.",
     },
     host: "quill",
     title: "The Toll Bridge",
@@ -262,7 +262,7 @@ const tollBridge: CaseData = {
             options: [
                 { text: "set the price to ask insurers to pay for the shot", ok: true },
                 { text: "set the price patients pay at the pharmacy counter", reply: [["gus", "Insurers pay almost all of it. They're the ones we're pricing for."]] },
-                { text: "decide whether to sell the shot at all", reply: [["quill", "Of course we're selling it!"], ["gus", "The question is the price."]] },
+                { text: "find how to cut what the shot costs to make", reply: [["quill", "It's already cheap to make!"], ["gus", "Making it costs little next to its value. The question is the price."]] },
             ],
         },
         {
@@ -362,7 +362,7 @@ const patentCliff: CaseData = {
     id: "patent_cliff",
     brief: {
         company: "Mergeworth Medicines",
-        text: "Your client is Mergeworth Medicines. Its sleep pill earns $1B of profit a year, but the patent ends in 2 years, and then copycat generics will take most of its sales. The CEO wants to buy Fernleaf Bio, a small drug company, for $4B, and has asked whether it's a good deal.",
+        text: "Your client is Mergeworth Medicines. Its sleep pill earns $1B of profit a year, but its patent runs out in 2 years, and then copycat generics will take most of its sales. Fernleaf Bio, a small drug company, is for sale at $4B, and the CEO is keen. The board wants your view first.",
     },
     host: "duke",
     title: "The Patent Cliff",
@@ -394,7 +394,7 @@ const patentCliff: CaseData = {
             options: [
                 { text: "before the patent ends in 2 years", ok: true },
                 { text: "after Fernleaf's trial results come in", reply: [["duke", "Then everyone will want it!"], ["gus", "The price would jump. We decide now."]] },
-                { text: "within 10 years", reply: [["gus", "The cliff is 2 years away. That's the clock."]] },
+                { text: "over the next 10 years", reply: [["gus", "The cliff is 2 years away. That's the clock."]] },
             ],
         },
     ],

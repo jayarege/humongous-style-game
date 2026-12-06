@@ -14,7 +14,7 @@ const tollBridge: CaseData = {
     id: "toll_bridge",
     brief: {
         company: "Tapster",
-        text: "Your client is Tapster, a startup that makes tap-to-pay card readers for farmers' market stalls. It charges stalls 2.5% of every card sale. Investors will back it only if it can reach $10M of revenue a year within 3 years. The founder has asked how big the farmers' market opportunity is, and whether it's enough.",
+        text: "Your client is Tapster, a startup that makes tap-to-pay card readers for farmers' market stalls. It charges stalls 2.5% of every card sale. Investors will back it only if it makes $10M of revenue a year, 3 years from now. The founder wants your take.",
     },
     host: "fizz",
     title: "The Toll Bridge",
@@ -29,7 +29,7 @@ const tollBridge: CaseData = {
             label: "Goal",
             options: [
                 { text: "size Tapster's market and say if it's enough", ok: true },
-                { text: "design a cheaper card reader so more stalls buy one", reply: [["gus", "That's a fix for a problem we haven't found. Size it first."]] },
+                { text: "decide whether 2.5% is the right fee to charge stalls", reply: [["gus", "The fee is set. First find out if the market is big enough."]] },
                 { text: "pick which farmers' markets to visit first", reply: [["fizz", "The big one! With the goats!"], ["gus", "A sales plan. The founder asked how big the market is."]] },
             ],
         },
@@ -131,7 +131,7 @@ const depositDam: CaseData = {
     id: "deposit_dam",
     brief: {
         company: "Bunch Savings",
-        text: "Your client is Bunch Savings, a small-town bank. It takes in savings and lends them out as home and car loans. Its profit fell from $20M to $8M last year, even though it lent more than ever. The owner wants profit back to $20M within 2 years, and has asked why it fell.",
+        text: "Your client is Bunch Savings, a small-town bank. It takes in savings and lends them out as home and car loans. Its profit fell from $20M to $8M last year, even though it lent more than ever. The owner wants a plan, with results in 2 years.",
     },
     host: "barnaby",
     title: "The Deposit Dam",
@@ -247,7 +247,7 @@ const rainyPond: CaseData = {
     id: "rainy_pond",
     brief: {
         company: "Bagsafe",
-        text: "Your client is Bagsafe, a new insurance company that pays travelers when an airline loses their suitcase. It plans to sell its policy on 100K trips next year. The founder has asked what price to charge per trip so that Bagsafe makes a profit.",
+        text: "Your client is Bagsafe, a new insurance company that pays travelers when an airline loses their suitcase. Next year it plans to sell its policy on 100K trips. Nothing is priced yet, and the founder wants your take.",
     },
     host: "helga",
     title: "The Rainy Day Pond",
@@ -261,7 +261,7 @@ const rainyPond: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "set the price per trip for Bagsafe's suitcase policy", ok: true },
+                { text: "set the price per trip for Bagsafe's policy", ok: true },
                 { text: "find how to stop airlines losing suitcases", reply: [["gus", "Noble, but Bagsafe sells insurance, not luggage tags."]] },
                 { text: "decide which countries to launch Bagsafe in first", reply: [["gus", "A launch question. The founder asked for a price."]] },
             ],
@@ -364,7 +364,7 @@ const coinOrchard: CaseData = {
     id: "coin_orchard",
     brief: {
         company: "Orchard Funds",
-        text: "Your client is Orchard Funds, which looks after savers' money for a fee of 1% a year. It manages $5B today, so it earns $50M a year. The CEO wants to double revenue to $100M within 5 years, and has asked how.",
+        text: "Your client is Orchard Funds, which looks after savers' money for a fee of 1% a year. It manages $5B today, so it earns $50M a year. The CEO wants $100M of revenue a year, 5 years from now, and wants a plan.",
     },
     host: "plum",
     title: "The Coin Orchard",
