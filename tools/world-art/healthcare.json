@@ -1,0 +1,15 @@
+{
+    "world_healthcare_map": {
+        "map": true,
+        "prompt": "bird's-eye view of a cheerful little seaside cartoon town on a green hillside, a winding sandy path snakes from the bottom left up to the top, linking five clearly separate buildings spaced far apart: at the bottom left a tiny welcome kiosk with a striped awning and a red cross flag, next a cozy cottage doctor's clinic with a giant stethoscope draped over its roof, in the middle a big white hospital with rows of windows and an ambulance bay, on the right a wooden harbor dock with cargo crates and a little ship unloading giant robot arms, and at the very top of the hill a shiny golden palace shaped like a piggy bank, with long brass pipes running down the hill from the palace to the clinic and the hospital, blue sea on the right"
+    },
+    "healthcare_corner_clinic": {
+        "prompt": "cozy small-town family doctor's clinic exam room with a padded exam bed, a skeleton model, a jar of lollipops, potted plants and a big sunny window, open wooden floor"
+    },
+    "healthcare_hospital_ward": {
+        "prompt": "bright hospital ward with a long row of beds behind pastel curtains, a nurse station, IV stands and big windows, wide open tiled floor in front"
+    },
+    "healthcare_premium_palace": {
+        "prompt": "grand golden insurance office hall like a palace, a giant piggy bank on a pedestal, marble columns, brass pneumatic tubes on the walls and tall stacks of paper forms, wide open marble floor"
+    }
+}

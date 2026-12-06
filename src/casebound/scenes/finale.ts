@@ -1,7 +1,7 @@
 import { DISTRICTS } from "../content/places";
 import { BLANK_PROMPTS, GAUGE_REPLAY, GUIDED_DOOR, OPEN_DOOR, QUIZ, SCAFFOLDS } from "../content/minigames";
 import { PLACES } from "../content/places";
-import { clearedCount, commit, save } from "../save";
+import { casesSolved, clearedCount, commit, save } from "../save";
 import type { Choice, Gauges, L } from "../types";
 import { makeButton, stars, tablePanel, toast } from "../ui";
 import type { PlaceScene } from "./PlaceScene";
@@ -11,7 +11,7 @@ import { blinkPainted } from "../alive";
 export const QUIZ_UNLOCK = 4;
 
 export function quizUnlocked(): boolean {
-    return save().unlockAll || clearedCount() >= QUIZ_UNLOCK;
+    return save().unlockAll || casesSolved() >= QUIZ_UNLOCK;
 }
 
 export function finaleUnlocked(): boolean {
@@ -50,7 +50,7 @@ export async function runDoors(scene: PlaceScene): Promise<void> {
     const plaque = scene.add.container(0, 0).setDepth(8);
     const img = scene.add.image(640, 90, "ui_quiz_button").setScale(0.42);
     const label = scene.add
-        .text(640, 90, quizUnlocked() ? "CASE QUIZ" : `CASE QUIZ\n(clear ${QUIZ_UNLOCK} districts)`, {
+        .text(640, 90, quizUnlocked() ? "CASE QUIZ" : `CASE QUIZ\n(solve ${QUIZ_UNLOCK} cases)`, {
             fontFamily: '"Trebuchet MS", sans-serif',
             fontSize: quizUnlocked() ? "26px" : "18px",
             fontStyle: "bold",
@@ -79,8 +79,8 @@ export async function runDoors(scene: PlaceScene): Promise<void> {
         finaleUnlocked()
             ? ["gus", "Click a door to run the finale again, or the plaque for a Case Quiz."]
             : quizUnlocked()
-              ? ["gus", "The doors run a game show! Click the plaque. The finale opens once all eight districts are cleared."]
-              : ["gus", `The doors open once all eight districts are cleared. The quiz opens after ${QUIZ_UNLOCK}.`],
+              ? ["gus", `The doors run a game show! Click the plaque. The finale opens once all ${DISTRICTS.length} districts are cleared.`]
+              : ["gus", `The doors open once all ${DISTRICTS.length} districts are cleared. The quiz opens after any ${QUIZ_UNLOCK} cases.`],
     ]);
 }
 
