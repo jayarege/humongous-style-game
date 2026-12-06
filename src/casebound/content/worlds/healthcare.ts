@@ -14,7 +14,7 @@ const cornerClinic: CaseData = {
     id: "corner_clinic",
     brief: {
         company: "Quillside Clinics",
-        text: "Your client is Quillside Clinics, a group of family doctors' clinics. Its biggest insurer, Bluepeak, pays $100 per visit today. Bluepeak has offered instead to pay a flat $380 per patient per year, whether the patient visits or not. Quillside must answer within 3 months. The head doctor has asked whether to take the deal.",
+        text: "Your client is Quillside Clinics, a group of family doctors' clinics. Its biggest insurer, Bluepeak, pays $100 per visit today. Bluepeak has offered instead to pay a flat $380 per patient per year, whether the patient visits or not. Quillside has 3 months to reply. The head doctor wants your take.",
     },
     host: "quill",
     title: "The Corner Clinic",
@@ -130,7 +130,7 @@ const hospitalWard: CaseData = {
     id: "hospital_ward",
     brief: {
         company: "Plumtree General",
-        text: "Your client is Plumtree General, a 200-bed hospital. Every bed is full and there is a waiting list, yet its profit has halved this year. Insurers pay it a flat amount for each patient's stay, however many days it lasts. The CEO wants profit back to last year's level by next year, and has asked why it fell.",
+        text: "Your client is Plumtree General, a 200-bed hospital. Every bed is full and there is a waiting list, yet its profit has halved this year. Insurers pay it a flat amount for each patient's stay, however many days it lasts. The CEO gives you until next year to sort it out, and wants a plan.",
     },
     host: "plum",
     title: "Plumtree General",
@@ -144,7 +144,7 @@ const hospitalWard: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "find why profit fell with every bed full, and how to fix it", ok: true },
+                { text: "find why a packed hospital is losing profit, and fix it", ok: true },
                 { text: "find how to get more patients to come to the hospital", reply: [["gus", "There's already a waiting list. Patients aren't the problem."]] },
                 { text: "decide whether to build more beds for the waiting list", reply: [["plum", "Ooh, a new wing!"], ["gus", "A fix before a diagnosis. And beds cost a fortune."]] },
             ],
@@ -154,7 +154,7 @@ const hospitalWard: CaseData = {
             options: [
                 { text: "profit, back to last year's level", ok: true },
                 { text: "how full the beds are each night", reply: [["gus", "They're full already and profit still fell. Fullness isn't the goal."]] },
-                { text: "patient happiness scores", reply: [["gus", "Important, but the CEO asked about profit."]] },
+                { text: "the number of patients treated each year", reply: [["gus", "The beds are already full. The CEO asked about profit."]] },
             ],
         },
         {
@@ -247,7 +247,7 @@ const premiumPalace: CaseData = {
     id: "premium_palace",
     brief: {
         company: "Bluepeak Health",
-        text: "Your client is Bluepeak Health, an insurer. A startup offers a coaching program that helps members at risk of diabetes eat better and walk more, for $500 per member. The CEO, Duke Mergeworth, wants to know within 6 months whether Bluepeak should pay for it: does it save more than it costs?",
+        text: "Your client is Bluepeak Health, an insurer. A startup offers a coaching program that helps members at risk of diabetes eat better and walk more. It charges $500 for each member it signs up. The CEO, Duke Mergeworth, wants your take, and has 6 months to make the call.",
     },
     host: "duke",
     title: "The Premium Palace",

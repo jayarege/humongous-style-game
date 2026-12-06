@@ -14,7 +14,7 @@ const diningRoom: CaseData = {
     id: "dining_room",
     brief: {
         company: "Flapjack Junction",
-        text: "Your client is Flapjack Junction, a 50-seat diner famous for weekend brunch. There's a line out the door every weekend, but brunch revenue has been flat for a year. The owner wants weekend brunch revenue up 20% by summer, in the same 50 seats, and has asked how.",
+        text: "Your client is Flapjack Junction, a 50-seat diner famous for weekend brunch. There's a line out the door every weekend, but takings have been flat for a year. The owner is aiming for 20% more by summer, and there's no room for a single extra table. The owner wants your take.",
     },
     host: "plum",
     title: "The Dining Room",
@@ -28,8 +28,8 @@ const diningRoom: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "grow weekend brunch revenue in the seats we have", ok: true },
-                { text: "open a second diner for the people in the line", reply: [["plum", "In the same 50 seats, I said!"], ["gus", "No new building. Grow inside this one."]] },
+                { text: "earn more from brunch with the seats we have", ok: true },
+                { text: "open a second diner for the people in the line", reply: [["plum", "I want more from THIS diner!"], ["gus", "No new building. Grow inside this one."]] },
                 { text: "cut brunch costs so more money is left over", reply: [["gus", "Costs aren't the question. The owner wants more revenue."]] },
             ],
         },
@@ -130,7 +130,7 @@ const pantry: CaseData = {
     id: "pantry",
     brief: {
         company: "Bramble Burgers",
-        text: "Your client is Bramble Burgers, a chain of 20 burger restaurants with $50M in sales a year. Its profit margin fell from 10% to 4% of sales in one year, while sales stayed flat. The CEO wants the margin back to 10% within a year, and has asked where the money went.",
+        text: "Your client is Bramble Burgers, a chain of 20 burger restaurants with $50M in sales a year. Its profit margin fell from 10% to 4% of sales in one year, while sales stayed flat. The CEO wants it fixed within a year.",
     },
     host: "helga",
     title: "The Pantry",
@@ -144,7 +144,7 @@ const pantry: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "find where the money went and how to get it back", ok: true },
+                { text: "find what's eating the margin and how to fix it", ok: true },
                 { text: "find how to grow sales across the 20 restaurants", reply: [["gus", "Sales are flat and fine. The money is leaking somewhere else."]] },
                 { text: "decide which of the 20 restaurants to close", reply: [["helga", "Close my restaurants?!"], ["gus", "That's a fix before a diagnosis."]] },
             ],
@@ -246,7 +246,7 @@ const deliveryWindow: CaseData = {
     id: "delivery_window",
     brief: {
         company: "Sizzle Wok",
-        text: "Your client is Sizzle Wok, a noodle restaurant. Delivery apps now bring half its orders, but the apps keep 30% of every delivery order. The owner has asked what prices to charge on the apps, and the new app menu goes live next month.",
+        text: "Your client is Sizzle Wok, a noodle restaurant. Delivery apps now bring half its orders, but the apps keep 30% of every delivery order. It can post a new menu on the apps next month, and the owner wants your take.",
     },
     host: "fizz",
     title: "The Delivery Window",
@@ -362,7 +362,7 @@ const franchiseSign: CaseData = {
     id: "franchise_sign",
     brief: {
         company: "Okafor Holdings",
-        text: "Your client is Okafor Holdings, an investment firm. It could buy Waffle Wagon, a chain of 200 waffle restaurants that are all owned and run by franchisees, for $150M. Okafor wants the money back within 10 years, and has asked whether to buy.",
+        text: "Your client is Okafor Holdings, an investment firm. Waffle Wagon, a chain of 200 waffle restaurants that are all owned and run by franchisees, is up for sale at $150M. Okafor wants any deal to pay for itself in 10 years or less, and wants your take.",
     },
     host: "okafor",
     title: "The Franchise Sign",

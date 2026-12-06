@@ -1,6 +1,15 @@
 import type { BoardHandle, BoardOptions } from "./boardUi";
 import type { Beat, CaseData, CaseResult, Choice, Gauges, L } from "./types";
+import type { Step } from "./interviewer";
 import type { ChooseOptions } from "./ui";
+
+/** Claude as the interviewer for a story case: the player answers in their own words. */
+export interface ClaudeTurns {
+    /** One typed answer graded against `guide`: 0 to 1, or null to use tiles for this step instead. */
+    step(guide: string, step: Step, title: string, question: string): Promise<number | null>;
+    /** A typed clarifying question matched to one of `lanterns` (-1 if none), or null to use tiles instead. */
+    ask(guide: string, lanterns: readonly string[], title: string, question: string): Promise<{ index: number; feedback: string } | null>;
+}
 
 /** What the case loop needs from the scene it runs in. */
 export interface CaseCtx {
@@ -8,6 +17,33 @@ export interface CaseCtx {
     choose(o: ChooseOptions): Promise<number[]>;
     notice(title: string, body: string, button?: string): Promise<void>;
     openBoard(o: BoardOptions): BoardHandle;
+    /** Asks "tiles or Claude?" when the page can reach Claude. Resolves null for tiles (always, outside the artifact). */
+    claudeMode?(): Promise<ClaudeTurns | null>;
+}
+
+const right = (options: Choice[]) => options.find((o) => o.ok) ?? options.find((o) => o.partial);
+
+/** What Claude grades a story step against: the brief, what the player has learned, and the right tiles. */
+export function storyGuide(c: CaseData, step: Step | "lanterns"): string {
+    const say = (ls: readonly L[]) => ls.map(([who, t]) => `${who}: ${t}`).join("\n");
+    const parts = [`# Case: ${c.brief.company} (${c.caseType})`, `## Brief\n${c.brief.text}`, `## Opening\n${say(c.prompt)}`];
+    if (step === "objective") {
+        parts.push(`## The objective (right tiles, one per row)\n${c.objective.map((r) => `- [x] ${r.label}: ${right(r.options)?.text}`).join("\n")}`);
+        return parts.join("\n\n");
+    }
+    parts.push(`## Objective, as agreed\n${say(c.restate)}`);
+    if (step === "lanterns") {
+        parts.push(`## Questions worth asking\n${c.lanterns.map((l) => `- [${l.useful ? "x" : " "}] ${l.q}`).join("\n")}`);
+        return parts.join("\n\n");
+    }
+    parts.push(`## Facts learned\n${c.lanterns.filter((l) => l.useful).map((l) => `${l.q}\n${say(l.reply)}`).join("\n\n")}`);
+    if (step === "hypothesis") {
+        parts.push(`## The hypothesis\nQuestion: ${c.hypothesis.question}\n- [x] ${right(c.hypothesis.options)?.text}`);
+        return parts.join("\n\n");
+    }
+    parts.push(`## Data\n${c.data.card}\nSo what: ${right(c.data.options)?.text}`, `## Math\n${c.math.q}\nAnswer: ${right(c.math.options)?.text}`);
+    parts.push(`## The recommendation\n- [x] ${right(c.close.options)?.text}`);
+    return parts.join("\n\n");
 }
 
 /** One line under the board after Submit, e.g. "2 right, 1 wrong. 1 right card is still in the pile." */
@@ -66,24 +102,62 @@ export async function runCase(ctx: CaseCtx, c: CaseData): Promise<CaseResult> {
         }
     };
 
+    // Claude mode (in the Claude artifact only): the key steps are answered in your own words.
+    const claude = (await ctx.claudeMode?.()) ?? null;
     await ctx.notice(`Case: ${c.brief.company}`, c.brief.text, "Start the case");
     await ctx.talk(c.prompt);
 
-    // 1. Lock the objective, one tile row at a time.
+    // 1. Lock the objective, one tile row at a time (or in one sentence, to Claude).
     await tutorial("objective");
     let lanterns = 3;
-    for (const row of c.objective) {
-        const r = await untilRight({ title: "Lock the Objective", prompt: `${row.label}: pick the tile that fits.`, card: c.brief.text }, row.options, (choice) => {
-            if (choice.costsLantern) lanterns -= 1;
-        });
-        if (r.firstTry) g.structure += 1 / c.objective.length;
-    }
+    const objective = await claude?.step(
+        storyGuide(c, "objective"),
+        "objective",
+        "Lock the Objective",
+        `Before you start: what's the objective? Say what ${c.brief.company} has to decide, how you'll know it worked, and by when or within what limits.`,
+    );
+    if (objective != null) {
+        g.structure += objective;
+        if (objective < 0.5) mistakes += 1;
+    } else
+        for (const row of c.objective) {
+            const r = await untilRight({ title: "Lock the Objective", prompt: `${row.label}: pick the tile that fits.`, card: c.brief.text }, row.options, (choice) => {
+                if (choice.costsLantern) lanterns -= 1;
+            });
+            if (r.firstTry) g.structure += 1 / c.objective.length;
+        }
     await ctx.talk(c.restate);
 
     // 2. Spend the Question Lanterns.
     await tutorial("lanterns");
     const asked = new Set<number>();
     let useful = 0;
+    let typed = !!claude;
+    while (lanterns > 0 && typed && claude) {
+        const m = await claude.ask(
+            storyGuide(c, "lanterns"),
+            c.lanterns.map((l) => l.q),
+            `Spend a Lantern (${lanterns} left)`,
+            "Ask the interviewer one question the brief doesn't answer.",
+        );
+        if (m === null) {
+            typed = false;
+            break;
+        }
+        if (m.index >= 0 && asked.has(m.index)) {
+            await ctx.talk([["gus", "We already asked that one. Try something else."]]);
+            continue;
+        }
+        lanterns -= 1;
+        if (m.index < 0) {
+            await ctx.talk([["gus", m.feedback || "Nobody here knows that one. Ask about what drives the numbers."]]);
+            continue;
+        }
+        asked.add(m.index);
+        const lantern = c.lanterns[m.index];
+        if (lantern.useful) useful += 1;
+        await ctx.talk([...lantern.reply, ...(m.feedback ? [["gus", m.feedback] as L] : [])]);
+    }
     while (lanterns > 0) {
         const [i] = await ctx.choose({
             title: `Spend a Lantern (${lanterns} left)`,
@@ -159,9 +233,16 @@ export async function runCase(ctx: CaseCtx, c: CaseData): Promise<CaseResult> {
     await tutorial("flag");
     const start = await untilRight({ title: "Plant the Flag", prompt: c.start.question }, c.start.options);
     if (start.firstTry) g.judgment += start.partial ? 1 : 2;
-    const hyp = await untilRight({ title: "Plant the Flag", prompt: c.hypothesis.question }, c.hypothesis.options);
-    if (hyp.firstTry) g.judgment += 3;
-    await ctx.talk([["wren", `My hypothesis: ${hyp.choice.text}.`]]);
+    const typedHyp = await claude?.step(storyGuide(c, "hypothesis"), "hypothesis", "Plant the Flag", `${c.hypothesis.question} Say your hypothesis, and why.`);
+    if (typedHyp != null) {
+        g.judgment += 3 * typedHyp;
+        if (typedHyp < 0.5) mistakes += 1;
+        await ctx.talk([["gus", `The one I'd test: ${right(c.hypothesis.options)?.text}.`]]);
+    } else {
+        const hyp = await untilRight({ title: "Plant the Flag", prompt: c.hypothesis.question }, c.hypothesis.options);
+        if (hyp.firstTry) g.judgment += 3;
+        await ctx.talk([["wren", `My hypothesis: ${hyp.choice.text}.`]]);
+    }
 
     // 5. Drive the case: a data card, then the math.
     await tutorial("drive");
@@ -176,12 +257,24 @@ export async function runCase(ctx: CaseCtx, c: CaseData): Promise<CaseResult> {
 
     // 6. Close: answer first.
     await tutorial("close");
-    const close = await untilRight(
-        { title: "Close the Case", prompt: "Pick the recommendation you'd give. Answer first.", width: 760 },
-        c.close.options,
+    const typedClose = await claude?.step(
+        storyGuide(c, "close"),
+        "close",
+        "Close the Case",
+        `The CEO of ${c.brief.company} walks in. What do you recommend? Answer first, then why, then what to watch.`,
     );
-    g.communication += close.firstTry ? 3 : 1;
-    await ctx.talk([["wren", close.choice.text], ...c.close.after]);
+    if (typedClose != null) {
+        g.communication += 1 + 2 * typedClose;
+        if (typedClose < 0.5) mistakes += 1;
+        await ctx.talk([["gus", `How I'd put it: ${right(c.close.options)?.text}`], ...c.close.after]);
+    } else {
+        const close = await untilRight(
+            { title: "Close the Case", prompt: "Pick the recommendation you'd give. Answer first.", width: 760 },
+            c.close.options,
+        );
+        g.communication += close.firstTry ? 3 : 1;
+        await ctx.talk([["wren", close.choice.text], ...c.close.after]);
+    }
 
     // 7. The Partner's Question.
     await ctx.talk(c.partner);

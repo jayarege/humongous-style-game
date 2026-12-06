@@ -13,7 +13,7 @@ interface SampleResult {
     text: string;
 }
 type Message = { role: "user" | "assistant"; content: string };
-type Sample = ((input: string | Message[], opts?: Record<string, unknown>) => Promise<SampleResult>) & {
+export type Sample = ((input: string | Message[], opts?: Record<string, unknown>) => Promise<SampleResult>) & {
     json: (input: string | Message[], opts?: Record<string, unknown>) => Promise<unknown>;
 };
 interface Dictation {
@@ -61,7 +61,8 @@ export interface Verdict {
     followUp?: string;
 }
 
-export type Step = "framework" | "exhibit" | "math" | "recommendation";
+/** Case Drill steps, then story-case steps. */
+export type Step = "framework" | "exhibit" | "math" | "recommendation" | "objective" | "hypothesis" | "close";
 
 const STEP_GOAL: Record<Step, string> = {
     framework:
@@ -71,17 +72,26 @@ const STEP_GOAL: Record<Step, string> = {
     math: "The candidate is solving the math question. Strong = right answer (within rounding) with a clear method. Partly = right method with an arithmetic slip, or right number without saying what it means.",
     recommendation:
         "The candidate is giving the final recommendation to the CEO. Strong = answer first, 2 or 3 reasons backed by the case's numbers, plus risks and next steps, matching the guide's checked recommendation in substance.",
+    objective:
+        "The candidate is restating the client's objective before starting. Strong = names the decision the client must make, how success is measured, and the time frame or limits, matching the guide's right tiles in substance. Different wording is fine.",
+    hypothesis:
+        "The candidate is stating an early hypothesis: what they think the answer probably is, and why, to test with data. Strong = a specific, testable guess that matches the guide's right hypothesis in substance. A sensible different hypothesis with good reasoning is partly there.",
+    close:
+        "The candidate is giving the final recommendation to the CEO. Strong = answer first, backed by the case's numbers, with a risk or next step, matching the guide's right recommendation in substance.",
 };
 
 const STYLE =
     "Write like a friendly but rigorous Bain interviewer: plain words, short sentences, no em dashes, never the words 'intersection', 'grateful' or 'energized'. 2 to 4 sentences. Say what was good, then what a strong candidate would add. Never reveal the full answer on a first attempt with score 1; give a nudge instead.";
 
-/** Grades one answer against the case file. `history` holds earlier exchanges in this step (a follow-up). */
-export async function grade(sample: Sample, d: Drill, step: Step, question: string, answer: string, history: string[] = []): Promise<Verdict> {
+/**
+ * Grades one answer against the interviewer guide: a Case Drill's case file, or a story case's brief and right tiles
+ * (see storyGuide). `history` holds earlier exchanges in this step (a follow-up).
+ */
+export async function grade(sample: Sample, guide: Drill | string, step: Step, question: string, answer: string, history: string[] = []): Promise<Verdict> {
     const prompt = [
         "You are interviewing a candidate on a consulting case. Below is the interviewer guide for the case (Markdown). Checked boxes [x] mark the strong answers.",
         "<guide>",
-        d.guide ?? "",
+        typeof guide === "string" ? guide : (guide.guide ?? ""),
         "</guide>",
         STEP_GOAL[step],
         `The question asked: ${question}`,
@@ -202,4 +212,26 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
             if (e.key === "Escape") x.click();
         });
     });
+}
+
+/**
+ * Matches a question the player typed to the closest of the case's lanterns (questions the interviewer has answers
+ * for), so the game can give that answer. Returns the lantern's index, or -1 if none fits, plus a one-line comment.
+ */
+export async function matchQuestion(sample: Sample, guide: string, lanterns: readonly string[], question: string): Promise<{ index: number; feedback: string }> {
+    const prompt = [
+        "You are interviewing a candidate on a consulting case. The candidate asked you a clarifying question. The interviewer guide:",
+        "<guide>",
+        guide,
+        "</guide>",
+        "These are the questions you have answers for, numbered:",
+        lanterns.map((q, i) => `${i}. ${q}`).join("\n"),
+        `<question>\n${question}\n</question>`,
+        "Pick the numbered question that asks for the same information (a loose match is fine). If none does, use -1.",
+        `Then one short sentence on whether it was a smart thing to ask at this point and why. ${STYLE.split(". ")[0]}.`,
+        'Reply with JSON only, no code fences: {"index": number, "feedback": "..."}',
+    ].join("\n\n");
+    const v = (await sample.json(prompt, { modelTier: "default" })) as { index?: number; feedback?: string };
+    const index = Number.isInteger(v.index) && (v.index as number) >= 0 && (v.index as number) < lanterns.length ? (v.index as number) : -1;
+    return { index, feedback: String(v.feedback ?? "").trim() };
 }

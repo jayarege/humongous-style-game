@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { bindSpeaker, conversation } from "../../dialogue/talk";
 import { openBoard, type BoardHandle, type BoardOptions } from "../boardUi";
-import { runCase, type CaseCtx } from "../caseRunner";
+import { runCase, type CaseCtx, type ClaudeTurns } from "../caseRunner";
 import { CASES } from "../content/cases";
 import { DISTRICTS, PLACES } from "../content/places";
 import { MYSTERIES } from "../content/minigames";
@@ -9,7 +9,7 @@ import { FAST_SECONDS, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { PICK, PLAYERS } from "../content/players";
 import { BUCKET_PICKS, pickDrill } from "../content/drills";
 import { exhibitChoice, exhibitView } from "../chart";
-import { askTyped, claudeSample, grade, type Step } from "../interviewer";
+import { askTyped, claudeSample, grade, matchQuestion, type Sample, type Step } from "../interviewer";
 import type { Drill } from "../content/drills";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
@@ -629,12 +629,40 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         toast(this, `Case drill: ${score} / ${parts.length}`);
     }
 
+    /** Story cases: tiles, or Claude as the interviewer when this page can reach Claude (the Claude artifact). */
+    async claudeMode(): Promise<ClaudeTurns | null> {
+        const sample = await claudeSample();
+        if (!sample) return null;
+        const [how] = await this.choose({
+            title: "How do you want to answer?",
+            prompt: "Tiles, or answer in your own words to Claude?",
+            options: ["Tiles", "In my own words: Claude is the interviewer (type or speak)"],
+            keepOrder: true,
+        });
+        if (how !== 1) return null;
+        return {
+            step: (guide, step, title, question) => this.claudeStep(sample, guide, step, title, question),
+            ask: async (guide, lanterns, title, question) => {
+                try {
+                    const q = await askTyped({ title, question, placeholder: "Type your question, or press the mic and say it.", confirmLeave: () => confirmLeave(this) });
+                    if (q === null) return null;
+                    toast(this, "Claude is listening...");
+                    return await matchQuestion(sample, guide, lanterns, q);
+                } catch (e) {
+                    if (e instanceof Leave) throw e;
+                    await this.notice("Claude couldn't answer", "Something went wrong reaching Claude, so the rest of the lanterns are tiles.", "OK", 900);
+                    return null;
+                }
+            },
+        };
+    }
+
     /**
      * One Claude-graded step: the player answers in their own words, Claude grades it against the case file, and a
      * partly-there answer gets one follow-up. Returns 0, 0.5 or 1, or null if the player switched to multiple choice
      * or Claude couldn't answer.
      */
-    private async claudeStep(sample: NonNullable<Awaited<ReturnType<typeof claudeSample>>>, d: Drill, step: Step, title: string, question: string, around?: () => { close: () => void }): Promise<number | null> {
+    private async claudeStep(sample: Sample, d: Drill | string, step: Step, title: string, question: string, around?: () => { close: () => void }): Promise<number | null> {
         const view = around?.();
         try {
             const answer = await askTyped({ title, question, confirmLeave: () => confirmLeave(this) });
@@ -653,8 +681,9 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             view?.close();
             await this.notice(v.score === 2 ? "Strong answer." : v.score === 1 ? "Partly there." : "Not there yet.", v.feedback, "Next", 900);
             return v.score / 2;
-        } catch {
+        } catch (e) {
             view?.close();
+            if (e instanceof Leave) throw e; // the X: leave the activity
             await this.notice("Claude couldn't answer", "Something went wrong reaching Claude, so this step is multiple choice.", "OK", 900);
             return null;
         } finally {

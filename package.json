@@ -22,7 +22,8 @@
         "art:blink": "node tools/add-blink.mjs",
         "art:object-faces": "node tools/object-faces.mjs",
         "art:faces": "node tools/faces.mjs",
-        "art:world": "node tools/world-art.mjs"
+        "art:world": "node tools/world-art.mjs",
+        "dialogue": "node tools/vite-run.mjs tools/export-dialogue.ts"
     },
     "dependencies": {
         "phaser": "3.90.0"
