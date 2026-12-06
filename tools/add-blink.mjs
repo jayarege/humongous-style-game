@@ -3,7 +3,9 @@
  * Adds an eyes-closed (blink) frame for a character, so it blinks while standing in a room.
  *
  *   npm run art:blink -- reel ~/Downloads/reel-eyes-closed.png
- *   npm run art:blink -- reel reel-blink.png --push      also commit and push
+ *   npm run art:blink -- reel reel-closed-eyes.png reel-half-eyes.png --push   closed, then half-closed; commit and push
+ *
+ * The half-closed picture is optional. With it, the blink eases open, half, closed, half, open.
  *
  * Make the picture in Midjourney's Editor from the character's closed-mouth frame
  * (public/characters/<id>/<id>-closed.png): erase only the eyes and ask for "eyes closed, same character".
@@ -22,18 +24,20 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LIST = path.join(ROOT, "src/casebound/blinkFrames.generated.ts");
 
-function readList() {
-    const m = fs.readFileSync(LIST, "utf8").match(/=\s*\[([^\]]*)\]/);
+function readList(name) {
+    const m = fs.readFileSync(LIST, "utf8").match(new RegExp(`${name}[^=]*=\\s*\\[([^\\]]*)\\]`));
     return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
 }
 
-function writeList(ids) {
-    const sorted = [...new Set(ids)].sort();
+function writeLists(full, half) {
+    const fmt = (ids) => [...new Set(ids)].sort().map((id) => `"${id}"`).join(", ");
     fs.writeFileSync(
         LIST,
         "// Written by tools/add-blink.mjs. Do not edit by hand.\n" +
             "// Characters listed here have an eyes-closed frame (characters/<id>/<id>-blink.png), so they blink while idle.\n" +
-            `export const BLINK_FRAMES: readonly string[] = [${sorted.map((id) => `"${id}"`).join(", ")}];\n`,
+            `export const BLINK_FRAMES: readonly string[] = [${fmt(full)}];\n` +
+            "// Characters that also have a half-closed frame (characters/<id>/<id>-blink-half.png), for a smoother blink.\n" +
+            `export const BLINK_HALF_FRAMES: readonly string[] = [${fmt(half)}];\n`,
     );
 }
 
@@ -77,9 +81,9 @@ export async function blendBlink(originalPng, editedPng) {
 async function main() {
     const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
     const push = process.argv.includes("--push");
-    const [id, file] = args;
+    const [id, file, halfFile] = args;
     if (!id || !file) {
-        console.error("Usage: npm run art:blink -- <character> <eyes-closed picture>   e.g. npm run art:blink -- reel reel-blink.png");
+        console.error("Usage: npm run art:blink -- <character> <eyes-closed picture> [half-closed picture]   e.g. npm run art:blink -- reel closed.png half.png");
         process.exit(1);
     }
     const closed = path.join(ROOT, `public/characters/${id}/${id}-closed.png`);
@@ -87,19 +91,34 @@ async function main() {
         console.error(`No character "${id}": ${path.relative(ROOT, closed)} doesn't exist.`);
         process.exit(1);
     }
-    const src = path.resolve(file.replace(/^~/, process.env.HOME ?? "~"));
-    if (!fs.existsSync(src)) {
-        console.error(`Can't find ${file}.`);
-        process.exit(1);
-    }
-    const { png, box } = await blendBlink(fs.readFileSync(closed), fs.readFileSync(src));
+    const resolve = (f) => {
+        const p = path.resolve(f.replace(/^~/, process.env.HOME ?? "~"));
+        if (!fs.existsSync(p)) {
+            console.error(`Can't find ${f}.`);
+            process.exit(1);
+        }
+        return p;
+    };
+    const written = [];
+    const { png, box } = await blendBlink(fs.readFileSync(closed), fs.readFileSync(resolve(file)));
     const out = path.join(ROOT, `public/characters/${id}/${id}-blink.png`);
     fs.writeFileSync(out, png);
-    writeList([...readList(), id]);
-    console.log(`${id}: blink frame written to ${path.relative(ROOT, out)} (eyes found at ${box.join(", ")})`);
+    written.push(out);
+    console.log(`${id}: eyes-closed frame written to ${path.relative(ROOT, out)} (eyes found at ${box.join(", ")})`);
+    const half = [...readList("BLINK_HALF_FRAMES")];
+    if (halfFile) {
+        const h = await blendBlink(fs.readFileSync(closed), fs.readFileSync(resolve(halfFile)));
+        const outHalf = path.join(ROOT, `public/characters/${id}/${id}-blink-half.png`);
+        fs.writeFileSync(outHalf, h.png);
+        written.push(outHalf);
+        half.push(id);
+        console.log(`${id}: half-closed frame written to ${path.relative(ROOT, outHalf)}`);
+    }
+    writeLists([...readList("BLINK_FRAMES"), id], half);
     if (push) {
-        execFileSync("git", ["add", "--", path.relative(ROOT, out), path.relative(ROOT, LIST)], { cwd: ROOT, stdio: "inherit" });
-        execFileSync("git", ["commit", "-m", `Add blink frame for ${id}`], { cwd: ROOT, stdio: "inherit" });
+        execFileSync("git", ["add", "--", ...written.map((w) => path.relative(ROOT, w)), path.relative(ROOT, LIST)], { cwd: ROOT, stdio: "inherit" });
+        execFileSync("git", ["commit", "-m", `Add blink frames for ${id}`], { cwd: ROOT, stdio: "inherit" });
+        execFileSync("git", ["pull", "--rebase"], { cwd: ROOT, stdio: "inherit" });
         execFileSync("git", ["push"], { cwd: ROOT, stdio: "inherit" });
         console.log(`Pushed. ${id} now blinks in the game.`);
     } else {

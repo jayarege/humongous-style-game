@@ -3,7 +3,7 @@
  * To swap art, replace the file at the same path.
  */
 import { GENERATED_MOUTH_FRAMES } from "./mouthFrames.generated";
-import { BLINK_FRAMES } from "./blinkFrames.generated";
+import { BLINK_FRAMES, BLINK_HALF_FRAMES } from "./blinkFrames.generated";
 import { INDUSTRY_ART } from "./content/industryArt.generated";
 
 const ROOMS = [
@@ -74,6 +74,7 @@ for (const c of THREE_FRAME) {
 }
 for (const c of ONE_FRAME) IMAGES[`char_${c}_closed`] = `characters/${c}/${c}-closed.png`;
 for (const c of BLINK_FRAMES) IMAGES[`char_${c}_blink`] = `characters/${c}/${c}-blink.png`;
+for (const c of BLINK_HALF_FRAMES) IMAGES[`char_${c}_blink_half`] = `characters/${c}/${c}-blink-half.png`;
 for (const s of ["dim", "glow", "gold"]) IMAGES[`blank_${s}`] = `characters/blank_page/blank_page-${s}.png`;
 for (const p of PROPS) IMAGES[`prop_${p}`] = `art/props/${p}.png`;
 for (const t of TALKING_PROPS) {
