@@ -114,7 +114,7 @@ export class HubScene extends Phaser.Scene {
                 : "Finale is open!"
             : quizUnlocked()
               ? "Case Quiz is open"
-              : `Quiz at ${QUIZ_UNLOCK} cleared`;
+              : `Quiz at ${QUIZ_UNLOCK} cases`;
         this.area("doors", "The Two Doors", doorsStatus, finaleUnlocked() ? 0xffd23f : quizUnlocked() ? 0xdcecff : 0xe6e0d4);
 
         this.hud(s.cards.length);

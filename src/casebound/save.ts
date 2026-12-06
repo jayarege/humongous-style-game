@@ -100,3 +100,8 @@ export function cardSpot(placeId: string): 0 | 1 {
 export function clearedCount(): number {
     return DISTRICTS.filter((d) => data.results[d]).length;
 }
+
+/** Cases solved anywhere (Undercase districts and industry worlds), not counting the Lobby's practice case. */
+export function casesSolved(): number {
+    return Object.keys(data.results).filter((id) => id !== "lobby").length;
+}
