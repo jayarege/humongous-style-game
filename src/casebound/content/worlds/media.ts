@@ -14,7 +14,7 @@ const soundStage: CaseData = {
     id: "sound_stage",
     brief: {
         company: "Sprocket Pictures",
-        text: "Your client is Sprocket Pictures, a small film studio with $200M to spend on movies next year. It can make one $200M monster movie, or four $50M family films. The owner has asked which choice earns the studio more, without betting the whole studio on one movie.",
+        text: "Your client is Sprocket Pictures, a small film studio with $200M to spend on movies next year. The money could all go into one $200M monster movie, or into four $50M family films. A big enough flop could sink the studio. The owner wants your take.",
     },
     host: "helga",
     title: "The Sound Stage",
@@ -28,7 +28,7 @@ const soundStage: CaseData = {
         {
             label: "Goal",
             options: [
-                { text: "choose between one $200M monster movie and four $50M films", ok: true },
+                { text: "decide whether one big film or four small ones earns more", ok: true },
                 { text: "pick the monster to star in the $200M monster movie, and its co-stars", reply: [["helga", "The hamster is perfect!"], ["gus", "Whether to make it comes before who stars in it."]] },
                 { text: "find ways to cut what each of next year's movies costs to make", reply: [["gus", "Costs matter, but she asked which bet to make."]] },
             ],
@@ -130,7 +130,7 @@ const moviePalace: CaseData = {
     id: "movie_palace",
     brief: {
         company: "Starlight Cinemas",
-        text: "Your client is Starlight Cinemas, a grand old movie palace with 500 seats. Weekend shows sell out, but on weeknights only 100 seats are filled. Tickets cost $12 every night. The owner has asked what weeknight tickets should cost, starting next month.",
+        text: "Your client is Starlight Cinemas, a grand old movie palace with 500 seats. Weekend shows sell out, but on weeknights only 100 seats are filled. Tickets cost $12 every night, and any change could start next month. The owner wants your advice.",
     },
     host: "barnaby",
     title: "The Movie Palace",
@@ -152,7 +152,7 @@ const moviePalace: CaseData = {
         {
             label: "Metric",
             options: [
-                { text: "the theater's weeknight profit, tickets and snacks together", ok: true },
+                { text: "weeknight profit, from tickets and snacks together", ok: true },
                 { text: "ticket money per weeknight, before the studio's share", reply: [["gus", "Half of that goes to the studio. And you're forgetting the popcorn."]] },
                 { text: "the number of seats filled, as many as possible", reply: [["gus", "Free tickets would fill every seat and earn nothing."]] },
             ],
@@ -161,7 +161,7 @@ const moviePalace: CaseData = {
             label: "Timeframe",
             options: [
                 { text: "starting next month", ok: true },
-                { text: "starting next year", reply: [["gus", "The owner said next month."]] },
+                { text: "starting next year", reply: [["gus", "The change could start next month. Why wait?"]] },
                 { text: "for the next big summer movie only", reply: [["gus", "The question is every weeknight, not one movie."]] },
             ],
         },
@@ -246,7 +246,7 @@ const tvTower: CaseData = {
     id: "tv_tower",
     brief: {
         company: "Lumen TV",
-        text: "Your client is Lumen TV, which runs news channels. It wants to start a free channel showing old cartoons, paid for by ads. The cartoons would cost $15M a year to license. The CEO has asked how much ad money the channel could earn in a year, and whether that beats the cost.",
+        text: "Your client is Lumen TV, which runs news channels. It wants to start a free channel showing old cartoons, paid for by ads. The cartoons would cost $15M a year to license. The CEO wants your take before signing anything.",
     },
     host: "okafor",
     title: "The TV Tower",
@@ -362,7 +362,7 @@ const toyCastle: CaseData = {
     id: "toy_castle",
     brief: {
         company: "Gumdrop Toys",
-        text: "Your client is Gumdrop Toys. Its best seller is the Captain Waffle toy line, made under license from Waffle Works, the small cartoon studio that owns the character. Waffle Works is for sale for $300M. Gumdrop's board will buy only if the deal earns back its price within 6 years.",
+        text: "Your client is Gumdrop Toys. Its best seller is the Captain Waffle toy line, made under license from Waffle Works, the small cartoon studio that owns the character. Waffle Works is for sale for $300M. Gumdrop's board has a rule: any deal must pay for itself in 6 years or less. The CEO wants your view.",
     },
     host: "plum",
     title: "The Toy Castle",

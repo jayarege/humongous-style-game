@@ -14,7 +14,7 @@ const fixupShop: CaseData = {
     id: "fixup_shop",
     brief: {
         company: "Bunchberry Bakes",
-        text: "Your client is Bunchberry Bakes, a chain of 50 bakeries that the fund Loopstone Partners bought a year ago at 10x EBITDA. EBITDA is $20M today, and the fund needs it at $30M within 4 years. The CEO, Barnaby Bunch, has asked where the extra $10M should come from.",
+        text: "Your client is Bunchberry Bakes, a chain of 50 bakeries that the fund Loopstone Partners bought a year ago at 10x EBITDA. EBITDA is $20M today. The fund's plan says it must hit $30M in 4 years, a $10M jump. The CEO, Barnaby Bunch, wants a plan.",
     },
     host: "barnaby",
     title: "The Fix-Up Shop",
@@ -131,7 +131,7 @@ const exitDock: CaseData = {
     id: "exit_dock",
     brief: {
         company: "Pawprint Pantry",
-        text: "Your client is the fund Loopstone Partners. Four years ago it put $100M into Pawprint Pantry, a pet food maker. A buyer now offers $250M for the fund's stake. The fund promised its investors about 20% a year. The partner, Helga, has asked whether to sell Pawprint Pantry now or hold it one more year.",
+        text: "Your client is the fund Loopstone Partners. Four years ago it put $100M into Pawprint Pantry, a pet food maker. A buyer now offers $250M for the fund's stake. The fund promised its investors 20% a year. The partner, Helga, wants your advice before she answers.",
     },
     host: "helga",
     title: "The Exit Dock",
