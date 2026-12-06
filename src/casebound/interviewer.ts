@@ -1,0 +1,184 @@
+/**
+ * Claude as the interviewer, for Case Drills.
+ *
+ * When the game runs as a Claude artifact, the page can ask Claude through `window.claude.use("sample")`, using the
+ * player's own Claude login (no API key). The player types or speaks an answer at each step; Claude grades it
+ * against the case file, which is the interviewer guide, and may ask one follow-up. Anywhere else (GitHub Pages,
+ * tests), `claudeSample()` resolves null and drills stay multiple choice.
+ */
+import type { Drill } from "./content/drills";
+import { AUTO } from "./ui";
+
+interface SampleResult {
+    text: string;
+}
+type Message = { role: "user" | "assistant"; content: string };
+type Sample = ((input: string | Message[], opts?: Record<string, unknown>) => Promise<SampleResult>) & {
+    json: (input: string | Message[], opts?: Record<string, unknown>) => Promise<unknown>;
+};
+interface Dictation {
+    start(): Promise<void>;
+    stop(): Promise<void>;
+    onPartial(cb: (e: { text: string }) => void): void;
+    onFinal(cb: (e: { text: string }) => void): void;
+    onState(cb: (e: { state: string; reason?: string }) => void): void;
+}
+interface ClaudeHost {
+    use(name: string): Promise<unknown>;
+}
+
+function host(): ClaudeHost | null {
+    if (AUTO) return null;
+    const c = (window as unknown as { claude?: ClaudeHost }).claude;
+    return c && typeof c.use === "function" ? c : null;
+}
+
+function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
+    return Promise.race([p.catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+}
+
+let sampleP: Promise<Sample | null> | null = null;
+/** Claude, if this page can ask it (running as a Claude artifact); otherwise null. */
+export function claudeSample(): Promise<Sample | null> {
+    const h = host();
+    if (!h) return Promise.resolve(null);
+    return (sampleP ??= within(h.use("sample") as Promise<Sample | null>, 10000));
+}
+
+let dictationP: Promise<Dictation | null> | null = null;
+function dictation(): Promise<Dictation | null> {
+    const h = host();
+    if (!h) return Promise.resolve(null);
+    return (dictationP ??= within(h.use("dictation") as Promise<Dictation | null>, 10000));
+}
+
+/** Claude's verdict on one answer. */
+export interface Verdict {
+    /** 0 missed, 1 partly there, 2 strong. */
+    score: 0 | 1 | 2;
+    feedback: string;
+    /** A probing question when the answer is partly there; asked once. */
+    followUp?: string;
+}
+
+export type Step = "framework" | "exhibit" | "math" | "recommendation";
+
+const STEP_GOAL: Record<Step, string> = {
+    framework:
+        "The candidate is laying out their framework (2 to 4 buckets) and, ideally, a hypothesis and where they'd start. Strong = MECE, specific to this case, covers what the guide's checked buckets cover, prioritized. Do not penalize different wording or a reasonable extra bucket.",
+    exhibit:
+        "The candidate is reading the exhibit and saying what it means for the case (the 'so what'). Strong = names the key insight in the guide's checked answer for that exhibit and ties it back to the client's question.",
+    math: "The candidate is solving the math question. Strong = right answer (within rounding) with a clear method. Partly = right method with an arithmetic slip, or right number without saying what it means.",
+    recommendation:
+        "The candidate is giving the final recommendation to the CEO. Strong = answer first, 2 or 3 reasons backed by the case's numbers, plus risks and next steps, matching the guide's checked recommendation in substance.",
+};
+
+const STYLE =
+    "Write like a friendly but rigorous Bain interviewer: plain words, short sentences, no em dashes, never the words 'intersection', 'grateful' or 'energized'. 2 to 4 sentences. Say what was good, then what a strong candidate would add. Never reveal the full answer on a first attempt with score 1; give a nudge instead.";
+
+/** Grades one answer against the case file. `history` holds earlier exchanges in this step (a follow-up). */
+export async function grade(sample: Sample, d: Drill, step: Step, question: string, answer: string, history: string[] = []): Promise<Verdict> {
+    const prompt = [
+        "You are interviewing a candidate on a consulting case. Below is the interviewer guide for the case (Markdown). Checked boxes [x] mark the strong answers.",
+        "<guide>",
+        d.guide ?? "",
+        "</guide>",
+        STEP_GOAL[step],
+        `The question asked: ${question}`,
+        history.length ? `Earlier in this step:\n${history.join("\n")}` : "",
+        `<answer>\n${answer}\n</answer>`,
+        STYLE,
+        history.length
+            ? "This is their second try, so if anything is still missing, say plainly what the strong answer was."
+            : "If the answer is partly there (score 1), include one short follow-up question that pushes them toward what's missing.",
+        'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null}',
+    ]
+        .filter(Boolean)
+        .join("\n\n");
+    const v = (await sample.json(prompt, { modelTier: "default" })) as Partial<Verdict> & { followUp?: string | null };
+    const score = v.score === 2 ? 2 : v.score === 1 ? 1 : 0;
+    return { score, feedback: String(v.feedback ?? "").trim() || "Got it.", ...(v.followUp ? { followUp: String(v.followUp) } : {}) };
+}
+
+/**
+ * A typed (or spoken) answer box over the game, at the bottom of the screen. Resolves with the text, or null if the
+ * player picks multiple choice instead.
+ */
+export function askTyped(o: { title: string; question: string; placeholder?: string }): Promise<string | null> {
+    return new Promise((resolve) => {
+        const game = document.getElementById("game") ?? document.body;
+        const wrap = document.createElement("div");
+        wrap.style.cssText =
+            "position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(860px,94%);z-index:50;" +
+            "background:#fff6e0;border:4px solid #3b2a5c;border-radius:18px;padding:14px 16px;box-shadow:0 8px 0 rgba(0,0,0,.3);" +
+            'font-family:"Trebuchet MS",Verdana,sans-serif;color:#2b1d3a;';
+        const h = document.createElement("div");
+        h.style.cssText = "font-weight:bold;font-size:18px;margin-bottom:4px";
+        h.textContent = o.title;
+        const q = document.createElement("div");
+        q.style.cssText = "font-size:16px;margin-bottom:8px";
+        q.textContent = o.question;
+        const ta = document.createElement("textarea");
+        ta.rows = 4;
+        ta.placeholder = o.placeholder ?? "Type your answer, or press the mic and say it.";
+        ta.style.cssText =
+            "width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid #3b2a5c;border-radius:10px;resize:vertical;font-family:inherit";
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:8px;align-items:center";
+        const btn = (label: string, fill: string) => {
+            const b = document.createElement("button");
+            b.textContent = label;
+            b.style.cssText = `font-size:16px;padding:8px 16px;border:3px solid #3b2a5c;border-radius:12px;background:${fill};cursor:pointer;font-family:inherit`;
+            return b;
+        };
+        const mc = btn("Multiple choice instead", "#ffffff");
+        const mic = btn("🎤 Speak", "#ffffff");
+        mic.style.display = "none";
+        const send = btn("Send to Claude", "#c9f0c0");
+        row.append(mc, mic, send);
+        wrap.append(h, q, ta, row);
+        if (getComputedStyle(game).position === "static") game.style.position = "relative";
+        game.append(wrap);
+        // Keep the game's keyboard shortcuts out of the text box.
+        for (const ev of ["keydown", "keyup", "keypress"]) ta.addEventListener(ev, (e) => e.stopPropagation());
+        ta.focus();
+
+        let d: Dictation | null = null;
+        let listening = false;
+        let base = "";
+        void dictation().then((x) => {
+            if (!x || !wrap.isConnected) return;
+            d = x;
+            mic.style.display = "";
+            x.onPartial(({ text }) => (ta.value = `${base}${text}`));
+            x.onFinal(({ text }) => {
+                base = `${base}${text} `;
+                ta.value = base;
+            });
+            x.onState(({ state }) => {
+                listening = state === "listening";
+                mic.textContent = listening ? "■ Stop" : "🎤 Speak";
+            });
+        });
+        mic.onclick = () => {
+            if (!d) return;
+            if (listening) {
+                void d.stop();
+                return;
+            }
+            base = ta.value ? `${ta.value.trimEnd()} ` : "";
+            d.start().catch(() => (mic.style.display = "none"));
+        };
+        const done = (v: string | null) => {
+            if (listening) void d?.stop();
+            wrap.remove();
+            resolve(v);
+        };
+        send.onclick = () => {
+            const v = ta.value.trim();
+            if (v) done(v);
+            else ta.focus();
+        };
+        mc.onclick = () => done(null);
+    });
+}
