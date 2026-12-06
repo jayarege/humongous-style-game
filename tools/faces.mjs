@@ -15,7 +15,7 @@
  *   mouth wide   (<id>-wide.png)        eyes open, for talking
  * Other mixes (eyes shut while talking) never show in the game, so they aren't made.
  *
- * Each frame is one Nano Banana edit on APIFRAME of the character's closed-mouth picture (from GitHub). Midjourney's
+ * Each frame is one Nano Banana edit on APIFRAME of the character's closed-mouth picture (uploaded from this checkout). Midjourney's
  * API can only repaint pictures it generated itself in the same API session, so it can't edit these characters.
  * Every result is lined up with the original and only the eyes or mouth are copied in, so the rest of the character
  * never moves. A result is accepted automatically if the change lands in the right place and isn't too big;
@@ -28,6 +28,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { blendBlink, readList, writeLists } from "./add-blink.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -35,7 +36,6 @@ const CHARS = path.join(ROOT, "public/characters");
 const MOUTH_LIST = path.join(ROOT, "src/casebound/mouthFrames.generated.ts");
 const REVIEW = path.join(ROOT, "art-review/faces");
 const API = "https://api.apiframe.ai/v2";
-const RAW = "https://raw.githubusercontent.com/jayarege/humongous-style-game/main/public/characters";
 const MODEL = "nano-banana";
 const CREDITS_PER_EDIT = 8;
 const ATTEMPTS = 3;
@@ -121,12 +121,34 @@ async function api(method, url, key, body) {
     }
 }
 
+/**
+ * Uploads the character's local closed-mouth picture (on white, as the model expects) once per run, so frames always
+ * match the picture in this checkout, even before it's pushed. APIFRAME deletes uploads after 1-2 hours.
+ */
+const uploads = new Map();
+function sourceUrl(key, id) {
+    if (!uploads.has(id))
+        uploads.set(
+            id,
+            (async () => {
+                const png = await sharp(path.join(CHARS, id, `${id}-closed.png`)).flatten({ background: "#ffffff" }).png().toBuffer();
+                const fd = new FormData();
+                fd.append("file", new Blob([png], { type: "image/png" }), `${id}.png`);
+                const res = await fetch(`${API}/uploads`, { method: "POST", headers: { "X-API-Key": key }, body: fd });
+                const j = await res.json().catch(() => ({}));
+                if (!res.ok || !j.url) throw new Error(`Upload of ${id} failed (${res.status})`);
+                return j.url;
+            })(),
+        );
+    return uploads.get(id);
+}
+
 /** One Nano Banana edit. Returns the image URLs. */
 async function edit(key, id, prompt) {
     const job = await api("POST", `${API}/images/generate`, key, {
         model: MODEL,
         prompt,
-        nanoBananaParams: { image_input: [`${RAW}/${id}/${id}-closed.png`], output_format: "png" },
+        nanoBananaParams: { image_input: [await sourceUrl(key, id)], output_format: "png" },
     });
     const jobId = job.jobId || job.id;
     if (!jobId) throw new Error(`No job id in the reply: ${JSON.stringify(job).slice(0, 300)}`);
