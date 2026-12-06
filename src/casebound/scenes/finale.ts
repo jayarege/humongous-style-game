@@ -63,7 +63,11 @@ export async function runDoors(scene: PlaceScene): Promise<void> {
     plaque.add([img, label]);
     if (quizUnlocked()) {
         img.setInteractive({ useHandCursor: true });
-        img.on("pointerup", () => scene.run(() => caseQuiz(scene)));
+        img.on("pointerup", () =>
+            scene.run(async () => {
+                if (await scene.confirmStart("Case Quiz", "Play a round of Case Quiz?", "Play the quiz")) await caseQuiz(scene);
+            }),
+        );
     }
 
     if (finaleUnlocked() && !s.finaleDone) {
@@ -89,6 +93,7 @@ async function doorsMenu(scene: PlaceScene): Promise<void> {
         ]);
         return;
     }
+    if (!(await scene.confirmStart("The Two Doors", "Step through and face the finale?", "Start the finale"))) return;
     await finale(scene);
 }
 
