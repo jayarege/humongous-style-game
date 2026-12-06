@@ -24,12 +24,12 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LIST = path.join(ROOT, "src/casebound/blinkFrames.generated.ts");
 
-function readList(name) {
+export function readList(name) {
     const m = fs.readFileSync(LIST, "utf8").match(new RegExp(`${name}[^=]*=\\s*\\[([^\\]]*)\\]`));
     return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
 }
 
-function writeLists(full, half) {
+export function writeLists(full, half) {
     const fmt = (ids) => [...new Set(ids)].sort().map((id) => `"${id}"`).join(", ");
     fs.writeFileSync(
         LIST,
@@ -154,12 +154,12 @@ function erode(mask, W, H) {
  * whole character (Nano Banana, Gemini): the edit is lined up first, and thin differences along outlines are ignored,
  * so only the solid change (the eyes) counts.
  */
-export async function blendBlink(originalPng, editedPng) {
+export async function blendBlink(originalPng, editedPng, { from = 0, to = 0.6, what = "eyes" } = {}) {
     const orig = await sharp(originalPng).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const { width: W, height: H } = orig.info;
     const { rgb: edit, bg } = await alignEdit(orig.data, W, H, editedPng);
     let mask = new Uint8Array(W * H);
-    for (let y = 0; y < H * 0.6; y++) {
+    for (let y = Math.floor(H * from); y < H * to; y++) {
         for (let x = 0; x < W; x++) {
             const i = (y * W + x) * 4;
             if (orig.data[i + 3] < 200 || bg[y * W + x]) continue;
@@ -178,13 +178,13 @@ export async function blendBlink(originalPng, editedPng) {
             if (y > y1) y1 = y;
         }
     }
-    if (x1 < 0) throw new Error("The new picture looks the same as the closed frame. Did the eyes change?");
+    if (x1 < 0) throw new Error("The new picture looks the same as the closed frame. Did the ${what} change?");
     // Erosion trimmed 4px off each side of the changed area; put it back.
     x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4); x1 = Math.min(W - 1, x1 + 4); y1 = Math.min(H - 1, y1 + 4);
     if (x1 - x0 > W * 0.7 || y1 - y0 > H * 0.4) {
-        throw new Error(`The change covers too much of the character (${x0}, ${y0}, ${x1}, ${y1}), not just the eyes. Try another picture.`);
+        throw new Error(`The change covers too much of the character (${x0}, ${y0}, ${x1}, ${y1}), not just the ${what}. Try another picture.`);
     }
-    // Fully replace everything inside the changed box (so no trace of the old eyes is left), fading out over a few
+    // Fully replace everything inside the changed box (so no trace of the old eyes or mouth is left), fading out over a few
     // pixels around it. Never copy the edit's background over the character.
     const FEATHER = 10;
     const out = Buffer.from(orig.data);
