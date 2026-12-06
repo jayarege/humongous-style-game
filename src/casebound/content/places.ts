@@ -374,7 +374,17 @@ export const PLACES: Record<string, PlaceDef> = {
         },
         doneLines: [["fizz", "Scrap's already down. Lunch was great."]],
     },
-    // ---------- Industry Wing: Quick Math formula rooms (content/formulas.ts) ----------
+    // ---------- Industry Practice: Quick Math formula rooms (content/formulas.ts) ----------
+    airline: {
+        id: "airline",
+        bg: "room_runway_row",
+        title: "Airline",
+        wrenX: 240,
+        gusX: 400,
+        host: { speaker: "okafor", key: "char_okafor_closed", x: 1010 },
+        formulas: true,
+        props: [],
+    },
     healthcare: {
         id: "healthcare",
         bg: "room_industry_healthcare",

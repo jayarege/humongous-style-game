@@ -19,20 +19,20 @@ The island map's "Industry Practice" button (next to the Card Album) opens scree
 
 ## Rooms
 
-| Room | Host | Formulas | Status |
-| --- | --- | --- | --- |
-| Healthcare | Dr. Helga Sprocket | Market sizing, expected value, break-even, payback, utilization, growth | Playable |
-| Private Equity & M&A | TBD | MOIC, EBITDA × multiple, max price with synergies | Next (Bain priority) |
-| Media & Entertainment | TBD | CAC, lifetime value, churn | Next (Bain priority) |
-| Utilities | TBD | Capacity, weighted average, perpetuity | Next (Bain priority) |
-| Technology | TBD | CAC, lifetime value, CAGR | Next (Bain priority) |
-| Other 10 | TBD | See `INDUSTRY_MENU` in `src/casebound/content/formulas.ts` | Background not made yet |
+All 15 industries have their questions written (4 to 6 each, in `QUESTIONS` in `src/casebound/content/formulas.ts`).
+A room turns playable once its background exists and it has a place.
+
+| Room | Host | Status |
+| --- | --- | --- |
+| Airline | Okafor | Playable (reuses the Runway Row background) |
+| Healthcare | Dr. Helga Sprocket | Playable |
+| The other 13 | Picked when each background is in | Questions written, background not made yet |
 
 ## Adding a room
 
 1. Make the background: `npm run art:mj -- --only <id>`, pick one of the 4, save it as `public/art/rooms/industry_<id>.webp`.
 2. Add `industry_<id>` to `ROOMS` in `src/casebound/assets.ts`.
 3. Add a place with `formulas: true` and a host in `src/casebound/content/places.ts`.
-4. Add the room's questions to `INDUSTRY_ROOMS` in `src/casebound/content/formulas.ts` (at least 3; the content tests check every one).
+4. Its questions are already in `QUESTIONS` in `src/casebound/content/formulas.ts`; edit them there if you like (the content tests check every one).
 
 The tile on the menu switches from "coming soon" to "Play" on its own.

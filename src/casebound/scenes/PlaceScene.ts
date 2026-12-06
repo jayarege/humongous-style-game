@@ -370,7 +370,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         const s = save();
         const best = s.formulaBest[p.id];
         await this.talk([
-            [host, best === undefined ? `Welcome to ${room.name}. ${ROUND} formula questions, real numbers.` : `Back for more ${room.name} math? Your best is ${best} of ${ROUND}.`],
+            [host, best === undefined ? `Welcome to the ${room.name} room. ${ROUND} formula questions, real numbers.` : `Back for more ${room.name} math? Your best is ${best} of ${ROUND}.`],
             [host, `Answer inside ${FAST_SECONDS} seconds for a speed star. Wrong answers get the formula, so nothing's wasted.`],
         ]);
         const picks = [...room.questions].sort(() => rand() - 0.5).slice(0, ROUND);
@@ -392,7 +392,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         if (best === undefined || right > best) s.formulaBest[p.id] = right;
         commit();
         const verdict: Record<number, string> = {
-            3: "Perfect. You could run this hospital's finances.",
+            3: `Perfect. Bring that to any ${room.name} case.`,
             2: "Two of three. One more formula to lock in.",
             1: "One of three. Read those formulas once more and come back.",
             0: "Rough shift. Every formula you missed is on the cards now. Try again.",
@@ -445,7 +445,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             default:
                 if (p.formulas) {
                     if (s.formulaBest[p.id] === undefined) {
-                        await this.talk([["gus", "This wing is all formulas. Click the doctor for a round of Quick Math."]]);
+                        await this.talk([["gus", `This room is all formulas. Click ${HOST_NAMES[p.host?.speaker ?? ""] ?? "the host"} for a round of Quick Math.`]]);
                     }
                     return;
                 }

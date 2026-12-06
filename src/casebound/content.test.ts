@@ -11,7 +11,7 @@ import { IMAGES } from "./assets";
 import { CASES } from "./content/cases";
 import { BLANK_PROMPTS, GAUGE_REPLAY, GUIDED_DOOR, MYSTERIES, OPEN_DOOR, QUIZ, SCAFFOLDS } from "./content/minigames";
 import { DISTRICTS, PLACES } from "./content/places";
-import { INDUSTRY_ROOMS, ROUND } from "./content/formulas";
+import { INDUSTRY_MENU, INDUSTRY_ROOMS, QUESTIONS, ROUND } from "./content/formulas";
 import { shuffledOrder } from "./rng";
 import { caseboundSpeakerDefs } from "./speakerDefs";
 import type { Choice, L } from "./types";
@@ -301,7 +301,14 @@ describe("difficulty", () => {
 });
 
 describe("Quick Math (Industry Wing)", () => {
+    it("menu ids are unique, and question lists only exist for menu industries", () => {
+        const ids = INDUSTRY_MENU.map((m) => m.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const id of Object.keys(QUESTIONS)) expect(ids, id).toContain(id);
+    });
+
     it("every industry room is a formula place with a registered host", () => {
+        expect(INDUSTRY_ROOMS.length).toBeGreaterThan(0);
         for (const r of INDUSTRY_ROOMS) {
             const p = PLACES[r.id];
             expect(p, r.id).toBeDefined();
@@ -310,11 +317,12 @@ describe("Quick Math (Industry Wing)", () => {
         }
     });
 
-    it("every room has enough questions for a round, each with one valid, unique answer", () => {
-        for (const r of INDUSTRY_ROOMS) {
-            expect(r.questions.length, `${r.id}: needs at least ${ROUND} questions`).toBeGreaterThanOrEqual(ROUND);
-            for (const q of r.questions) {
-                const where = `${r.id}: ${q.formula}`;
+    it("every industry on the menu has enough questions for a round, each with one valid, unique answer", () => {
+        for (const m of INDUSTRY_MENU) {
+            const qs = QUESTIONS[m.id] ?? [];
+            expect(qs.length, `${m.id}: needs at least ${ROUND} questions`).toBeGreaterThanOrEqual(ROUND);
+            for (const q of qs) {
+                const where = `${m.id}: ${q.formula}`;
                 expect(q.options.length, where).toBeGreaterThanOrEqual(3);
                 expect(new Set(q.options).size, `${where}: duplicate options`).toBe(q.options.length);
                 expect(q.answer >= 0 && q.answer < q.options.length, `${where}: answer out of range`).toBe(true);
