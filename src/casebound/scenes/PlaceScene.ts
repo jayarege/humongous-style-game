@@ -14,7 +14,7 @@ import type { CaseResult, L, PlaceDef } from "../types";
 import { addText, AUTO, autoLog, choose, FONT, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
 import { runDoors, runRooftop, runEnding } from "./finale";
 import { rand } from "../rng";
-import { bringToLife } from "../alive";
+import { bringPropToLife, bringToLife } from "../alive";
 
 type Img = Phaser.GameObjects.Image;
 
@@ -72,6 +72,9 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             img.setInteractive({ useHandCursor: true, pixelPerfect: true, alphaTolerance: 10 });
             img.on("pointerup", () => this.clickProp(prop.id));
             this.propImages.set(prop.id, img);
+            // Talking props (the mug, the cabinet) have faces: they breathe and blink too.
+            const talking = /^talk_(.+)_still$/.exec(prop.key);
+            if (talking) bringPropToLife(this, img, talking[1]);
         }
 
         if (p.host) {
@@ -91,6 +94,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         bringToLife(this, this.wren, "wren");
         if (this.gus) bringToLife(this, this.gus, "gus");
         if (this.host && p.host?.key.startsWith("char_")) bringToLife(this, this.host, p.host.speaker);
+        const hostProp = p.host && /^talk_(.+)_still$/.exec(p.host.key);
+        if (this.host && hostProp) bringPropToLife(this, this.host, hostProp[1]); // the Vending Oracle
 
         // Every speaker gets a binding, so a stale sprite from the last room never flaps.
         bindSpeaker(this, "wren", () => this.wren);
@@ -250,6 +255,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         this.exhibit = this.add.image(p.exhibit.x, p.exhibit.y, "talk_exhibit_a_still").setScale(0.26).setDepth(3);
         this.exhibit.setInteractive({ useHandCursor: true });
         this.tweens.add({ targets: this.exhibit, y: p.exhibit.y - 6, duration: 1100, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+        bringPropToLife(this, this.exhibit, "exhibit_a", { move: false }); // it already floats; just blink
         this.exhibit.on("pointerup", () => this.run(() => this.detective()));
     }
 

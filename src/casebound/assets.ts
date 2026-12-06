@@ -2,6 +2,7 @@
  * Every image Casebound loads, by texture key. Paths are relative so the build works on GitHub Pages.
  * To swap art, replace the file at the same path.
  */
+import { DOOR_BLINKS, PROP_BLINK_HALF, PROP_BLINKS } from "./objectBlinks.generated";
 import { GENERATED_MOUTH_FRAMES } from "./mouthFrames.generated";
 import { BLINK_FRAMES, BLINK_HALF_FRAMES } from "./blinkFrames.generated";
 import { INDUSTRY_ART } from "./content/industryArt.generated";
@@ -80,6 +81,12 @@ for (const p of PROPS) IMAGES[`prop_${p}`] = `art/props/${p}.png`;
 for (const t of TALKING_PROPS) {
     IMAGES[`talk_${t}_still`] = `art/props/${t}_still.png`;
     IMAGES[`talk_${t}_talk`] = `art/props/${t}_talk.png`;
+}
+for (const t of PROP_BLINKS) IMAGES[`talk_${t}_blink`] = `art/props/${t}_blink.png`;
+for (const t of PROP_BLINK_HALF) IMAGES[`talk_${t}_blink_half`] = `art/props/${t}_blink_half.png`;
+for (const [d, { half }] of Object.entries(DOOR_BLINKS)) {
+    IMAGES[`door_${d}_blink`] = `art/props/door_${d}_blink.png`;
+    if (half) IMAGES[`door_${d}_blink_half`] = `art/props/door_${d}_blink_half.png`;
 }
 Object.assign(IMAGES, {
     ui_card: "art/props/framework_card.png",
