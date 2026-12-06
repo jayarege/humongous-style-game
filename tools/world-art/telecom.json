@@ -1,0 +1,18 @@
+{
+    "world_telecom_map": {
+        "map": true,
+        "prompt": "wide cartoon map of a sunny green valley seen from above at an angle, one thick glowing yellow cable runs like a winding road from left to right linking five separate landmarks with grass between them: at far left an old red brick telephone exchange house with a big switchboard and coiled wires, then a giant red and white cell tower on a tall pointy hill, in the middle a long open dirt trench with glowing orange cables inside and a little yellow digger, then a small bright pink shop with a giant smiling phone on its roof, at far right a round blue building with a giant red telephone handset on its roof"
+    },
+    "telecom_tower": {
+        "prompt": "grassy hilltop at the foot of a giant red and white cell phone tower with antennas and blinking lights, a little equipment hut with cables, open flat ground in front, valley view behind"
+    },
+    "telecom_trench": {
+        "prompt": "construction site with a long open dirt trench full of glowing orange fiber optic cables, a small yellow digger, cable spools and traffic cones, flat packed-dirt ground in front"
+    },
+    "telecom_shop": {
+        "prompt": "bright cheerful mobile phone shop interior with a wall of colorful phones, display tables at the sides, balloons and a big poster of a smiling phone, open shiny floor in front"
+    },
+    "telecom_call_center": {
+        "prompt": "cozy call center office with rows of desks with headsets at the back, a big board of blinking phone lights on the wall, a giant red cancel button on a pedestal at the side, open carpet floor in front"
+    }
+}
