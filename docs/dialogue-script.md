@@ -48,7 +48,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Vending Oracle**: It does not depend anymore. Go on, the city is waiting.
 
-**Case brief (The Vending Oracle):** Your client is the Vending Oracle, a snack machine in the lobby of the Grand Undercase Hotel. Its profit fell 20% this quarter compared with last quarter. The owner has asked you to find out why, and what to do about it.
+**Case brief (The Vending Oracle):** Your client is the Vending Oracle, a snack machine in the lobby of the Grand Undercase Hotel. Its profit fell 20% this quarter compared with last quarter. The owner wants your help.
 
 *Case type: Warm-up*
 
@@ -63,7 +63,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ figure out why profit fell and how to fix it
-- sell more snacks to make up the gap
+- raise snack prices to win back the lost profit
   - **Gus**: That's a fix. We don't know what broke yet.
 - figure out why sales fell and win them back
   - **Gus**: Did sales fall? The Oracle said profit. Sales might be fine.
@@ -81,8 +81,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ this quarter vs last
 - this year vs last year
   - **Gus**: The drop is this quarter. Compare like with like.
-- since the dawn of snacks
+- over the next two quarters
   - **Vending Oracle**: That depends.
+  - **Gus**: The drop already happened. Compare this quarter with last.
 
 **Wren**: So you want to know why quarterly profit dropped 20% versus last quarter, and what to do about it.
 **Vending Oracle**: It depends. But yes.
@@ -217,7 +218,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Seventy people a day, and not one umbrella among them.
 
-**Case brief (Gullwing Air):** Your client is Gullwing Air, an airline that flies every route through its hub. It is thinking about adding one daily flight from the hub to Palm Key, a small beach island no airline serves today. The CEO wants the route to make a profit in its first year, and has asked whether to launch it.
+**Case brief (Gullwing Air):** Your client is Gullwing Air, an airline that flies every route through its hub. It is thinking about adding one daily flight from the hub to Palm Key, a small beach island no airline serves today. The CEO wants the route to make a profit in its first year, and wants your take.
 
 *Case type: Market entry*
 
@@ -377,7 +378,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Still got the coin. Haven't needed it once.
 
-**Case brief (Tugboat Air):** Your client is Tugboat Air, a regional airline flying 40 routes. Management is considering a 5% fare increase on all routes for next year's schedule. They have asked you whether the increase would raise profit over the next year.
+**Case brief (Tugboat Air):** Your client is Tugboat Air, a regional airline flying 40 routes. Management plans to raise fares by 5% on every route next year. They want your take first.
 
 *Case type: Pricing*
 
@@ -394,9 +395,8 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ decide whether a 5% fare increase raises profit
 - decide whether a 5% fare increase raises revenue
   - **Gus**: Revenue can rise while profit falls. Plum cares about profit.
-- find the fare that sells the most tickets
-  - **Plum**: That's zero dollars.
-  - **Gus**: Cheap fares sell the most tickets. Not the point.
+- estimate how many riders a 5% fare increase loses
+  - **Gus**: Lost riders are one input. Plum cares about profit.
 
 *Metric*
 
@@ -523,7 +523,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: The planes are lighter. The snacks are safe. I am almost smiling.
 
-**Case brief (Puffin Airways):** Your client is Puffin Airways, an airline whose fuel bill jumped this year. Fuel now costs it $300M a year, its biggest cost. The CFO wants to cut $25M a year from costs within one year, without cutting any flights or safety, and has asked where to find it.
+**Case brief (Puffin Airways):** Your client is Puffin Airways, an airline whose fuel bill jumped this year. Fuel now costs it $300M a year, its biggest cost. The CFO needs $25M a year of savings within one year. Flights and safety are off limits. The CFO wants a plan.
 
 *Case type: Cost reduction*
 
@@ -670,7 +670,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Twenty slots! Big jets! The goat has been promoted to mascot.
 
-**Case brief (Bigsky Airways):** Your client is Bigsky Airways, a big airline. It wants to buy Hopscotch Air, a tiny airline, for $300M, mostly for its 20 daily takeoff and landing slots at Gridlock Field, a full airport with no new slots to give. Bigsky's board wants any deal to pay back within 10 years. The CEO has asked whether to buy.
+**Case brief (Bigsky Airways):** Your client is Bigsky Airways, a big airline. Hopscotch Air, a tiny airline, is for sale for $300M. What Bigsky really wants is its 20 daily takeoff and landing slots at Gridlock Field, a full airport with no new slots to give. Bigsky's board won't do a deal that takes more than 10 years to earn back its price. The CEO wants your take.
 
 *Case type: M&A*
 
@@ -903,7 +903,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: Forty million in warm hands. I've ordered the wires.
 
-**Case brief (Boltwright):** Your client is Boltwright, a supplier that makes steering wheels for Gearland's carmakers. It could build a new line of heated steering wheels. The CEO will only build it if the market is worth at least $30M a year, and has asked how big the heated wheel market is.
+**Case brief (Boltwright):** Your client is Boltwright, a supplier that makes steering wheels for Gearland's carmakers. It could start a new line of heated ones. The CEO will only build it if heated wheels could bring in at least $30M in sales each year across Gearland, and wants your take.
 
 *Case type: Market sizing*
 
@@ -917,12 +917,12 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ size Gearland's yearly market for heated steering wheels
-- size the market for every steering wheel ever sold in Gearland
+- ✓ size Gearland's yearly market for heated wheels
+- size Gearland's market for all steering wheels
   - **Gus**: Every wheel isn't the question. Only the heated ones.
-- decide how to build a heated wheel as cheaply as possible
-  - **Okafor**: Cheap warm hands!
-  - **Gus**: That's a cost question. First, is there a market?
+- find how many heated wheels Boltwright can build a year
+  - **Okafor**: A heap a year!
+  - **Gus**: That's the factory side. First, is there a market?
 
 *Metric*
 
@@ -936,7 +936,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 - ✓ at least $30M a year
 - at least $30M in total, over all years
-  - **Gus**: Listen again. The CEO said a year.
+  - **Gus**: Listen again. The CEO said each year.
 - bigger than the plain steering wheel market
   - **Gus**: The CEO set a dollar bar, not a race between wheels.
 
@@ -1050,7 +1050,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Cars on one side, vans on the other. Not one robot napping.
 
-**Case brief (Zoomline Motors):** Your client is Zoomline Motors. Its car plant can build 200,000 cars a year but built only 100,000 last year, and lost $100M. The plant boss wants the plant to make a profit next year, and has asked how.
+**Case brief (Zoomline Motors):** Your client is Zoomline Motors. Its car plant can build 200,000 cars a year but built only 100,000 last year, and lost $100M. The plant boss wants it in the black next year, and wants a plan.
 
 *Case type: Operations*
 
@@ -1199,7 +1199,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: The garage is back. So are the customers. Still raining, though.
 
-**Case brief (Sunnyside Motors):** Your client is Sunnyside Motors, a car dealer. Last year it turned its repair garage into extra parking for new cars and sold more cars than ever, but profit fell from $4M to $1M. The owner wants profit back to $4M next year, and has asked why it fell and how to fix it.
+**Case brief (Sunnyside Motors):** Your client is Sunnyside Motors, a car dealer. Last year it turned its repair garage into extra parking for new cars and sold more cars than ever, but profit fell from $4M to $1M. The owner is aiming for $4M again next year, and wants your take.
 
 *Case type: Profitability*
 
@@ -1348,7 +1348,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Two hundred garages, every brand welcome. I said yes slowly.
 
-**Case brief (Gearhart Motors):** Your client is Gearhart Motors, a carmaker. It can buy QuickLug, a chain of 200 repair garages, for $300M. The board will only buy if the deal pays for itself within 8 years. The CEO has asked whether Gearhart should buy QuickLug.
+**Case brief (Gearhart Motors):** Your client is Gearhart Motors, a carmaker. It can buy QuickLug, a chain of 200 repair garages, for $300M. The board's rule: a deal must earn back its price in 8 years or less. The CEO wants your take.
 
 *Case type: M&A*
 
@@ -1363,8 +1363,8 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ decide whether Gearhart should buy QuickLug
-- find how Gearhart can sell more new cars
-  - **Gus**: Different question. This one's about buying the garages.
+- decide how much Gearhart should bid for QuickLug
+  - **Gus**: The price is already $300M. The question is whether it's worth it.
 - decide how many new garages QuickLug should open
   - **Fizz**: More lifts!
   - **Gus**: Gearhart doesn't own them yet. First, should it buy?
@@ -1583,7 +1583,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Two wells pumping, one well napping. And we're making money at fifty.
 
-**Case brief (Gusher Oil):** Your client is Gusher Oil, which pumps oil from three wells under the sea. The oil price fell from $80 to $50 a barrel this year, and Gusher went from a big profit to a loss. The CEO wants Gusher profitable again within a year, even if oil stays at $50, and has asked what to do.
+**Case brief (Gusher Oil):** Your client is Gusher Oil, which pumps oil from three wells under the sea. The oil price fell from $80 to $50 a barrel this year, and Gusher went from a big profit to a loss. The CEO has one year to fix things, and wants a plan.
 
 *Case type: Profitability*
 
@@ -1598,9 +1598,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ get Gusher profitable again, even with oil at $50
-- find a way to push the oil price back up to $80
-  - **Dr. Helga Sprocket**: I shall shout at the ocean!
-  - **Gus**: Nobody controls the oil price. Not even Helga.
+- find out when the oil price will climb back to $80
+  - **Dr. Helga Sprocket**: I shall ask the ocean!
+  - **Gus**: Nobody can know that, and nobody controls it. Plan for $50.
 - pump as many barrels as possible to make up the gap
   - **Gus**: If a barrel loses money, more barrels lose more money.
 
@@ -1733,7 +1733,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Two dollars a barrel, every barrel, rain or shine. I love a toll.
 
-**Case brief (Longpipe Partners):** Your client is Longpipe Partners, an investment firm. It wants to buy the Sandy Pipe, the pipeline that carries oil from the coast to the refinery, for $600M. Longpipe wants about 10% of what it pays back in cash every year. Its boss has asked whether to buy the pipe at that price.
+**Case brief (Longpipe Partners):** Your client is Longpipe Partners, an investment firm. The Sandy Pipe, the pipeline that carries oil from the coast to the refinery, is for sale for $600M. Longpipe wants about 10% of what it pays back in cash every year. Its boss wants your take.
 
 *Case type: Corporate M&A*
 
@@ -1748,10 +1748,10 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ decide whether to buy the Sandy Pipe at that price
-- decide whether to build a second pipe next to it
-  - **Gus**: Building is a different question. Quill asked about buying this one.
-- find how to raise the toll on the pipe
-  - **Gus**: That's after you own it. First, is it worth the price?
+- decide how much debt to use to fund the purchase
+  - **Gus**: Funding comes later. First, is the pipe worth the price?
+- estimate how much oil will flow through the pipe next year
+  - **Gus**: You'll need that to work out the cash. But it's a step, not the goal.
 
 *Metric*
 
@@ -1883,7 +1883,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: The coffee bar is open. Somebody charged their car for an hour just to finish a muffin.
 
-**Case brief (Pump & Munch):** Your client is Pump & Munch, a chain of 50 gas stations. Fuel brings in most of its sales but surprisingly little profit. The owner wants profit up 20% within 2 years. She has heard chargers for electric cars might help, and has asked how Pump & Munch should grow.
+**Case brief (Pump & Munch):** Your client is Pump & Munch, a chain of 50 gas stations. Fuel brings in most of its sales but surprisingly little profit. The owner wants 20% more profit, and gives it 2 years. She has heard chargers for electric cars might help, and wants a plan.
 
 *Case type: Growth strategy*
 
@@ -2029,7 +2029,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Moss**: The town signed! I named the first turbine Whooshy.
 
-**Case brief (Gusher Oil):** Your client is Gusher Oil. Its oil wells will run dry in about 15 years, so the CEO is thinking about entering wind power, starting with a $300M wind farm on Breezy Hill. The board wants the money back within 10 years. The CEO has asked whether Gusher should enter wind, and how.
+**Case brief (Gusher Oil):** Your client is Gusher Oil. Its oil wells will run dry in about 15 years, so the CEO is looking at wind power, starting with a $300M wind farm on Breezy Hill. The board wants its money repaid in 10 years or less. The CEO wants your advice.
 
 *Case type: Market entry*
 
@@ -2257,7 +2257,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Food trucks signed up! Half a percent of every taco. Crumbs add up.
 
-**Case brief (Tapster):** Your client is Tapster, a startup that makes tap-to-pay card readers for farmers' market stalls. It charges stalls 2.5% of every card sale. Investors will back it only if it can reach $10M of revenue a year within 3 years. The founder has asked how big the farmers' market opportunity is, and whether it's enough.
+**Case brief (Tapster):** Your client is Tapster, a startup that makes tap-to-pay card readers for farmers' market stalls. It charges stalls 2.5% of every card sale. Investors will back it only if it makes $10M of revenue a year, 3 years from now. The founder wants your take.
 
 *Case type: Market sizing*
 
@@ -2272,8 +2272,8 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ size Tapster's market and say if it's enough
-- design a cheaper card reader so more stalls buy one
-  - **Gus**: That's a fix for a problem we haven't found. Size it first.
+- decide whether 2.5% is the right fee to charge stalls
+  - **Gus**: The fee is set. First find out if the market is big enough.
 - pick which farmers' markets to visit first
   - **Fizz**: The big one! With the goats!
   - **Gus**: A sales plan. The founder asked how big the market is.
@@ -2408,7 +2408,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Loans going out, coins coming back. I may have to put my umbrella away.
 
-**Case brief (Bunch Savings):** Your client is Bunch Savings, a small-town bank. It takes in savings and lends them out as home and car loans. Its profit fell from $20M to $8M last year, even though it lent more than ever. The owner wants profit back to $20M within 2 years, and has asked why it fell.
+**Case brief (Bunch Savings):** Your client is Bunch Savings, a small-town bank. It takes in savings and lends them out as home and car loans. Its profit fell from $20M to $8M last year, even though it lent more than ever. The owner wants a plan, with results in 2 years.
 
 *Case type: Profitability*
 
@@ -2558,7 +2558,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Five dollars a trip, and the pond is filling up. My suitcase is still missing.
 
-**Case brief (Bagsafe):** Your client is Bagsafe, a new insurance company that pays travelers when an airline loses their suitcase. It plans to sell its policy on 100K trips next year. The founder has asked what price to charge per trip so that Bagsafe makes a profit.
+**Case brief (Bagsafe):** Your client is Bagsafe, a new insurance company that pays travelers when an airline loses their suitcase. Next year it plans to sell its policy on 100K trips. Nothing is priced yet, and the founder wants your take.
 
 *Case type: Pricing*
 
@@ -2572,7 +2572,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ set the price per trip for Bagsafe's suitcase policy
+- ✓ set the price per trip for Bagsafe's policy
 - find how to stop airlines losing suitcases
   - **Gus**: Noble, but Bagsafe sells insurance, not luggage tags.
 - decide which countries to launch Bagsafe in first
@@ -2708,7 +2708,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Three companies signed their workplace plans. New coins every payday.
 
-**Case brief (Orchard Funds):** Your client is Orchard Funds, which looks after savers' money for a fee of 1% a year. It manages $5B today, so it earns $50M a year. The CEO wants to double revenue to $100M within 5 years, and has asked how.
+**Case brief (Orchard Funds):** Your client is Orchard Funds, which looks after savers' money for a fee of 1% a year. It manages $5B today, so it earns $50M a year. The CEO wants $100M of revenue a year, 5 years from now, and wants a plan.
 
 *Case type: Growth*
 
@@ -2941,7 +2941,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Nurse calls for sniffles, visits for the rest. My feelings chart is framed.
 
-**Case brief (Quillside Clinics):** Your client is Quillside Clinics, a group of family doctors' clinics. Its biggest insurer, Bluepeak, pays $100 per visit today. Bluepeak has offered instead to pay a flat $380 per patient per year, whether the patient visits or not. Quillside must answer within 3 months. The head doctor has asked whether to take the deal.
+**Case brief (Quillside Clinics):** Your client is Quillside Clinics, a group of family doctors' clinics. Its biggest insurer, Bluepeak, pays $100 per visit today. Bluepeak has offered instead to pay a flat $380 per patient per year, whether the patient visits or not. Quillside has 3 months to reply. The head doctor wants your take.
 
 *Case type: Pricing*
 
@@ -3091,7 +3091,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Same beds, more patients. The car park is just a car park again.
 
-**Case brief (Plumtree General):** Your client is Plumtree General, a 200-bed hospital. Every bed is full and there is a waiting list, yet its profit has halved this year. Insurers pay it a flat amount for each patient's stay, however many days it lasts. The CEO wants profit back to last year's level by next year, and has asked why it fell.
+**Case brief (Plumtree General):** Your client is Plumtree General, a 200-bed hospital. Every bed is full and there is a waiting list, yet its profit has halved this year. Insurers pay it a flat amount for each patient's stay, however many days it lasts. The CEO gives you until next year to sort it out, and wants a plan.
 
 *Case type: Operations and cost*
 
@@ -3105,7 +3105,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ find why profit fell with every bed full, and how to fix it
+- ✓ find why a packed hospital is losing profit, and fix it
 - find how to get more patients to come to the hospital
   - **Gus**: There's already a waiting list. Patients aren't the problem.
 - decide whether to build more beds for the waiting list
@@ -3117,8 +3117,8 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ profit, back to last year's level
 - how full the beds are each night
   - **Gus**: They're full already and profit still fell. Fullness isn't the goal.
-- patient happiness scores
-  - **Gus**: Important, but the CEO asked about profit.
+- the number of patients treated each year
+  - **Gus**: The beds are already full. The CEO asked about profit.
 
 *Timeframe*
 
@@ -3254,7 +3254,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Three suitcases unpacked. Only nine to go.
 
-**Case brief (Sprocket Surgical):** Your client is Sprocket Surgical, a European maker of surgical robots, sold to hospitals in 12 countries. The company is considering entering the United States. The CEO, Dr. Helga Sprocket, has asked you whether it should.
+**Case brief (Sprocket Surgical):** Your client is Sprocket Surgical, a European maker of surgical robots, sold to hospitals in 12 countries. The company is considering entering the United States. The CEO, Dr. Helga Sprocket, wants your take.
 
 *Case type: Market entry*
 
@@ -3404,7 +3404,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Duke Mergeworth**: The senior members are walking around the block. I'm walking around the vault.
 
-**Case brief (Bluepeak Health):** Your client is Bluepeak Health, an insurer. A startup offers a coaching program that helps members at risk of diabetes eat better and walk more, for $500 per member. The CEO, Duke Mergeworth, wants to know within 6 months whether Bluepeak should pay for it: does it save more than it costs?
+**Case brief (Bluepeak Health):** Your client is Bluepeak Health, an insurer. A startup offers a coaching program that helps members at risk of diabetes eat better and walk more. It charges $500 for each member it signs up. The CEO, Duke Mergeworth, wants your take, and has 6 months to make the call.
 
 *Case type: Investment (break-even)*
 
@@ -3638,7 +3638,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Two tube suppliers, zero pets. The line hasn't stopped once.
 
-**Case brief (Spokesmith):** Your client is Spokesmith, a bicycle maker. Its steel tube supplier, Tubeco, is for sale for $60M. Last year Tubeco ran short and Spokesmith's line stood still for 3 weeks. The CEO has asked whether Spokesmith should buy Tubeco. The board wants any deal to pay back within 8 years.
+**Case brief (Spokesmith):** Your client is Spokesmith, a bicycle maker. Its steel tube supplier, Tubeco, is for sale for $60M. Last year Tubeco ran short and Spokesmith's line stood still for 3 weeks. The CEO wants your take. The board's rule: any deal must earn back its cost in 8 years.
 
 *Case type: M&A*
 
@@ -3672,7 +3672,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ the deal must pay back within 8 years
 - the deal must cost less than $30M
   - **Gus**: Tubeco costs $60M. Don't shrink the price tag.
-- Spokesmith must own every supplier it uses
+- Tubeco must keep selling to other bike makers
   - **Gus**: Nobody said that. The board set a payback rule.
 
 **Wren**: So you want to know whether to buy Tubeco for $60M to protect your tube supply, and the deal has to pay back within 8 years.
@@ -3800,7 +3800,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Scrap's already down. Lunch was great.
 
-**Case brief (Fizzwick Precision):** Your client is Fizzwick Precision, a plant that machines titanium and alloy parts for aircraft. Corporate has asked the plant to take 10% out of its total cost within 12 months, without hurting quality or on-time delivery.
+**Case brief (Fizzwick Precision):** Your client is Fizzwick Precision, a plant that machines titanium and alloy parts for aircraft. Corporate wants the plant to cut 10% of its total cost in 12 months. Customers still expect top quality and on-time delivery. The plant manager wants a plan.
 
 *Case type: Operations and cost*
 
@@ -3955,7 +3955,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: Gigglemart's robots come in a green box. Our usual stores never noticed.
 
-**Case brief (Clatterbox Toys):** Your client is Clatterbox Toys, which makes wind-up tin robots. Its plant could make 1M robots a year but makes only 500,000. A big store, Gigglemart, wants 100,000 robots at $8 each, below the usual $12 price. The owner must answer Gigglemart this week, and has asked whether to take the order.
+**Case brief (Clatterbox Toys):** Your client is Clatterbox Toys, which makes wind-up tin robots. Its plant could make 1M robots a year but makes only 500,000. A big store, Gigglemart, wants 100,000 robots at $8 each, below the usual $12 price. The owner must answer Gigglemart this week, and wants your take.
 
 *Case type: Pricing*
 
@@ -4106,7 +4106,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Half the shelves are empty now. I've never been so happy to see nothing.
 
-**Case brief (Brollyworks):** Your client is Brollyworks, an umbrella maker. Its profit fell from $12M to $4M in two years, even though sales held steady. Last year the plant won a prize for keeping its machines 95% busy. The CEO wants profit back to $12M within 18 months, and has asked what went wrong.
+**Case brief (Brollyworks):** Your client is Brollyworks, an umbrella maker. Its profit fell from $12M to $4M in two years, even though sales held steady. Last year the plant won a prize for keeping its machines 95% busy. The CEO wants a plan, with results in 18 months.
 
 *Case type: Profitability*
 
@@ -4343,7 +4343,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Four films in the can. One of them has a small, sensible hamster.
 
-**Case brief (Sprocket Pictures):** Your client is Sprocket Pictures, a small film studio with $200M to spend on movies next year. It can make one $200M monster movie, or four $50M family films. The owner has asked which choice earns the studio more, without betting the whole studio on one movie.
+**Case brief (Sprocket Pictures):** Your client is Sprocket Pictures, a small film studio with $200M to spend on movies next year. The money could all go into one $200M monster movie, or into four $50M family films. A big enough flop could sink the studio. The owner wants your take.
 
 *Case type: Investment*
 
@@ -4357,7 +4357,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ choose between one $200M monster movie and four $50M films
+- ✓ decide whether one big film or four small ones earns more
 - pick the monster to star in the $200M monster movie, and its co-stars
   - **Dr. Helga Sprocket**: The hamster is perfect!
   - **Gus**: Whether to make it comes before who stars in it.
@@ -4493,7 +4493,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Eight-dollar Tuesdays! The seats are full and the popcorn never stops.
 
-**Case brief (Starlight Cinemas):** Your client is Starlight Cinemas, a grand old movie palace with 500 seats. Weekend shows sell out, but on weeknights only 100 seats are filled. Tickets cost $12 every night. The owner has asked what weeknight tickets should cost, starting next month.
+**Case brief (Starlight Cinemas):** Your client is Starlight Cinemas, a grand old movie palace with 500 seats. Weekend shows sell out, but on weeknights only 100 seats are filled. Tickets cost $12 every night, and any change could start next month. The owner wants your advice.
 
 *Case type: Pricing*
 
@@ -4516,7 +4516,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Metric*
 
-- ✓ the theater's weeknight profit, tickets and snacks together
+- ✓ weeknight profit, from tickets and snacks together
 - ticket money per weeknight, before the studio's share
   - **Gus**: Half of that goes to the studio. And you're forgetting the popcorn.
 - the number of seats filled, as many as possible
@@ -4526,7 +4526,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 - ✓ starting next month
 - starting next year
-  - **Gus**: The owner said next month.
+  - **Gus**: The change could start next month. Why wait?
 - for the next big summer movie only
   - **Gus**: The question is every weeknight, not one movie.
 
@@ -4641,7 +4641,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: Ten ads an hour, not one more. The singing ducks are on at four.
 
-**Case brief (Lumen TV):** Your client is Lumen TV, which runs news channels. It wants to start a free channel showing old cartoons, paid for by ads. The cartoons would cost $15M a year to license. The CEO has asked how much ad money the channel could earn in a year, and whether that beats the cost.
+**Case brief (Lumen TV):** Your client is Lumen TV, which runs news channels. It wants to start a free channel showing old cartoons, paid for by ads. The cartoons would cost $15M a year to license. The CEO wants your take before signing anything.
 
 *Case type: Market sizing*
 
@@ -4788,7 +4788,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Captain Waffle's new cartoon starts filming next week. Extra syrup.
 
-**Case brief (Gumdrop Toys):** Your client is Gumdrop Toys. Its best seller is the Captain Waffle toy line, made under license from Waffle Works, the small cartoon studio that owns the character. Waffle Works is for sale for $300M. Gumdrop's board will buy only if the deal earns back its price within 6 years.
+**Case brief (Gumdrop Toys):** Your client is Gumdrop Toys. Its best seller is the Captain Waffle toy line, made under license from Waffle Works, the small cartoon studio that owns the character. Waffle Works is for sale for $300M. Gumdrop's board has a rule: any deal must pay for itself in 6 years or less. The CEO wants your view.
 
 *Case type: M&A*
 
@@ -5023,7 +5023,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Four hundred monthly donors and counting. The goose signed up twice.
 
-**Case brief (Second Chance Paws):** Your client is Second Chance Paws, an animal shelter. Nearly all its money comes from one big gala each spring, and this year's gala raised $200K less than last year's. The director has asked how to close the $200K gap and make funding steadier within a year.
+**Case brief (Second Chance Paws):** Your client is Second Chance Paws, an animal shelter. Nearly all its money comes from one big gala each spring, and this year's gala raised $200K less than last year's. The director wants a plan for the coming year.
 
 *Case type: Grow funding*
 
@@ -5037,13 +5037,13 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ close the $200K gap and make funding steadier
-- plan a bigger, fancier gala for next spring
+- ✓ cover the $200K shortfall and make funding steadier
+- plan a bigger, fancier gala for next spring to win it back
   - **Plum**: Two fountains!
   - **Gus**: That's a fix. We don't know what's wrong yet.
-- cut the shelter's spending by $200K
+- cut the shelter's spending by $200K to balance the books
   - **Plum**: That's fewer dogs fed!
-  - **Gus**: She asked how to grow funding, not shrink the shelter.
+  - **Gus**: The fix is more funding, not a smaller shelter.
 
 *Metric*
 
@@ -5058,7 +5058,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ within a year
 - by tonight's dessert
   - **Plum**: I wish!
-  - **Gus**: She said within a year.
+  - **Gus**: She wants a plan for the coming year.
 - over the next ten years
   - **Gus**: The gap is this year's. Steady comes after.
 
@@ -5174,7 +5174,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Four dollars a bowl again. The chandelier approves.
 
-**Case brief (Full Bowl Kitchen):** Your client is Full Bowl Kitchen, a community kitchen that serves 500 free meals a day. Its cost per meal rose from $4 to $6 in a year, and its donors give a fixed amount. The director has asked why, and how to get back to $4 a meal within 6 months without serving fewer meals.
+**Case brief (Full Bowl Kitchen):** Your client is Full Bowl Kitchen, a community kitchen that serves 500 free meals a day. A year ago each meal cost $4 to make. Now each costs $6, and donors give a fixed amount. The director wants a plan, and won't serve fewer meals. She has 6 months.
 
 *Case type: Cost per person helped*
 
@@ -5191,7 +5191,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ find why cost per meal rose, and bring it back down
 - find new donors to pay for the higher cost of each meal
   - **Gus**: Maybe later. First find out what got more expensive.
-- serve fewer meals so the money lasts
+- serve fewer meals each day so the donors' money lasts
   - **Fizz**: People are hungry!
   - **Gus**: The director said no fewer meals.
 
@@ -5321,7 +5321,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: The council signed! Future Quill says thank you.
 
-**Case brief (Bookworm Club):** Your client is Bookworm Club, an after-school reading program that helps 200 kids a year in its home town. A foundation will give $150K to open a second site in Far Bank, a town across the river, but only for the first year. The director has asked whether to open there, and how to keep it going after that.
+**Case brief (Bookworm Club):** Your client is Bookworm Club, an after-school reading program that helps 200 kids a year in its home town. A foundation offers $150K to open a second site in Far Bank, a town across the river. The money is a one-time grant for the first year. The director wants your take.
 
 *Case type: Expand to a new town*
 
@@ -5335,7 +5335,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ decide whether to open in Far Bank, and how to keep it going
+- ✓ decide whether to take the grant and open a site that lasts
 - spend the $150K on growing the home town's program instead
   - **Gus**: The grant is for Far Bank. And the question is whether to go there.
 - open a site in every town along the river, starting with Far Bank
@@ -5469,7 +5469,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: Tutoring is funded. I'm counting diplomas, not brochures.
 
-**Case brief (The Kindwater Fund):** Your client is the Kindwater Fund, a foundation with $300K to give this year to help more kids in the valley finish school. Three programs have asked for the whole $300K. The fund's head has asked which one to fund, and how to show by year end that it worked.
+**Case brief (The Kindwater Fund):** Your client is the Kindwater Fund, a foundation with $300K to give this year to help more kids in the valley finish school. Three programs have asked for the whole $300K. The board expects proof it worked by year end. The fund's head wants your advice.
 
 *Case type: Which program to fund*
 
@@ -5505,7 +5505,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
   - **Okafor**: The money goes out this year.
   - **Gus**: He has to choose now.
 - measure in twenty years, when the kids are grown
-  - **Gus**: He asked to show it worked by year end.
+  - **Gus**: The board wants proof by year end.
 
 **Wren**: So you want to pick which program gets the $300K, judged by extra kids who finish school per dollar, and show it worked by year end.
 **Okafor**: Yes. I like a return I can count.
@@ -5716,7 +5716,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Duke Mergeworth**: I kept the lamp. It's lovely.
 
-**Case brief (Mergeworth Foods):** Your client is Mergeworth Foods, a large packaged-food company. It has agreed in principle to buy Crunchwell Snacks, a fast-growing snack maker, at a 40% premium to its value on its own. The CEO, Duke Mergeworth, wants to know whether the deal creates value for Mergeworth's shareholders.
+**Case brief (Mergeworth Foods):** Your client is Mergeworth Foods, a large packaged-food company. It has agreed in principle to buy Crunchwell Snacks, a fast-growing snack maker, at a 40% premium to its value on its own. The CEO, Duke Mergeworth, wants your take before he signs.
 
 *Case type: Corporate M&A*
 
@@ -5743,13 +5743,13 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - combined revenue after the deal
   - **Duke Mergeworth**: Bigger!
   - **Gus**: Bigger isn't better if you overpay.
-- the target's revenue growth rate
-  - **Duke Mergeworth**: It's growing!
-  - **Gus**: A driver, not the goal.
+- earnings per share in year one
+  - **Duke Mergeworth**: Up is good, right?
+  - **Gus**: Earnings per share can rise even when you overpay.
 
 *Terms*
 
-- ✓ at today's price: a 40% premium
+- ✓ as offered, at a 40% premium
 - at fair value, with no premium
   - **Gus**: That's not the offer on the table. Judge the real price.
 - at whatever price wins the auction
@@ -5881,7 +5881,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: A larger platform, at about 10x. Now you're talking.
 
-**Case brief (Vaultline Capital):** Your client is Vaultline Capital, a private equity fund. It is considering buying StrideWell, a chain of 60 physical therapy clinics, for 10x EBITDA. The fund targets about 2.5x its money over a five-year hold. The partner on the deal has asked you whether the fund should buy at that price.
+**Case brief (Vaultline Capital):** Your client is Vaultline Capital, a private equity fund. It is considering buying StrideWell, a chain of 60 physical therapy clinics, for 10x EBITDA. The fund aims to make about 2.5x its money and sell within five years. The partner on the deal wants your view.
 
 *Case type: PE due diligence*
 
@@ -5896,9 +5896,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ decide whether the fund should buy at 10x EBITDA
-- find synergies with the fund's other clinics
-  - *(narration)*: Okafor finally looks up.
-  - **Okafor**: Whose synergies? We're a fund.
+- estimate what StrideWell will sell for in five years
+  - **Okafor**: The exit! Finally.
+  - **Gus**: That's one piece. The question is whether to buy at this price.
 - decide what the fund should bid to win the deal
   - **Gus**: Close, but the question is whether 10x works, not how to win.
 
@@ -6030,7 +6030,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Thirty million, no paint. I've kept one can, for sentimental reasons.
 
-**Case brief (Bunchberry Bakes):** Your client is Bunchberry Bakes, a chain of 50 bakeries that the fund Loopstone Partners bought a year ago at 10x EBITDA. EBITDA is $20M today, and the fund needs it at $30M within 4 years. The CEO, Barnaby Bunch, has asked where the extra $10M should come from.
+**Case brief (Bunchberry Bakes):** Your client is Bunchberry Bakes, a chain of 50 bakeries that the fund Loopstone Partners bought a year ago at 10x EBITDA. EBITDA is $20M today. The fund's plan says it must hit $30M in 4 years, a $10M jump. The CEO, Barnaby Bunch, wants a plan.
 
 *Case type: Value creation*
 
@@ -6183,7 +6183,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Sold, signed, sailed. The money's on its way back around.
 
-**Case brief (Pawprint Pantry):** Your client is the fund Loopstone Partners. Four years ago it put $100M into Pawprint Pantry, a pet food maker. A buyer now offers $250M for the fund's stake. The fund promised its investors about 20% a year. The partner, Helga, has asked whether to sell Pawprint Pantry now or hold it one more year.
+**Case brief (Pawprint Pantry):** Your client is the fund Loopstone Partners. Four years ago it put $100M into Pawprint Pantry, a pet food maker. A buyer now offers $250M for the fund's stake. The fund promised its investors 20% a year. The partner, Helga, wants your advice before she answers.
 
 *Case type: Exit decision*
 
@@ -6420,7 +6420,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Moss**: The bone drug has sailed. Four in ten. I've stopped rounding it to five.
 
-**Case brief (Sniffle & Co):** Your client is Sniffle & Co, a small drug company with two drug ideas ready for clinical trials: a hay fever pill and a drug for a rare bone disease. It has $150M, enough to put only one of them through trials. The CEO has asked which one to fund before the board meets next month.
+**Case brief (Sniffle & Co):** Your client is Sniffle & Co, a small drug company with two drug ideas ready for clinical trials: a hay fever pill and a drug for a rare bone disease. It has $150M, not enough to test both. The board meets next month, and the CEO wants your take.
 
 *Case type: Investment*
 
@@ -6434,12 +6434,12 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ pick which of the two drugs to put through trials with the $150M
-- find a way to raise enough money to put both drugs through trials
-  - **Gus**: Nice dream. The CEO has $150M and asked us to pick one.
-- invent a third drug that's better than both
-  - **Moss**: I'd need a third spring.
-  - **Gus**: Choose between the two you have.
+- ✓ choose one of the two drugs to fund with the $150M
+- find a way to raise enough money to fund both drugs
+  - **Gus**: Nice dream. The $150M is all there is, and it covers one.
+- decide how to split the $150M between the two drugs
+  - **Moss**: Half a trial each!
+  - **Gus**: Half a trial proves nothing. The money funds one, so pick one.
 
 *Metric*
 
@@ -6451,12 +6451,12 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Timeframe*
 
-- ✓ before the board meets next month
+- ✓ in time for next month's board meeting
 - once the trials show which drug works
   - **Moss**: That's years! And we can only afford one trial.
   - **Gus**: We decide before we know. That's the job.
-- by the end of the decade
-  - **Gus**: The board meets next month. Listen for the deadline.
+- over the whole life of the drug's patent
+  - **Gus**: That's how long it earns. The board meets next month. That's the deadline.
 
 **Wren**: So you can fund only one drug's trials with your $150M, and you want to know which is the better bet, counting the chance it fails, before the board meets next month.
 **Moss**: Counting the chance. Yes. My favorite kind of counting.
@@ -6569,7 +6569,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Forty clinics, a hundred patients a month. The gates are opening twice as fast.
 
-**Case brief (Pebble Pharma):** Your client is Pebble Pharma. Its migraine pill is in its last big trial, which needs 2,000 patients, but they're signing up slowly. Every month of delay is a month less of patent protection, worth $25M in sales. The CEO has asked how to finish the trial sooner without changing its safety rules.
+**Case brief (Pebble Pharma):** Your client is Pebble Pharma. Its migraine pill is in its last big trial, which needs 2,000 patients, but they're signing up slowly. The patent clock is already ticking, and each month of patent brings in $25M of sales. Patient safety rules can't be touched. The CEO wants a plan.
 
 *Case type: Operations*
 
@@ -6583,11 +6583,11 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ find how to finish the trial sooner
-- find how to cut the trial's cost
+- ✓ get the trial done in fewer months
+- cut what the trial costs to run
   - **Fizz**: That was my plan!
-  - **Gus**: The CEO asked for sooner. Cheaper and slower loses patent months.
-- decide whether to stop the trial and start a new drug
+  - **Gus**: Cheaper and slower loses patent months, at $25M each.
+- decide whether to drop the trial for a new drug
   - **Gus**: The pill is in its last trial. The question is speed, not quitting.
 
 *Metric*
@@ -6595,16 +6595,16 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ months saved, each worth $25M in sales
 - the trial's total cost, as low as possible
   - **Gus**: Cost matters, but each month of delay costs more than most savings.
-- how many clinics run the trial
-  - **Gus**: Clinics are a lever, not the goal.
+- new patients signed up each month
+  - **Gus**: That's a lever, not the prize. Months saved are what pay.
 
 *Constraint*
 
 - ✓ no changes to the trial's safety rules
 - no extra money can be spent
   - **Gus**: Nobody said that. A month is worth $25M; spending to save months may pay.
-- the trial can use fewer than 2,000 patients
-  - **Gus**: That would change the trial. The safety rules stay.
+- the trial stays at the clinics it uses today
+  - **Gus**: Nobody said that. Adding clinics may be the fix. Only the safety rules are fixed.
 
 **Wren**: So you want the trial finished sooner, since each month is worth $25M of patent sales, without changing its safety rules.
 **Fizz**: Faster, not cheaper. Writing it on my hand.
@@ -6717,7 +6717,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Three insurers signed! I said yes to all of them. That was the right yes.
 
-**Case brief (Bramblegene):** Your client is Bramblegene. Its new one-time shot cures Wobble Fever, a rare disease that 2,000 people have. Today insurers pay $50K a year per patient to treat it, for life. The shot launches in six months, and the CEO has asked what price to ask insurers to pay.
+**Case brief (Bramblegene):** Your client is Bramblegene. Its new one-time shot cures Wobble Fever, a rare disease that 2,000 people have. Today insurers pay $50K a year per patient to treat it, for life. The shot launches in six months, and the CEO wants your take.
 
 *Case type: Pricing*
 
@@ -6734,9 +6734,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ set the price to ask insurers to pay for the shot
 - set the price patients pay at the pharmacy counter
   - **Gus**: Insurers pay almost all of it. They're the ones we're pricing for.
-- decide whether to sell the shot at all
-  - **Quill**: Of course we're selling it!
-  - **Gus**: The question is the price.
+- find how to cut what the shot costs to make
+  - **Quill**: It's already cheap to make!
+  - **Gus**: Making it costs little next to its value. The question is the price.
 
 *Metric*
 
@@ -6865,7 +6865,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Duke Mergeworth**: Fernleaf said yes. The cake is on hold until the trial. A delicious kind of waiting.
 
-**Case brief (Mergeworth Medicines):** Your client is Mergeworth Medicines. Its sleep pill earns $1B of profit a year, but the patent ends in 2 years, and then copycat generics will take most of its sales. The CEO wants to buy Fernleaf Bio, a small drug company, for $4B, and has asked whether it's a good deal.
+**Case brief (Mergeworth Medicines):** Your client is Mergeworth Medicines. Its sleep pill earns $1B of profit a year, but its patent runs out in 2 years, and then copycat generics will take most of its sales. Fernleaf Bio, a small drug company, is for sale at $4B, and the CEO is keen. The board wants your view first.
 
 *Case type: M&A*
 
@@ -6900,7 +6900,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - after Fernleaf's trial results come in
   - **Duke Mergeworth**: Then everyone will want it!
   - **Gus**: The price would jump. We decide now.
-- within 10 years
+- over the next 10 years
   - **Gus**: The cliff is 2 years away. That's the clock.
 
 **Wren**: So you want to know whether buying Fernleaf Bio for $4B is worth it, before the sleep pill's patent ends in 2 years.
@@ -7099,7 +7099,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Check with the coffee, juice with the pancakes. The line moves now!
 
-**Case brief (Flapjack Junction):** Your client is Flapjack Junction, a 50-seat diner famous for weekend brunch. There's a line out the door every weekend, but brunch revenue has been flat for a year. The owner wants weekend brunch revenue up 20% by summer, in the same 50 seats, and has asked how.
+**Case brief (Flapjack Junction):** Your client is Flapjack Junction, a 50-seat diner famous for weekend brunch. There's a line out the door every weekend, but takings have been flat for a year. The owner is aiming for 20% more by summer, and there's no room for a single extra table. The owner wants your take.
 
 *Case type: Revenue growth*
 
@@ -7113,9 +7113,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ grow weekend brunch revenue in the seats we have
+- ✓ earn more from brunch with the seats we have
 - open a second diner for the people in the line
-  - **Plum**: In the same 50 seats, I said!
+  - **Plum**: I want more from THIS diner!
   - **Gus**: No new building. Grow inside this one.
 - cut brunch costs so more money is left over
   - **Gus**: Costs aren't the question. The owner wants more revenue.
@@ -7248,7 +7248,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: The bin is almost empty. I check it every week. It fears me.
 
-**Case brief (Bramble Burgers):** Your client is Bramble Burgers, a chain of 20 burger restaurants with $50M in sales a year. Its profit margin fell from 10% to 4% of sales in one year, while sales stayed flat. The CEO wants the margin back to 10% within a year, and has asked where the money went.
+**Case brief (Bramble Burgers):** Your client is Bramble Burgers, a chain of 20 burger restaurants with $50M in sales a year. Its profit margin fell from 10% to 4% of sales in one year, while sales stayed flat. The CEO wants it fixed within a year.
 
 *Case type: Cost reduction*
 
@@ -7262,7 +7262,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ find where the money went and how to get it back
+- ✓ find what's eating the margin and how to fix it
 - find how to grow sales across the 20 restaurants
   - **Gus**: Sales are flat and fine. The money is leaking somewhere else.
 - decide which of the 20 restaurants to close
@@ -7396,7 +7396,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Pickup orders are up! No fee, no scooter, just noodles and smiles.
 
-**Case brief (Sizzle Wok):** Your client is Sizzle Wok, a noodle restaurant. Delivery apps now bring half its orders, but the apps keep 30% of every delivery order. The owner has asked what prices to charge on the apps, and the new app menu goes live next month.
+**Case brief (Sizzle Wok):** Your client is Sizzle Wok, a noodle restaurant. Delivery apps now bring half its orders, but the apps keep 30% of every delivery order. It can post a new menu on the apps next month, and the owner wants your take.
 
 *Case type: Pricing*
 
@@ -7543,7 +7543,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: Three new Waffle Wagons opened this month. I didn't lift a spatula.
 
-**Case brief (Okafor Holdings):** Your client is Okafor Holdings, an investment firm. It could buy Waffle Wagon, a chain of 200 waffle restaurants that are all owned and run by franchisees, for $150M. Okafor wants the money back within 10 years, and has asked whether to buy.
+**Case brief (Okafor Holdings):** Your client is Okafor Holdings, an investment firm. Waffle Wagon, a chain of 200 waffle restaurants that are all owned and run by franchisees, is up for sale at $150M. Okafor wants any deal to pay for itself in 10 years or less, and wants your take.
 
 *Case type: M&A*
 
@@ -7939,7 +7939,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Monthly orders! The forklift came down off the roof. It cried a little.
 
-**Case brief (Plum's Toy Barn):** Your client is Plum's Toy Barn, a chain of 40 toy stores. Its warehouse is overflowing and its bank wants a loan paid down. The CEO wants to free up $20M of cash stuck in toys within 12 months, without running out of best-sellers at the holidays, and has asked how.
+**Case brief (Plum's Toy Barn):** Your client is Plum's Toy Barn, a chain of 40 toy stores. Its warehouse is overflowing, and its bank wants $20M of its loan paid back within 12 months. Shoppers who can't find the hit toys at the holidays go elsewhere. The CEO wants a plan.
 
 *Case type: Operations*
 
@@ -7953,9 +7953,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ free up $20M of cash stuck in toys
-- find a bigger warehouse so all the toys fit
-  - **Gus**: That's more room for the problem.
+- ✓ turn $20M of extra stock back into cash
+- borrow $20M more to pay the bank on time
+  - **Gus**: That swaps one loan for another. The cash is already sitting in the warehouse.
 - sell more toys at the holidays to grow revenue
   - **Gus**: Sales are fine. The cash is stuck on the shelves.
 
@@ -7973,7 +7973,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - no toy may be dropped from the range, even slow ones
   - **Gus**: Plum never said that. Dropping slow toys may be the fix.
 - no discounts or clearance sales of any kind, ever
-  - **Gus**: Clearing old toys may need a sale. Plum only said keep the best-sellers.
+  - **Gus**: Clearing old toys may need a sale. Only the best-sellers must stay in stock.
 
 **Wren**: So you want $20M of cash back out of the warehouse within 12 months, without running out of best-sellers at the holidays.
 **Plum**: And the forklift back on the ground.
@@ -8098,7 +8098,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Sunny, actually. Thanks to you.
 
-**Case brief (Barnaby's Market):** Your client is Barnaby's Market, a regional grocery chain with 60 stores. Profit has fallen 15% over the past two years. The owners want profit back to its old level within 18 months, and have asked you to find what's driving the decline and how to fix it.
+**Case brief (Barnaby's Market):** Your client is Barnaby's Market, a regional grocery chain with 60 stores. Profit has fallen 15% over the past two years. The owners want it back to its old level within 18 months. They want your take.
 
 *Case type: Profitability*
 
@@ -8129,10 +8129,10 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Timeframe*
 
-- ✓ down over two years; recover within 18 months
-- down this year; recover by next quarter
+- ✓ last two years; back on track in 18 months
+- this year; back on track by next quarter
   - **Barnaby Bunch**: It's been two years of drizzle. One quarter is a miracle.
-- down over two years; recover within 5 years
+- last two years; back on track in 5 years
   - **Gus**: He wants it back in 18 months. Use his clock.
 
 **Wren**: So you want to know why profit fell 15% over two years, and how to recover it within 18 months.
@@ -8248,7 +8248,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Reel**: Saturday classes are full! Someone made a googly-eye portrait of me.
 
-**Case brief (Reelcraft):** Your client is Reelcraft, a chain of 50 arts-and-crafts stores selling $100M a year. Sales have been flat for two years. The CEO wants sales to reach $150M within 3 years, and has asked how to get there.
+**Case brief (Reelcraft):** Your client is Reelcraft, a chain of 50 arts-and-crafts stores selling $100M a year. Sales have been flat for two years. The CEO has set a target of $150M in sales, 3 years from now, and wants a plan.
 
 *Case type: Growth*
 
@@ -8485,7 +8485,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Moss**: Fifty dollars a chip. I've framed the clipboard.
 
-**Case brief (Tinyvolt):** Your client is Tinyvolt, a startup that designs tiny, low-power chips for smartwatches. A big watch maker, Tock, wants 2M chips a year for its next watch, and price talks start next month. The founder has asked what price per chip Tinyvolt should ask.
+**Case brief (Tinyvolt):** Your client is Tinyvolt, a startup that designs tiny, low-power chips for smartwatches. A big watch maker, Tock, wants 2M chips a year for its next watch. The two sides sit down to talk next month, and the founder wants your help.
 
 *Case type: Pricing*
 
@@ -8499,12 +8499,12 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ set the price per chip to ask Tock for its 2M-chip order
-- set a list price for every customer who might buy the chip someday
-  - **Gus**: One buyer, one deal, one price to set. Stay on Tock.
-- decide whether Tinyvolt should build its own smartwatch instead
-  - **Moss**: I can't even make the chips myself!
-  - **Gus**: Different question. She asked for a price.
+- ✓ set the price to ask Tock for its 2M-chip order
+- cut the cost of making each chip at the foundry
+  - **Gus**: Cost matters, but it only sets the floor. The founder needs a price for Tock.
+- estimate how many watches Tock will sell next year
+  - **Moss**: Lots, I hope!
+  - **Gus**: Tock already said 2M chips a year. The open question is the price.
 
 *Metric*
 
@@ -8633,7 +8633,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Three startups signed. The servers are humming. So am I.
 
-**Case brief (Plumcloud):** Your client is Plumcloud, a cloud company that rents servers to small businesses. It is thinking about entering AI computing: renting powerful AI servers to AI startups. Entry would cost $200M, and the board wants the money back within 4 years. The CEO has asked whether Plumcloud should enter, and how.
+**Case brief (Plumcloud):** Your client is Plumcloud, a cloud company that rents servers to small businesses. It is thinking about entering AI computing: renting powerful AI servers to AI startups. Getting in would cost $200M, and the board will only say yes if that money comes back in 4 years or less. The CEO wants a plan.
 
 *Case type: Market entry*
 
@@ -8648,11 +8648,11 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ decide whether to enter AI computing, and how
-- find how to win more small-business customers for the servers we rent today
+- find how to win more small businesses for today's servers
   - **Gus**: That's the business they have. The question is the new one.
-- pick which AI startups to invest in
-  - **Plum**: We rent them servers, we don't buy them!
-  - **Gus**: Renting, not investing.
+- decide which AI chips to buy for the new servers
+  - **Plum**: The shiny ones!
+  - **Gus**: A detail for later. First, should Plumcloud go in at all, and how?
 
 *Metric*
 
@@ -8791,7 +8791,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Year five. Dog food. I've written it down.
 
-**Case brief (Quillwork):** Your client is Quillwork, a scheduling software company that sells to clinics and salons. Revenue is $50M today. The board wants to double it to $100M within four years, and the CEO has asked you which growth options to pursue.
+**Case brief (Quillwork):** Your client is Quillwork, a scheduling software company that sells to clinics and salons. Revenue is $50M today. The board wants $100M in four years. The CEO wants a plan.
 
 *Case type: Growth strategy*
 
@@ -8938,7 +8938,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Reel**: Fewer shows, bigger hits. The lighthouse is getting a cameo.
 
-**Case brief (ReelBox):** Your client is ReelBox, a streaming app with 10M subscribers paying $10 a month. Its profit fell from $200M to $50M over the past two years. The founder wants profit back to $200M within 2 years, and has asked why it fell and how to fix it.
+**Case brief (ReelBox):** Your client is ReelBox, a streaming app with 10M subscribers paying $10 a month. Its profit fell from $200M to $50M over the past two years. The founder wants the old $200M back, gives you 2 years, and wants your take.
 
 *Case type: Profitability*
 
@@ -8952,12 +8952,12 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 *Goal*
 
-- ✓ find why profit fell and how to fix it
-- find how to double subscribers
-  - **Gus**: More subscribers might help. The question is why profit fell.
-- decide which new shows to make next
-  - **Reel**: Ooh, more shows!
-  - **Gus**: That might be the problem. Diagnose first.
+- ✓ find what made profit drop, and how to fix it
+- find how to win back viewers who canceled
+  - **Gus**: Maybe part of the fix. First find why profit fell, all of it.
+- decide whether to raise the $10 monthly price
+  - **Reel**: Ooh, more money!
+  - **Gus**: A price rise might be a fix. You don't know the cause yet. Diagnose first.
 
 *Metric*
 
@@ -8971,9 +8971,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 - ✓ within 2 years
 - by next quarter
-  - **Gus**: He said within 2 years. Don't rush the fix.
+  - **Gus**: He gave you 2 years. Don't rush the fix.
 - within 5 years
-  - **Gus**: He said within 2.
+  - **Gus**: He gave you 2.
 
 **Wren**: So profit fell from $200M to $50M, and you want to know why, and how to get it back to $200M within 2 years.
 **Reel**: And whether the lighthouse show deserves a sequel.
@@ -9171,7 +9171,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Dr. Helga Sprocket**: Rented towers, full of grannies who no longer hang up by accident.
 
-**Case brief (Peakline Mobile):** Your client is Peakline Mobile, a mobile phone network. It wants to enter Pebble Valley, where 200K people use one network, Bigbar, and complain about its signal. Building 60 towers would cost $120M. The board wants the valley network to pay its own way within 3 years. The CEO has asked whether Peakline should enter, and how.
+**Case brief (Peakline Mobile):** Your client is Peakline Mobile, a mobile phone network. Next door is Pebble Valley, where 200K people use one network, Bigbar, and complain about its signal. Building 60 towers there would cost $120M, and the board wants the valley to cover its costs in 3 years or less. The CEO wants your advice.
 
 *Case type: Market entry*
 
@@ -9188,13 +9188,13 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ decide whether to enter Pebble Valley, and how
 - find how to win more customers where Peakline has towers today
   - **Gus**: That's the business it has. The question is the new valley.
-- decide how tall each of the new towers should be
-  - **Dr. Helga Sprocket**: Tall! Next question.
-  - **Gus**: Engineering detail. The CEO asked whether to go at all.
+- estimate how many towers Pebble Valley really needs
+  - **Dr. Helga Sprocket**: Sixty! They are packed!
+  - **Gus**: Part of the how, later. First, should Peakline go in at all?
 
 *Metric*
 
-- ✓ whether the valley network pays its own way
+- ✓ whether the valley network pays for itself
 - Peakline's share of the valley's 200K people
   - **Gus**: Share only matters if it pays for the towers.
 - how many towers Peakline owns in total
@@ -9468,7 +9468,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: Bundles are flying off the shelves. It's still raining. I don't mind.
 
-**Case brief (Bramble Mobile):** Your client is Bramble Mobile, a phone network that also sells home internet. Its shop gives a free $600 phone to everyone who signs up for a $30-a-month plan. Sign-ups are high, but each new customer loses money. The head of sales has asked how to change the offer so new customers make money, within the next year.
+**Case brief (Bramble Mobile):** Your client is Bramble Mobile, a phone network that also sells home internet. Its shop gives a free $600 phone to everyone who signs up for a $30-a-month plan. Sign-ups are high, but each new customer loses money. The head of sales wants a fix, and gives you a year.
 
 *Case type: Pricing*
 
@@ -9485,9 +9485,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ change the sign-up offer so new customers make money
 - sign up even more new customers every single week
   - **Gus**: More customers who lose money just loses more money.
-- stop selling phones in the shop, and sell only plans
-  - **Barnaby Bunch**: But the shop is all phones!
-  - **Gus**: Too far. The question is the offer, not the shop.
+- cut the cost of the free phone the shop gives away
+  - **Barnaby Bunch**: A cheaper free phone?
+  - **Gus**: That helps a bit. The question is the whole offer.
 
 *Metric*
 
@@ -9502,9 +9502,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ within the next year
 - by this coming weekend
   - **Barnaby Bunch**: This weekend it might rain.
-  - **Gus**: The ask was within the next year.
+  - **Gus**: The head of sales gave you a year.
 - within five years
-  - **Gus**: He said within the next year.
+  - **Gus**: He gave you one year.
 
 **Wren**: So you want an offer that makes each new customer profitable over the time they stay, within the next year.
 **Barnaby Bunch**: And that works in the rain.
@@ -9619,7 +9619,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Fizz**: Half the calls, all the customers. And I made lunch.
 
-**Case brief (Chatterbox Telecom):** Your client is Chatterbox Telecom, a phone and internet company with 1M customers. Its call center costs $60M a year, and the finance chief wants that cut by 20% within a year. The head of the call center has asked where to cut.
+**Case brief (Chatterbox Telecom):** Your client is Chatterbox Telecom, a phone and internet company with 1M customers. Its call center costs $60M a year, and the finance chief wants that cut by 20% within a year. The head of the call center wants a plan.
 
 *Case type: Operations*
 
@@ -9634,7 +9634,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *Goal*
 
 - ✓ find where to cut the call center's costs
-- find how to win more new customers
+- find how to win back customers who left
   - **Gus**: That's the shop's job. This is about the call center's cost.
 - decide whether to close the call center
   - **Fizz**: Tempting.
@@ -9854,7 +9854,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Okafor**: Five thousand thermostats, and a substation that finally stopped sweating.
 
-**Case brief (Creek Light & Power):** Your client is Creek Light & Power, the only power company in the town of Kilowatt Creek. On the hottest summer afternoons, everyone's air conditioning overloads the Maple Street substation, and next summer it could fail. Upgrading it would cost $30M. The operations chief has asked how to keep the lights on next summer at the lowest cost to customers.
+**Case brief (Creek Light & Power):** Your client is Creek Light & Power, the only power company in the town of Kilowatt Creek. On the hottest summer afternoons, everyone's air conditioning overloads the Maple Street substation, and next summer it could fail. Upgrading it would cost $30M. The operations chief wants a plan, and customers will pay for whatever gets built.
 
 *Case type: Operations*
 
@@ -9999,7 +9999,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Barnaby Bunch**: New pipes, no leaks. I've taught the buckets to knit.
 
-**Case brief (Clearbrook Water):** Your client is Clearbrook Water, the only water company in Kilowatt Creek. The town is growing and will run short of water in 5 years. The CEO plans a $150M new reservoir, but a third of the clean water leaks out of old pipes before it reaches a tap. The CEO has asked which to build, and how to win the regulator's approval.
+**Case brief (Clearbrook Water):** Your client is Clearbrook Water, the only water company in Kilowatt Creek. The town is growing and will run short of water in 5 years. The CEO plans a $150M new reservoir, but a third of the clean water leaks out of old pipes before it reaches a tap. The CEO wants your advice, and the regulator must approve it.
 
 *Case type: Investment*
 
@@ -10016,9 +10016,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ decide whether to build the reservoir or fix the leaks
 - find how to get customers to use a lot less water at home
   - **Gus**: That could help, but the choice on the table is what to build.
-- find the best place to put more buckets
-  - **Barnaby Bunch**: I'm very good at buckets!
-  - **Gus**: The buckets are a symptom.
+- find how to raise money for the $150M reservoir
+  - **Barnaby Bunch**: A bake sale?
+  - **Gus**: That assumes the reservoir wins. First decide what to build.
 
 *Metric*
 
@@ -10147,7 +10147,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Quill**: Ten cents, every cent explained. My calculator wrote a thank-you note.
 
-**Case brief (Creek Light & Power):** Your client is Creek Light & Power. The regulator sets its price for power, which hasn't changed in 5 years while the company's costs have grown. At next month's rate hearing, it must ask for a new price per kilowatt-hour. The CFO has asked what price to ask for, and how to justify it.
+**Case brief (Creek Light & Power):** Your client is Creek Light & Power. The regulator sets its price for power, which hasn't changed in 5 years while the company's costs have grown. A rate hearing is coming up next month, where it can ask for a new price per kilowatt-hour. The CFO wants your help.
 
 *Case type: Pricing*
 
@@ -10164,9 +10164,9 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ set the price to ask for at the hearing, with reasons
 - find how to sell more power so the old price is enough
   - **Gus**: Sales are steady. The question is the price.
-- decide whether to move to a bigger town
-  - **Quill**: We are the wires! We can't leave!
-  - **Gus**: Stay in town.
+- plan how to explain a higher bill to customers
+  - **Quill**: Very gently!
+  - **Gus**: Good manners, but first you need the price itself, and why.
 
 *Metric*
 
@@ -10294,7 +10294,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 
 **Plum**: Sunshine by day, batteries at six, wires all night. Nobody unplugged!
 
-**Case brief (Creek Light & Power):** Your client is Creek Light & Power. On Sunny Street, 1 in 5 homes now has rooftop solar, and power sales there have fallen 15%. The wires cost the same to run, so the price for everyone else may have to rise. The CEO has asked how to respond over the next 3 years.
+**Case brief (Creek Light & Power):** Your client is Creek Light & Power. On Sunny Street, 1 in 5 homes now has rooftop solar, and power sales there have fallen 15%. The wires cost the same to run, so the price for everyone else may have to rise. The CEO wants a plan, looking 3 years ahead.
 
 *Case type: Strategy*
 
@@ -10311,8 +10311,8 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 - ✓ decide how to respond to rooftop solar
 - stop people putting solar on their roofs
   - **Gus**: You can't, and the regulator wouldn't let you try.
-- find new towns to sell power to
-  - **Gus**: The wires stop at the town line. One town, one utility.
+- raise the power price for homes without solar
+  - **Gus**: That's one option, and the unfair one. Weigh all the choices first.
 
 *Metric*
 
@@ -10496,7 +10496,7 @@ Where it lives in the code: cases in `src/casebound/content/cases.ts`; rooms, pr
 *(narration)*: Two doors stand at the base of the skyline. One is grand and formal. One is plain and waiting.
 **Gus**: Click a door to run the finale again, or the plaque for a Case Quiz.
 **Gus**: The doors run a game show! Click the plaque. The finale opens once all … districts are cleared.
-**Gus**: The doors open once all … districts are cleared. The quiz opens after ….
+**Gus**: The doors open once all … districts are cleared. The quiz opens after any … cases.
 
 ### Clicking a door before it's open
 
