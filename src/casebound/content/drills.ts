@@ -1,8 +1,8 @@
 /**
  * Case Drills: five-minute versions of real casebook cases, played in the industry rooms.
  *
- * Each visit, a room rolls a random case type, then picks a drill of that type, preferring ones from the room's
- * industry. A drill is: the prompt, pick the framework buckets, read an exhibit, the key facts, one math question,
+ * Each visit, a room picks a drill from its own industry: a random case type among that industry's drills, then a
+ * drill of that type. A drill is: the prompt, pick the framework buckets, read an exhibit, the key facts, one math question,
  * then the recommendation. Every drill names the casebook and PDF page, so the full case is one click away for live
  * practice.
  *
@@ -22,15 +22,16 @@ export const DRILLS: Drill[] = Object.entries(FILES)
     .map(([path, src]) => parseCase(src, path));
 
 /**
- * A room's roll: a random case type (from the types that have drills), then a drill of that type. Prefers the room's
- * industry, then drills not played yet, so repeat visits move through the library.
+ * A room's roll. The room's own industry while it has unplayed drills. Once you've played them all, an unplayed drill
+ * from another industry (the host says so), and only after the whole library is played, repeats from the room. Within that pool, a random case type, then a random
+ * drill of that type, so every type the industry has comes up.
  */
 export function pickDrill(room: string, played: readonly string[], rnd: () => number = Math.random): Drill {
-    const types = DRILL_TYPES.filter((t) => DRILLS.some((d) => d.type === t));
+    const here = DRILLS.filter((d) => d.industries.includes(room));
+    const fresh = (list: Drill[]) => list.filter((d) => !played.includes(d.id));
+    const pool = [fresh(here), fresh(DRILLS), here, DRILLS].find((t) => t.length > 0) ?? DRILLS;
+    const types = DRILL_TYPES.filter((t) => pool.some((d) => d.type === t));
     const type = types[Math.floor(rnd() * types.length)];
-    const ofType = DRILLS.filter((d) => d.type === type);
-    const fresh = ofType.filter((d) => !played.includes(d.id));
-    const tiers = [fresh.filter((d) => d.industries.includes(room)), fresh, ofType.filter((d) => d.industries.includes(room)), ofType];
-    const pool = tiers.find((t) => t.length > 0) ?? ofType;
-    return pool[Math.floor(rnd() * pool.length)];
+    const ofType = pool.filter((d) => d.type === type);
+    return ofType[Math.floor(rnd() * ofType.length)];
 }
