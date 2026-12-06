@@ -243,7 +243,7 @@ const trialLocks: CaseData = {
 };
 
 const tollBridge: CaseData = {
-    id: "toll_bridge",
+    id: "pharma_toll_bridge",
     brief: {
         company: "Bramblegene",
         text: "Your client is Bramblegene. Its new one-time shot cures Wobble Fever, a rare disease that 2,000 people have. Today insurers pay $50K a year per patient to treat it, for life. The shot launches in six months, and the CEO has asked what price to ask insurers to pay.",
@@ -509,14 +509,14 @@ export const world: WorldDef = {
             props: [],
             doneLines: [["fizz", "Forty clinics, a hundred patients a month. The gates are opening twice as fast."]],
         },
-        toll_bridge: {
-            id: "toll_bridge",
+        pharma_toll_bridge: {
+            id: "pharma_toll_bridge",
             bg: "room_pharma_toll_bridge",
             title: "The Toll Bridge",
             wrenX: 190,
             gusX: 350,
             host: { speaker: "quill", key: "char_quill_closed", x: 1040 },
-            caseId: "toll_bridge",
+            caseId: "pharma_toll_bridge",
             props: [],
             doneLines: [["quill", "Three insurers signed! I said yes to all of them. That was the right yes."]],
         },
@@ -532,14 +532,14 @@ export const world: WorldDef = {
             doneLines: [["duke", "Fernleaf said yes. The cake is on hold until the trial. A delicious kind of waiting."]],
         },
     },
-    cases: { discovery_spring: discoverySpring, trial_locks: trialLocks, toll_bridge: tollBridge, patent_cliff: patentCliff },
+    cases: { discovery_spring: discoverySpring, trial_locks: trialLocks, pharma_toll_bridge: tollBridge, patent_cliff: patentCliff },
     rooms: ["world_pharma_map", "pharma_discovery_spring", "pharma_trial_locks", "pharma_toll_bridge", "pharma_patent_cliff"],
     industry: "pharma",
     name: "Pillwater Valley",
     tagline: "The Pipeline: lab, trials, toll bridge, cliff",
     map: "room_world_pharma_map",
     hq: "pharma",
-    places: ["discovery_spring", "trial_locks", "toll_bridge", "patent_cliff"],
+    places: ["discovery_spring", "trial_locks", "pharma_toll_bridge", "patent_cliff"],
     areas: {
         pharma: {
             what: "Helga's red-roofed house on the riverbank",
@@ -556,7 +556,7 @@ export const world: WorldDef = {
             label: [600, 400],
             outline: [[930, 318], [1490, 338], [1350, 420], [1060, 500], [1140, 690], [1120, 750], [760, 760], [700, 620], [280, 530], [740, 455], [1080, 380]],
         },
-        toll_bridge: {
+        pharma_toll_bridge: {
             what: "the toll bridge, where insurers decide what they'll pay",
             label: [1100, 960],
             outline: [[770, 830], [1440, 728], [1530, 755], [1530, 800], [800, 885]],
@@ -590,7 +590,7 @@ export const world: WorldDef = {
             ["gus", "So every month in the locks is a month less to sell it with no copycats."],
             ["fizz", "Exactly. Here, slow is expensive."],
         ],
-        toll_bridge: [
+        pharma_toll_bridge: [
             ["quill", "You made it through the locks! The drug is approved. Now it has to cross the Toll Bridge."],
             ["quill", "Patients rarely pay the whole price. Insurers do. They decide which medicines they'll pay for, and how much."],
             ["gus", "So the price has to make sense to the insurer, not just to us."],
@@ -633,7 +633,7 @@ export const world: WorldDef = {
                 ],
             },
             {
-                caseId: "toll_bridge",
+                caseId: "pharma_toll_bridge",
                 ask: [["okafor", "The bridge. How does Bramblegene get paid?"]],
                 options: [
                     { text: "$600K a patient over five years, money back if the cure fails.", ok: true },
