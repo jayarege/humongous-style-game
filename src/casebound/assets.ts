@@ -25,9 +25,9 @@ const ROOMS = [
 ];
 
 /** Characters drawn with closed / half / wide mouth frames. */
-const DRAWN_THREE_FRAME = ["fizz", "moss", "okafor", "quill", "tug"];
+const DRAWN_THREE_FRAME = ["fizz", "moss", "okafor", "quill"];
 /** Characters that start with only a closed frame. They bob while talking until tools/generate-assets.mjs makes their frames. */
-const CLOSED_ONLY = ["wren", "gus", "barnaby", "helga", "duke", "reel"];
+const CLOSED_ONLY = ["wren", "gus", "barnaby", "helga", "duke", "reel", "plum"];
 
 const THREE_FRAME = [...DRAWN_THREE_FRAME, ...CLOSED_ONLY.filter((c) => GENERATED_MOUTH_FRAMES.includes(c))];
 const ONE_FRAME = CLOSED_ONLY.filter((c) => !GENERATED_MOUTH_FRAMES.includes(c));

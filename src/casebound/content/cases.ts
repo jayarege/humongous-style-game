@@ -384,21 +384,21 @@ const runwayRow: CaseData = {
         company: "Tugboat Air",
         text: "Your client is Tugboat Air, a regional airline flying 40 routes. Management is considering a 5% fare increase on all routes for next year's schedule. They have asked you whether the increase would raise profit over the next year.",
     },
-    host: "tug",
+    host: "plum",
     title: "Runway Row",
     caseType: "Pricing",
     prompt: [
-        ["tug", "Heads, we raise prices 5%. Tails, we raise them anyway. I'd still like a second opinion."],
+        ["plum", "Heads, we raise prices 5%. Tails, we raise them anyway. I'd still like a second opinion."],
         ["wren", "What happens if the coin lands on its edge?"],
-        ["tug", "Then I'd need a consultant. Which is why you're here."],
+        ["plum", "Then I'd need a consultant. Which is why you're here."],
     ],
     objective: [
         {
             label: "Goal",
             options: [
                 { text: "decide whether a 5% fare increase raises profit", ok: true },
-                { text: "decide whether a 5% fare increase raises revenue", reply: [["gus", "Revenue can rise while profit falls. Tug cares about profit."]] },
-                { text: "find the fare that sells the most tickets", reply: [["tug", "That's zero dollars."], ["gus", "Cheap fares sell the most tickets. Not the point."]] },
+                { text: "decide whether a 5% fare increase raises revenue", reply: [["gus", "Revenue can rise while profit falls. Plum cares about profit."]] },
+                { text: "find the fare that sells the most tickets", reply: [["plum", "That's zero dollars."], ["gus", "Cheap fares sell the most tickets. Not the point."]] },
             ],
         },
         {
@@ -406,7 +406,7 @@ const runwayRow: CaseData = {
             options: [
                 { text: "profit on these routes", ok: true },
                 { text: "revenue per seat on these routes", reply: [["gus", "Close, but it ignores costs."]] },
-                { text: "load factor (share of seats filled)", reply: [["tug", "Full planes are nice. Profitable planes are nicer."]] },
+                { text: "load factor (share of seats filled)", reply: [["plum", "Full planes are nice. Profitable planes are nicer."]] },
             ],
         },
         {
@@ -420,15 +420,15 @@ const runwayRow: CaseData = {
     ],
     restate: [
         ["wren", "So you want to know whether a 5% fare increase raises profit on these routes over the next year."],
-        ["tug", "Put that way, it sounds less like a coin flip."],
+        ["plum", "Put that way, it sounds less like a coin flip."],
     ],
     lanterns: [
-        { q: "Who are the customers, by segment?", useful: true, reply: [["tug", "40% business travelers, 60% leisure."]] },
-        { q: "How have competitors priced recently?", useful: true, reply: [["tug", "Rivals raised fares last spring and held them."]] },
-        { q: "How much of the cost changes with volume?", useful: true, reply: [["tug", "Almost none in the short run. The planes fly either way."]] },
-        { q: "What's the right price?", useful: false, reply: [["tug", "That's what I'm paying you for."]] },
-        { q: "How many planes do you have?", useful: false, reply: [["tug", "Twelve."], ["gus", "Interesting, but it doesn't change the fare decision."]] },
-        { q: "What would you do?", useful: false, reply: [["narrator", "Tug flips the coin."], ["tug", "Tails."]] },
+        { q: "Who are the customers, by segment?", useful: true, reply: [["plum", "40% business travelers, 60% leisure."]] },
+        { q: "How have competitors priced recently?", useful: true, reply: [["plum", "Rivals raised fares last spring and held them."]] },
+        { q: "How much of the cost changes with volume?", useful: true, reply: [["plum", "Almost none in the short run. The planes fly either way."]] },
+        { q: "What's the right price?", useful: false, reply: [["plum", "That's what I'm paying you for."]] },
+        { q: "How many planes do you have?", useful: false, reply: [["plum", "Twelve."], ["gus", "Interesting, but it doesn't change the fare decision."]] },
+        { q: "What would you do?", useful: false, reply: [["narrator", "Plum flips the coin."], ["plum", "Tails."]] },
     ],
     board: {
         title: "Build the Board",
@@ -457,7 +457,7 @@ const runwayRow: CaseData = {
         question: "What's your hypothesis?",
         options: [
             { text: "A raise on business-heavy routes is profitable: demand is inelastic and costs are fixed", ok: true },
-            { text: "Any raise loses money, because passengers switch to other airlines", reply: [["tug", "Rivals raised fares last spring and kept their passengers."]] },
+            { text: "Any raise loses money, because passengers switch to other airlines", reply: [["plum", "Rivals raised fares last spring and kept their passengers."]] },
             { text: "A raise on leisure routes is profitable, because there are more leisure travelers", reply: [["gus", "More of them, and the most price-sensitive. Squeeze the wrong group and they leave."]] },
         ],
     },
@@ -488,10 +488,10 @@ const runwayRow: CaseData = {
                 reply: [["gus", "That's half the data. Business travelers barely react."]],
             },
         ],
-        after: [["narrator", "Tug pockets the coin."], ["tug", "I'll keep this for emergencies."]],
+        after: [["narrator", "Plum pockets the coin."], ["plum", "I'll keep this for emergencies."]],
     },
-    partner: [["tug", "What if a competitor doesn't follow?"], ["wren", "Then we watch business bookings closely and pull back if share drops. That's my risk bucket."]],
-    hints: ["Revenue isn't profit. What does Tug actually want?", "I'm treating all passengers like one group.", "How does demand respond, by segment? That's my first bucket."],
+    partner: [["plum", "What if a competitor doesn't follow?"], ["wren", "Then we watch business bookings closely and pull back if share drops. That's my risk bucket."]],
+    hints: ["Revenue isn't profit. What does Plum actually want?", "I'm treating all passengers like one group.", "How does demand respond, by segment? That's my first bucket."],
 };
 
 const greenhouse: CaseData = {

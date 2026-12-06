@@ -21,7 +21,7 @@ These are your own images, stored in the repo so Midjourney can read them by lin
 | Moss | https://raw.githubusercontent.com/jayarege/humongous-style-game/main/public/characters/moss/moss-closed.png |
 | Okafor | https://raw.githubusercontent.com/jayarege/humongous-style-game/main/public/characters/okafor/okafor-closed.png |
 | Quill | https://raw.githubusercontent.com/jayarege/humongous-style-game/main/public/characters/quill/quill-closed.png |
-| Tug | https://raw.githubusercontent.com/jayarege/humongous-style-game/main/public/characters/tug/tug-closed.png |
+| Plum | https://raw.githubusercontent.com/jayarege/humongous-style-game/main/public/characters/plum/plum-closed.png |
 
 **Backgrounds**
 
