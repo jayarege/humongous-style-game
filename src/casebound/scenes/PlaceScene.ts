@@ -7,6 +7,7 @@ import { DISTRICTS, PLACES } from "../content/places";
 import { MYSTERIES } from "../content/minigames";
 import { FAST_SECONDS, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { PICK, PLAYERS } from "../content/players";
+import { BUCKET_PICKS, pickDrill } from "../content/drills";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
 import { addText, AUTO, autoLog, choose, FONT, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
@@ -339,17 +340,15 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     private async talkToHost(): Promise<void> {
         const p = this.place;
         if (p.formulas) {
-            if (!PLAYERS[p.id]) return this.quickMath();
             const s = save();
-            const [pick] = await this.choose({
-                title: "What do you want to play?",
-                options: [
-                    `Quick Math: ${ROUND} formula questions${s.formulaBest[p.id] !== undefined ? ` (best ${s.formulaBest[p.id]} / ${ROUND})` : ""}`,
-                    `Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`,
-                ],
-                keepOrder: true,
-            });
-            return pick === 0 ? this.quickMath() : this.whoDoesWhat();
+            const drills = Object.keys(s.drillBest).length;
+            const games: [string, () => Promise<void>][] = [
+                [`Quick Math: ${ROUND} formula questions${s.formulaBest[p.id] !== undefined ? ` (best ${s.formulaBest[p.id]} / ${ROUND})` : ""}`, () => this.quickMath()],
+                ...(PLAYERS[p.id] ? [[`Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`, () => this.whoDoesWhat()] as [string, () => Promise<void>]] : []),
+                [`Case Drill: a 5-minute casebook case${drills ? ` (${drills} played)` : ""}`, () => this.caseDrill()],
+            ];
+            const [pick] = await this.choose({ title: "What do you want to play?", options: games.map((g) => g[0]), keepOrder: true });
+            return games[pick][1]();
         }
         const c = p.caseId ? CASES[p.caseId] : undefined;
         if (!c) return;
@@ -469,6 +468,60 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         await this.notice(earned ? "Stamp earned!" : "No stamp this time.", st.explain, "Next");
         await this.notice("Say it in an interview", `"${round.line}"`, "Done");
         toast(this, `Who Does What: ${clean} of ${round.roles.length} first try, brainstorm ${hits}/${PICK}${earned ? ", stamp earned" : ""}`);
+    }
+
+    /**
+     * Case Drill: the room rolls a case type, then plays a five-minute version of a real casebook case of that type:
+     * prompt, framework, facts, one math question, recommendation. Scored out of 3.
+     */
+    async caseDrill(): Promise<void> {
+        const p = this.place;
+        if (!p.host) return;
+        const host = p.host.speaker;
+        const s = save();
+        const d = pickDrill(p.id, Object.keys(s.drillBest), rand);
+        await this.talk([
+            [host, `Case drill! The dice say: ${d.type}.`],
+            [host, `This one's ${d.title}, from ${d.book}, page ${d.page}. Five minutes, like the real thing.`],
+        ]);
+        await this.notice(`${d.title} · ${d.type}`, d.prompt, "Got it");
+
+        // 1. Framework: pick three buckets.
+        const picked = await this.choose({
+            title: "Lay out your framework",
+            prompt: `Pick the ${BUCKET_PICKS} buckets you'd use.`,
+            options: d.buckets.map((b) => b.text),
+            multi: { min: BUCKET_PICKS, max: BUCKET_PICKS },
+            width: 820,
+        });
+        const good = picked.filter((i) => d.buckets[i].good).length;
+        const decoys = picked.filter((i) => !d.buckets[i].good).map((i) => `✗ ${d.buckets[i].text}\n   ${d.buckets[i].why ?? ""}`);
+        await this.notice(
+            `Framework: ${good} of ${BUCKET_PICKS}`,
+            [...d.buckets.filter((b) => b.good).map((b) => `✓ ${b.text}`), ...(decoys.length ? ["", "Off target:", ...decoys] : [])].join("\n"),
+            "See the data",
+        );
+
+        // 2. The facts, then one math question.
+        await this.notice("What the data shows", d.facts.map((f) => `• ${f}`).join("\n\n"), "Do the math");
+        const [m] = await this.choose({ title: "The math", prompt: d.math.q, options: d.math.options, width: 760 });
+        const mathRight = m === d.math.answer;
+        await this.notice(mathRight ? "Right!" : `Not quite. It's ${d.math.options[d.math.answer]}.`, d.math.explain, "Recommend");
+
+        // 3. The recommendation.
+        const [c] = await this.choose({ title: "Your recommendation", prompt: "The CEO walks in. What do you tell them?", options: d.close.options, width: 820 });
+        const closeRight = c === d.close.answer;
+        await this.notice(closeRight ? "That's the call." : "Not the strongest answer.", `${closeRight ? "" : `Best answer: ${d.close.options[d.close.answer]}\n\n`}${d.close.explain}`, "Next");
+
+        const score = (good === BUCKET_PICKS ? 1 : 0) + (mathRight ? 1 : 0) + (closeRight ? 1 : 0);
+        if (s.drillBest[d.id] === undefined || score > s.drillBest[d.id]) s.drillBest[d.id] = score;
+        commit();
+        await this.notice(
+            `Case drill: ${score} of 3`,
+            `Framework ${good === BUCKET_PICKS ? "✓" : "✗"}   Math ${mathRight ? "✓" : "✗"}   Recommendation ${closeRight ? "✓" : "✗"}\n\nFor the full case with exhibits, practice it live with a partner: ${d.book}, page ${d.page}.`,
+            "Done",
+        );
+        toast(this, `Case drill: ${score} / 3`);
     }
 
     async showResult(title: string, r: CaseResult): Promise<void> {

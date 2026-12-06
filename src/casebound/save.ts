@@ -22,6 +22,8 @@ export interface SaveData {
     formulaBest: Record<string, number>;
     /** Industry Practice: islands whose Who Does What stamp was earned. */
     stamps: string[];
+    /** Case Drills: best score per drill id (out of 3: framework, math, recommendation). */
+    drillBest: Record<string, number>;
     finaleDone: boolean;
     unlockAll: boolean;
 }
@@ -41,6 +43,7 @@ function fresh(): SaveData {
         quizBest: 0,
         formulaBest: {},
         stamps: [],
+        drillBest: {},
         finaleDone: false,
         unlockAll: false,
     };
