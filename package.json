@@ -20,6 +20,7 @@
         "art:mj": "node tools/mj-rooms.mjs",
         "art:pick": "node tools/pick-art.mjs",
         "art:blink": "node tools/add-blink.mjs",
+        "art:object-faces": "node tools/object-faces.mjs",
         "art:faces": "node tools/faces.mjs"
     },
     "dependencies": {

@@ -13,10 +13,10 @@ import { askTyped, claudeSample, grade, type Step } from "../interviewer";
 import type { Drill } from "../content/drills";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
-import { addText, AUTO, autoLog, choose, FONT, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
+import { addText, AUTO, autoLog, choose, CLOSE_SIZE, closePanels, confirmLeave, FONT, Leave, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
 import { runDoors, runRooftop, runEnding } from "./finale";
 import { rand } from "../rng";
-import { bringToLife } from "../alive";
+import { bringPropToLife, bringToLife } from "../alive";
 
 type Img = Phaser.GameObjects.Image;
 
@@ -74,6 +74,9 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             img.setInteractive({ useHandCursor: true, pixelPerfect: true, alphaTolerance: 10 });
             img.on("pointerup", () => this.clickProp(prop.id));
             this.propImages.set(prop.id, img);
+            // Talking props (the mug, the cabinet) have faces: they breathe and blink too.
+            const talking = /^talk_(.+)_still$/.exec(prop.key);
+            if (talking) bringPropToLife(this, img, talking[1]);
         }
 
         if (p.host) {
@@ -93,6 +96,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         bringToLife(this, this.wren, "wren");
         if (this.gus) bringToLife(this, this.gus, "gus");
         if (this.host && p.host?.key.startsWith("char_")) bringToLife(this, this.host, p.host.speaker);
+        const hostProp = p.host && /^talk_(.+)_still$/.exec(p.host.key);
+        if (this.host && hostProp) bringPropToLife(this, this.host, hostProp[1]); // the Vending Oracle
 
         // Every speaker gets a binding, so a stale sprite from the last room never flaps.
         bindSpeaker(this, "wren", () => this.wren);
@@ -123,6 +128,16 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         return conversation(this, clean);
     }
 
+    /**
+     * Clicking someone or something shouldn't commit you to a whole activity: asks first, with "Not now" to back out.
+     * Always yes in ?auto test mode, which answers menus at random.
+     */
+    async confirmStart(title: string, prompt: string, yes: string): Promise<boolean> {
+        if (AUTO) return true;
+        const [pick] = await this.choose({ title, prompt, options: [yes, "Not now"], keepOrder: true, close: "back" });
+        return pick === 0;
+    }
+
     choose(o: ChooseOptions): Promise<number[]> {
         return choose(this, o);
     }
@@ -142,7 +157,11 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         if (this.busy) return;
         this.busy = true;
         fn()
-            .catch((e) => console.error("[casebound] script failed", e))
+            .catch((e) => {
+                // The player closed a choice with its X: drop the activity, unsaved, and leave the room as it was.
+                if (e instanceof Leave) return closePanels(this);
+                console.error("[casebound] script failed", e);
+            })
             .finally(() => {
                 this.busy = false;
             });
@@ -196,7 +215,10 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             if (!prop) return;
             // The district's data prop (a spreadsheet, a gauge) is where Exhibit A's mystery lives.
             if (id === this.place.exhibitProp) {
-                if (this.exhibit) return this.detective();
+                if (this.exhibit) {
+                    if (await this.confirmStart("Exhibit A", "Solve Exhibit A's mystery?", "Solve the mystery")) await this.detective();
+                    return;
+                }
                 if (!save().results[this.place.id] && !this.clicks.has(id)) {
                     this.clicks.set(id, 0);
                     await this.talk([["gus", "There's a mystery hiding in those numbers. Crack the case first, then click here again."]]);
@@ -252,7 +274,12 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         this.exhibit = this.add.image(p.exhibit.x, p.exhibit.y, "talk_exhibit_a_still").setScale(0.26).setDepth(3);
         this.exhibit.setInteractive({ useHandCursor: true });
         this.tweens.add({ targets: this.exhibit, y: p.exhibit.y - 6, duration: 1100, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-        this.exhibit.on("pointerup", () => this.run(() => this.detective()));
+        bringPropToLife(this, this.exhibit, "exhibit_a", { move: false }); // it already floats; just blink
+        this.exhibit.on("pointerup", () =>
+            this.run(async () => {
+                if (await this.confirmStart("Exhibit A", "Solve Exhibit A's mystery?", "Solve the mystery")) await this.detective();
+            }),
+        );
     }
 
     private async detective(): Promise<void> {
@@ -296,11 +323,18 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             autoLog.push(`[suspect] ${title} -> ${n}`);
             return Promise.resolve(n);
         }
-        return new Promise((resolve) => {
-            const panel = makePanel(this, 860);
+        return new Promise((resolve, reject) => {
+            const panel = makePanel(this, 860, () => {
+                panel.root.setVisible(false);
+                void confirmLeave(this).then((yes) => {
+                    if (!yes) return panel.root.setVisible(true);
+                    panel.destroy();
+                    reject(new Leave());
+                });
+            });
             const { content, x, top, width } = panel;
             let y = top + 20;
-            y += addText(this, content, x + 28, y, width - 56, `Driver Detective: ${title}`, 26, true).height + 8;
+            y += addText(this, content, x + 28, y, width - 56 - CLOSE_SIZE, `Driver Detective: ${title}`, 26, true).height + 8;
             y += addText(this, content, x + 28, y, width - 56, clueText, 19).height + 10;
             y += addText(this, content, x + 28, y, width - 56, "Who did it? Click a suspect.", 20, true).height + 8;
             const names = ["Price", "Volume", "Mix", "Cost"];
@@ -350,8 +384,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 ...(PLAYERS[p.id] ? [[`Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`, () => this.whoDoesWhat()] as [string, () => Promise<void>]] : []),
                 [`Case Drill: a 5-minute casebook case${drills ? ` (${drills} played)` : ""}`, () => this.caseDrill()],
             ];
-            const [pick] = await this.choose({ title: "What do you want to play?", options: games.map((g) => g[0]), keepOrder: true });
-            return games[pick][1]();
+            const [pick] = await this.choose({ title: "What do you want to play?", options: [...games.map((g) => g[0]), "Not now"], keepOrder: true, close: "back" });
+            return games[pick]?.[1](); // "Not now" is past the end of the list
         }
         const c = p.caseId ? CASES[p.caseId] : undefined;
         if (!c) return;
@@ -359,8 +393,10 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         const done = p.id === "lobby" ? s.tutorialDone : !!s.results[p.id];
         if (done) {
             if (p.doneLines) await this.talk(p.doneLines);
-            const [again] = await this.choose({ title: c.title, prompt: "Play this case again for a better score?", options: ["Yes, run it again", "Not now"] });
+            const [again] = await this.choose({ title: c.title, prompt: "Play this case again for a better score?", options: ["Yes, run it again", "Not now"], close: "back" });
             if (again !== 0) return;
+        } else if (!(await this.confirmStart(c.title, "Start this case?", "Start the case"))) {
+            return;
         }
         const result = await runCase(this, c);
         await this.showResult(c.title, result);
@@ -580,14 +616,14 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     private async claudeStep(sample: NonNullable<Awaited<ReturnType<typeof claudeSample>>>, d: Drill, step: Step, title: string, question: string, around?: () => { close: () => void }): Promise<number | null> {
         const view = around?.();
         try {
-            const answer = await askTyped({ title, question });
+            const answer = await askTyped({ title, question, confirmLeave: () => confirmLeave(this) });
             if (answer === null) return null;
             toast(this, "Claude is reading your answer...");
             let v = await grade(sample, d, step, question, answer);
             if (v.score === 1 && v.followUp) {
                 view?.close();
                 await this.notice("Claude", v.feedback, "Answer it", 900);
-                const again = await askTyped({ title: "Follow-up", question: v.followUp });
+                const again = await askTyped({ title: "Follow-up", question: v.followUp, confirmLeave: () => confirmLeave(this) });
                 if (again !== null) {
                     toast(this, "Claude is reading your answer...");
                     v = await grade(sample, d, step, v.followUp, again, [`Question: ${question}`, `Answer: ${answer}`, `Interviewer: ${v.feedback} ${v.followUp}`]);

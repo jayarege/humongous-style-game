@@ -148,6 +148,9 @@ function erode(mask, W, H) {
     return out;
 }
 
+/** How face frames are saved: a 256-colour palette PNG, about 4 times smaller with no visible difference. */
+export const PNG_OPTIONS = { palette: true, quality: 95, effort: 10, dither: 0.6 };
+
 /**
  * Blends the edited picture into the original only around the eyes, inside a feathered ellipse.
  * Works with pictures from an editor that only touched the eyes (Midjourney Editor) and with ones that redrew the
@@ -199,7 +202,7 @@ export async function blendBlink(originalPng, editedPng, { from = 0, to = 0.6, w
             for (let c = 0; c < 3; c++) out[i + c] = Math.round(orig.data[i + c] * (1 - m) + edit[i + c] * m);
         }
     }
-    return { png: await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer(), box: [x0, y0, x1, y1] };
+    return { png: await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png(PNG_OPTIONS).toBuffer(), box: [x0, y0, x1, y1] };
 }
 
 async function main() {

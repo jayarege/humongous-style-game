@@ -273,7 +273,11 @@ export class HubScene extends Phaser.Scene {
 
     private album(): void {
         const s = save();
-        const panel = makePanel(this, 860);
+        const close = () => {
+            this.albumOpen = false;
+            panel.destroy();
+        };
+        const panel = makePanel(this, 860, close);
         // Open the album over whatever part of the island is on screen.
         panel.root.setY(this.cameras.main.scrollY);
         const { content, x, top, width } = panel;
@@ -290,10 +294,7 @@ export class HubScene extends Phaser.Scene {
         const t = addText(this, content, x + 350, y, width - 380, lines.join("\n"), 17);
         y += Math.max(img.displayHeight, t.height) + 16;
         this.albumOpen = true;
-        const b = makeButton(this, content, x + width / 2 - 100, y, 200, "Close", () => {
-            this.albumOpen = false;
-            panel.destroy();
-        }, { center: true, fill: 0xc9f0c0 });
+        const b = makeButton(this, content, x + width / 2 - 100, y, 200, "Close", close, { center: true, fill: 0xc9f0c0 });
         y += b.height;
         panel.layout(y - top + 22);
     }

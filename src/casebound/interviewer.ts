@@ -7,7 +7,7 @@
  * tests), `claudeSample()` resolves null and drills stay multiple choice.
  */
 import type { Drill } from "./content/drills";
-import { AUTO } from "./ui";
+import { AUTO, Leave } from "./ui";
 
 interface SampleResult {
     text: string;
@@ -102,10 +102,10 @@ export async function grade(sample: Sample, d: Drill, step: Step, question: stri
 
 /**
  * A typed (or spoken) answer box over the game, at the bottom of the screen. Resolves with the text, or null if the
- * player picks multiple choice instead.
+ * player picks multiple choice instead. Its X asks `confirmLeave` (when given) and then rejects with Leave.
  */
-export function askTyped(o: { title: string; question: string; placeholder?: string }): Promise<string | null> {
-    return new Promise((resolve) => {
+export function askTyped(o: { title: string; question: string; placeholder?: string; confirmLeave?: () => Promise<boolean> }): Promise<string | null> {
+    return new Promise((resolve, reject) => {
         const game = document.getElementById("game") ?? document.body;
         const wrap = document.createElement("div");
         wrap.style.cssText =
@@ -114,7 +114,14 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
             'font-family:"Trebuchet MS",Verdana,sans-serif;color:#2b1d3a;';
         const h = document.createElement("div");
         h.style.cssText = "font-weight:bold;font-size:18px;margin-bottom:4px";
+        h.style.paddingRight = "48px";
         h.textContent = o.title;
+        const x = document.createElement("button");
+        x.textContent = "✕";
+        x.title = "Leave";
+        x.style.cssText =
+            "position:absolute;top:10px;right:12px;width:40px;height:40px;font-size:20px;font-weight:bold;border:3px solid #3b2a5c;" +
+            "border-radius:10px;background:#ffffff;cursor:pointer;font-family:inherit;color:#2b1d3a";
         const q = document.createElement("div");
         q.style.cssText = "font-size:16px;margin-bottom:8px";
         q.textContent = o.question;
@@ -136,7 +143,7 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
         mic.style.display = "none";
         const send = btn("Send to Claude", "#c9f0c0");
         row.append(mc, mic, send);
-        wrap.append(h, q, ta, row);
+        wrap.append(x, h, q, ta, row);
         if (getComputedStyle(game).position === "static") game.style.position = "relative";
         game.append(wrap);
         // Keep the game's keyboard shortcuts out of the text box.
@@ -180,5 +187,19 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
             else ta.focus();
         };
         mc.onclick = () => done(null);
+        x.onclick = async () => {
+            wrap.style.visibility = "hidden";
+            if (o.confirmLeave && !(await o.confirmLeave())) {
+                wrap.style.visibility = "";
+                return ta.focus();
+            }
+            if (listening) void d?.stop();
+            wrap.remove();
+            reject(new Leave());
+        };
+        // Escape in the box does the same as the X.
+        ta.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") x.click();
+        });
     });
 }
