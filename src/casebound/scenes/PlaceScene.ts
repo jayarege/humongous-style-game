@@ -11,7 +11,7 @@ import { BUCKET_PICKS, pickDrill } from "../content/drills";
 import { exhibitChoice } from "../chart";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
-import { addText, AUTO, autoLog, choose, FONT, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
+import { addText, AUTO, autoLog, choose, CLOSE_SIZE, closePanels, confirmLeave, FONT, Leave, makeButton, makePanel, notice, stars, tablePanel, toast, type ChooseOptions } from "../ui";
 import { runDoors, runRooftop, runEnding } from "./finale";
 import { rand } from "../rng";
 import { bringPropToLife, bringToLife } from "../alive";
@@ -132,7 +132,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
      */
     async confirmStart(title: string, prompt: string, yes: string): Promise<boolean> {
         if (AUTO) return true;
-        const [pick] = await this.choose({ title, prompt, options: [yes, "Not now"], keepOrder: true });
+        const [pick] = await this.choose({ title, prompt, options: [yes, "Not now"], keepOrder: true, close: "back" });
         return pick === 0;
     }
 
@@ -155,7 +155,11 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         if (this.busy) return;
         this.busy = true;
         fn()
-            .catch((e) => console.error("[casebound] script failed", e))
+            .catch((e) => {
+                // The player closed a choice with its X: drop the activity, unsaved, and leave the room as it was.
+                if (e instanceof Leave) return closePanels(this);
+                console.error("[casebound] script failed", e);
+            })
             .finally(() => {
                 this.busy = false;
             });
@@ -164,21 +168,6 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     go(id: string): void {
         this.cameras.main.fadeOut(300, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.restart({ id }));
-    }
-
-    private async skipTutorial(): Promise<void> {
-        const [pick] = await this.choose({
-            title: "Skip tutorial?",
-            prompt: "Go straight to the city map. You can still play this practice case from the Lobby on the map.",
-            options: ["Skip to the map", "Keep playing"],
-            keepOrder: true,
-        });
-        if (pick !== 0) return;
-        const s = save();
-        s.introDone = true;
-        s.tutorialDone = true;
-        commit();
-        this.toMap();
     }
 
     toMap(): void {
@@ -204,14 +193,6 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 if (this.busy) return;
                 this.cameras.main.fadeOut(300, 0, 0, 0);
                 this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: s.tutorialDone ? "hub" : "title" }));
-            }, { center: true, fontSize: 18, fill: 0xffd23f });
-            return;
-        }
-        if (!s.tutorialDone && this.place.id === "lobby") {
-            // The example case can be skipped; it stays playable from the map.
-            const bar = this.add.container(0, 0).setDepth(9000);
-            makeButton(this, bar, 20 + title.width + 12, 12, 170, "Skip tutorial", () => {
-                if (!this.busy) this.run(() => this.skipTutorial());
             }, { center: true, fontSize: 18, fill: 0xffd23f });
             return;
         }
@@ -340,11 +321,18 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             autoLog.push(`[suspect] ${title} -> ${n}`);
             return Promise.resolve(n);
         }
-        return new Promise((resolve) => {
-            const panel = makePanel(this, 860);
+        return new Promise((resolve, reject) => {
+            const panel = makePanel(this, 860, () => {
+                panel.root.setVisible(false);
+                void confirmLeave(this).then((yes) => {
+                    if (!yes) return panel.root.setVisible(true);
+                    panel.destroy();
+                    reject(new Leave());
+                });
+            });
             const { content, x, top, width } = panel;
             let y = top + 20;
-            y += addText(this, content, x + 28, y, width - 56, `Driver Detective: ${title}`, 26, true).height + 8;
+            y += addText(this, content, x + 28, y, width - 56 - CLOSE_SIZE, `Driver Detective: ${title}`, 26, true).height + 8;
             y += addText(this, content, x + 28, y, width - 56, clueText, 19).height + 10;
             y += addText(this, content, x + 28, y, width - 56, "Who did it? Click a suspect.", 20, true).height + 8;
             const names = ["Price", "Volume", "Mix", "Cost"];
@@ -394,7 +382,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 ...(PLAYERS[p.id] ? [[`Who Does What: the companies behind it${s.stamps.includes(p.id) ? " (stamp earned)" : ""}`, () => this.whoDoesWhat()] as [string, () => Promise<void>]] : []),
                 [`Case Drill: a 5-minute casebook case${drills ? ` (${drills} played)` : ""}`, () => this.caseDrill()],
             ];
-            const [pick] = await this.choose({ title: "What do you want to play?", options: [...games.map((g) => g[0]), "Not now"], keepOrder: true });
+            const [pick] = await this.choose({ title: "What do you want to play?", options: [...games.map((g) => g[0]), "Not now"], keepOrder: true, close: "back" });
             return games[pick]?.[1](); // "Not now" is past the end of the list
         }
         const c = p.caseId ? CASES[p.caseId] : undefined;
@@ -403,7 +391,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         const done = p.id === "lobby" ? s.tutorialDone : !!s.results[p.id];
         if (done) {
             if (p.doneLines) await this.talk(p.doneLines);
-            const [again] = await this.choose({ title: c.title, prompt: "Play this case again for a better score?", options: ["Yes, run it again", "Not now"] });
+            const [again] = await this.choose({ title: c.title, prompt: "Play this case again for a better score?", options: ["Yes, run it again", "Not now"], close: "back" });
             if (again !== 0) return;
         } else if (!(await this.confirmStart(c.title, "Start this case?", "Start the case"))) {
             return;

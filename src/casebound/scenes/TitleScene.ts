@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { IMAGES } from "../assets";
-import { commit, resetSave, save } from "../save";
+import { resetSave, save } from "../save";
 import { FONT, makeButton } from "../ui";
 import { bringToLife } from "../alive";
 
@@ -43,38 +43,26 @@ export class TitleScene extends Phaser.Scene {
         bringToLife(this, this.add.image(330, 708, "char_wren_closed").setOrigin(0.5, 1).setScale(0.5), "wren");
         bringToLife(this, this.add.image(1010, 708, "char_gus_closed").setOrigin(0.5, 1).setScale(0.42), "gus");
 
+        // The industry worlds are the game now. The old story (begin(), its scenes, rooms and art) stays in the code
+        // for the new stories to reuse, but has no button.
         const ui = this.add.container(0, 0);
-        const started = s.introDone;
-        makeButton(this, ui, 500, 320, 280, started ? "Continue story" : "Start story", () => this.begin(), { center: true, fontSize: 26, fill: 0xffd23f });
-        makeButton(this, ui, 500, 384, 280, "Industry Practice", () => this.practice(), { center: true, fontSize: 22, fill: 0xdcecff });
+        const started = s.introDone || Object.keys(s.results).length + Object.keys(s.formulaBest).length + Object.keys(s.drillBest).length + s.stamps.length > 0;
+        makeButton(this, ui, 500, 320, 280, "Choose an industry", () => this.practice(), { center: true, fontSize: 26, fill: 0xffd23f });
         if (started) {
-            makeButton(this, ui, 500, 446, 280, "New game", () => {
+            makeButton(this, ui, 500, 384, 280, "Start over", () => {
                 resetSave();
-                this.begin();
+                this.scene.restart();
             }, { center: true, fontSize: 20 });
         }
-        if (!s.tutorialDone) {
-            makeButton(this, ui, 500, started ? 508 : 446, 280, "Skip tutorial", () => this.skipTutorial(), { center: true, fontSize: 20 });
-        }
         this.add
-            .text(640, 452 + (started ? 62 : 0) + (s.tutorialDone ? 0 : 62), "Click to talk and choose. Space or Enter also advances dialogue.", { fontFamily: FONT, fontSize: "18px", color: "#e8dcc0" })
+            .text(640, started ? 452 : 390, "Click to talk and choose. Space or Enter also advances dialogue.", { fontFamily: FONT, fontSize: "18px", color: "#e8dcc0" })
             .setOrigin(0.5);
     }
 
-    /** Industry Practice: pick an industry and drill its formulas, no story needed. */
+    /** The Industry menu: pick an industry to play its world (or its practice room). */
     private practice(): void {
         this.cameras.main.fadeOut(300, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: "title" }));
-    }
-
-    /** Straight to the city map: the intro and the Lobby's example case count as seen (the case stays playable there). */
-    skipTutorial(): void {
-        const s = save();
-        s.introDone = true;
-        s.tutorialDone = true;
-        commit();
-        this.cameras.main.fadeOut(300, 0, 0, 0);
-        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Hub"));
     }
 
     begin(): void {

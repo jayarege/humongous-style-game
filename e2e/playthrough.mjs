@@ -4,7 +4,7 @@
 //   E2E_SEED=12345 npm run e2e      (replay a run exactly; failures print their seed)
 //
 // 1. Smoke: normal mode. Every image loads, the title screen draws, and a real mouse click on
-//    Start reaches the opening scene.
+//    "Choose an industry" opens the Industry menu.
 // 2. Playthrough: ?auto=SEED mode picks seeded random answers and closes panels by itself. Plays
 //    the tutorial, every district (card, case, Driver Detective), the finale, the rank screen and
 //    the quiz.
@@ -77,7 +77,7 @@ async function smoke(browser, url) {
     if (textures < 60) throw new Error(`only ${textures} textures loaded`);
     await page.screenshot({ path: `${OUT}/smoke-title.png` });
 
-    // Click Start the way a player would: find the button's label and click it on the canvas.
+    // Click "Choose an industry" the way a player would: find the button's label and click it on the canvas.
     const at = await page.evaluate(() => {
         const scene = window.__game.scene.getScene("Title");
         const find = (list) => {
@@ -85,7 +85,7 @@ async function smoke(browser, url) {
                 if (o.list) {
                     const r = find(o.list);
                     if (r) return r;
-                } else if (o.type === "Text" && o.text === "Start story") return o;
+                } else if (o.type === "Text" && o.text === "Choose an industry") return o;
             }
         };
         const label = find(scene.children.list);
@@ -95,11 +95,11 @@ async function smoke(browser, url) {
         const k = rect.width / 1280;
         return { x: rect.left + b.centerX * k, y: rect.top + b.centerY * k };
     });
-    if (!at) throw new Error("no Start button on the title screen");
+    if (!at) throw new Error("no Choose an industry button on the title screen");
     await page.mouse.click(at.x, at.y);
-    await waitFor(page, () => window.__game.scene.isActive("Place") && window.__game.scene.getScene("Place").place?.id === "office", "office scene after Start", 15000);
+    await waitFor(page, () => window.__game.scene.isActive("Industry"), "Industry menu after Choose an industry", 15000);
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${OUT}/smoke-office.png` });
+    await page.screenshot({ path: `${OUT}/smoke-industry.png` });
     await page.close();
     return errors;
 }
