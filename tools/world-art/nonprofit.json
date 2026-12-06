@@ -1,0 +1,18 @@
+{
+    "world_nonprofit_map": {
+        "map": true,
+        "prompt": "top-down storybook map of a wide green valley with one bright blue river winding in a big S curve from the top left corner to the bottom right corner, five clearly separate landmarks spaced far apart along the river: top left a tall waterfall on a cliff with a fancy white party pavilion and lanterns on top and golden coins sparkling in the falling water, center left a big wooden water mill cottage with a turning water wheel beside a round pond, center a cozy riverside soup kitchen cottage with a big chimney puffing steam and a vegetable garden, center right across a half built wooden bridge a little red schoolhouse with a bell tower in a small second village, bottom right where the river fans into a delta a blooming fruit orchard with rows of round trees and a tall wooden lookout tower, wide open grassy meadows between the landmarks, daytime"
+    },
+    "nonprofit_gala_falls": {
+        "prompt": "elegant charity gala pavilion on a cliff beside a waterfall, string lights, round tables with white tablecloths, a little stage and a giant glass donation jar full of coins"
+    },
+    "nonprofit_soup_kitchen": {
+        "prompt": "warm community soup kitchen with big steaming pots, a long serving counter, stacked bowls, crates of vegetables and long wooden tables"
+    },
+    "nonprofit_schoolhouse": {
+        "prompt": "cozy after-school reading room in a little red schoolhouse with bookshelves, beanbags, a chalkboard, small desks and a window looking out on a half built bridge"
+    },
+    "nonprofit_orchard": {
+        "prompt": "fruit orchard at the end of a river with rows of apple trees, baskets of fruit, a wooden lookout tower and a big chalk scoreboard with blank tally marks"
+    }
+}
