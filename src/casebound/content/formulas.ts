@@ -80,3 +80,25 @@ export const INDUSTRY_ROOMS: IndustryRoom[] = [
 ];
 
 export const INDUSTRY_IDS = INDUSTRY_ROOMS.map((r) => r.id);
+
+/**
+ * The Industry Practice menu: the casebook's 15 industries, in the casebook's order. An entry is playable once
+ * INDUSTRY_ROOMS has a room with its id; until then it shows as "room coming soon" with the formulas it will drill.
+ */
+export const INDUSTRY_MENU: { id: string; name: string; drills: string }[] = [
+    { id: "airline", name: "Airline", drills: "Load factor, cost per seat mile, break-even" },
+    { id: "automotive", name: "Automotive", drills: "Contribution margin, break-even units, utilization" },
+    { id: "retail", name: "Consumer & Retail", drills: "Inventory turnover, gross margin, same-store growth" },
+    { id: "energy", name: "Energy", drills: "Payback period, NPV" },
+    { id: "finserv", name: "Financial Services", drills: "NPV, perpetuity, growing perpetuity" },
+    { id: "healthcare", name: "Healthcare", drills: "Market sizing, expected value, break-even" },
+    { id: "manufacturing", name: "Manufacturing", drills: "Capacity, utilization, units with waste" },
+    { id: "media", name: "Media & Entertainment", drills: "CAC, lifetime value, churn" },
+    { id: "nonprofit", name: "Non-Profit", drills: "Weighted average, expected value, ROI" },
+    { id: "pharma", name: "Pharmaceutical", drills: "Drug market sizing, expected value" },
+    { id: "pe", name: "Private Equity & M&A", drills: "MOIC, EBITDA multiple, synergies" },
+    { id: "restaurant", name: "Restaurant", drills: "Contribution margin, break-even covers" },
+    { id: "tech", name: "Technology", drills: "CAC, lifetime value, CAGR" },
+    { id: "telecom", name: "Telecommunications", drills: "Churn, years retained, lifetime value" },
+    { id: "utilities", name: "Utilities", drills: "Capacity, weighted average, perpetuity" },
+];

@@ -159,6 +159,15 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 padding: { x: 12, y: 6 },
             })
             .setDepth(9000);
+        if (this.place.formulas) {
+            const bar = this.add.container(0, 0).setDepth(9000);
+            makeButton(this, bar, 20 + title.width + 12, 12, 150, "Industries", () => {
+                if (this.busy) return;
+                this.cameras.main.fadeOut(300, 0, 0, 0);
+                this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Industry", { from: s.tutorialDone ? "hub" : "title" }));
+            }, { center: true, fontSize: 18, fill: 0xffd23f });
+            return;
+        }
         const canMap = s.tutorialDone && !["office", "landing", "rooftop", "ending"].includes(this.place.id);
         if (canMap) {
             const bar = this.add.container(0, 0).setDepth(9000);

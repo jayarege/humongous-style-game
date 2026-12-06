@@ -378,7 +378,7 @@ export const PLACES: Record<string, PlaceDef> = {
     healthcare: {
         id: "healthcare",
         bg: "room_industry_healthcare",
-        title: "Industry Wing: Healthcare",
+        title: "Healthcare",
         wrenX: 240,
         gusX: 400,
         host: { speaker: "helga", key: "char_helga_closed", x: 960 },
