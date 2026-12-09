@@ -9,7 +9,7 @@ import { FAST_SECONDS, INDUSTRY_ROOMS, ROUND } from "../content/formulas";
 import { PICK, PLAYERS } from "../content/players";
 import { BUCKET_PICKS, pickDrill } from "../content/drills";
 import { exhibitChoice, exhibitView } from "../chart";
-import { askTyped, claudeSample, grade, matchQuestion, type Sample, type Step } from "../interviewer";
+import { askTyped, claudeSample, grade, matchQuestion, openingTurn, type OpeningTurn, type Sample, type Step } from "../interviewer";
 import type { Drill } from "../content/drills";
 import { commit, cardSpot, save } from "../save";
 import type { CaseResult, L, PlaceDef } from "../types";
@@ -24,6 +24,8 @@ import { worldSolved } from "./WorldScene";
 type Img = Phaser.GameObjects.Image;
 
 const FEET = 708;
+/** Most back-and-forth turns in a case opening with Claude before the case moves on. */
+const OPENING_TURNS = 6;
 
 const HOST_NAMES: Record<string, string> = {
     barnaby: "Barnaby",
@@ -565,13 +567,10 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         const talk = (step: Step, title: string, question: string, around?: () => { close: () => void }) =>
             claude && sample ? this.claudeStep(sample, d, step, title, question, around) : Promise.resolve(null);
 
-        // 1. Restate the case and ask clarifying questions, before anything else. Claude reviews both and answers the
-        // questions from the case file. In multiple choice, it's a say-it-out-loud reminder and isn't scored.
-        const opening = await talk(
-            "opening",
-            "Restate the case, then clarify",
-            "Before you structure anything: restate the case in your own words (the client, the goal, how success is measured, any time limit), then ask your clarifying questions.",
-        );
+        // 1. Restate the case and ask clarifying questions, before anything else. With Claude it's a conversation: the
+        // interviewer answers, corrects a wrong restatement and lets you try again. In multiple choice, it's a
+        // say-it-out-loud reminder and isn't scored.
+        const opening = claude && sample ? await this.openingChat(sample, d) : null;
         if (opening === null) {
             await this.notice(
                 "Restate it, then clarify",
@@ -679,6 +678,42 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
     }
 
     /**
+     * The case opening with Claude: restate the case and ask clarifying questions, as a back-and-forth. Each turn the
+     * interviewer answers your questions and tells you what's off, and you answer back, until it says you're ready (or
+     * you move on, or after OPENING_TURNS turns). Returns 0 to 1, or null if you chose multiple choice on the first turn
+     * or Claude couldn't answer then.
+     */
+    private async openingChat(sample: Sample, d: Drill | string): Promise<number | null> {
+        const history: string[] = [];
+        let last: OpeningTurn | null = null;
+        try {
+            for (let turn = 0; turn < OPENING_TURNS; turn++) {
+                const msg = await askTyped({
+                    title: last ? "The interviewer" : "Restate the case, then clarify",
+                    question: last
+                        ? `${last.reply}\n\nAnswer back: restate again, ask another question, or move on when you're ready.`
+                        : "Before you structure anything: restate the case in your own words (the client, the goal, how success is measured, any time limit), then ask your clarifying questions.",
+                    placeholder: "Type it, or press the mic and say it.",
+                    alt: last ? "Move on to the framework" : "Multiple choice instead",
+                    confirmLeave: () => confirmLeave(this),
+                });
+                if (msg === null) break;
+                toast(this, "The interviewer is thinking...");
+                last = await openingTurn(sample, d, history, msg);
+                history.push(`Candidate: ${msg}`, `Interviewer: ${last.reply}`);
+                if (last.ready) {
+                    await this.notice("The interviewer", last.reply, "Build the framework", 900);
+                    break;
+                }
+            }
+        } catch (e) {
+            if (e instanceof Leave) throw e; // the X: leave the activity
+            await this.notice("Claude couldn't answer", "Something went wrong reaching Claude, so the rest of this opening is a reminder.", "OK", 900);
+        }
+        return last ? last.score / 2 : null;
+    }
+
+    /**
      * One Claude-graded step: the player answers in their own words, Claude grades it against the case file, and a
      * partly-there answer gets one follow-up. Returns 0, 0.5 or 1, or null if the player switched to multiple choice
      * or Claude couldn't answer.
@@ -690,13 +725,6 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             if (answer === null) return null;
             toast(this, "Claude is reading your answer...");
             let v = await grade(sample, d, step, question, answer);
-            // The opening step: answer the player's clarifying questions before reviewing how they opened.
-            const answerQuestions = async () => {
-                if (!v.answers) return;
-                view?.close();
-                await this.notice("The interviewer answers", v.answers, "Next", 900);
-            };
-            await answerQuestions();
             if (v.score === 1 && v.followUp) {
                 view?.close();
                 await this.notice("Claude", v.feedback, "Answer it", 900);
@@ -704,7 +732,6 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 if (again !== null) {
                     toast(this, "Claude is reading your answer...");
                     v = await grade(sample, d, step, v.followUp, again, [`Question: ${question}`, `Answer: ${answer}`, `Interviewer: ${v.feedback} ${v.followUp}`]);
-                    await answerQuestions();
                 }
             }
             view?.close();

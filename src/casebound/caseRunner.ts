@@ -55,6 +55,9 @@ export function boardStatus(good: number, bad: number, missing: number): string 
     return line;
 }
 
+/** Typed lantern questions the interviewer can't match before the rest switch to tiles. */
+export const MAX_MISSES = 4;
+
 const cap = (n: number) => Math.max(0, Math.min(5, Math.round(n * 2) / 2));
 
 /**
@@ -133,6 +136,9 @@ export async function runCase(ctx: CaseCtx, c: CaseData): Promise<CaseResult> {
     const asked = new Set<number>();
     let useful = 0;
     let typed = !!claude;
+    // A typed question the interviewer has no answer for costs no lantern: you hear why and ask again, up to
+    // MAX_MISSES times, then the rest are tiles.
+    let misses = 0;
     while (lanterns > 0 && typed && claude) {
         const m = await claude.ask(
             storyGuide(c, "lanterns"),
@@ -148,11 +154,16 @@ export async function runCase(ctx: CaseCtx, c: CaseData): Promise<CaseResult> {
             await ctx.talk([["gus", "We already asked that one. Try something else."]]);
             continue;
         }
-        lanterns -= 1;
         if (m.index < 0) {
+            misses += 1;
             await ctx.talk([["gus", m.feedback || "Nobody here knows that one. Ask about what drives the numbers."]]);
+            if (misses >= MAX_MISSES) {
+                await ctx.talk([["gus", "Let's use the question cards for the rest."]]);
+                typed = false;
+            }
             continue;
         }
+        lanterns -= 1;
         asked.add(m.index);
         const lantern = c.lanterns[m.index];
         if (lantern.useful) useful += 1;

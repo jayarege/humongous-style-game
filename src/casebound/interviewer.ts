@@ -59,16 +59,12 @@ export interface Verdict {
     feedback: string;
     /** A probing question when the answer is partly there; asked once. */
     followUp?: string;
-    /** Opening step only: the interviewer's answers to the candidate's clarifying questions. */
-    answers?: string;
 }
 
 /** Case Drill steps, then story-case steps. */
-export type Step = "opening" | "framework" | "exhibit" | "math" | "recommendation" | "objective" | "hypothesis" | "close";
+export type Step = "framework" | "exhibit" | "math" | "recommendation" | "objective" | "hypothesis" | "close";
 
 const STEP_GOAL: Record<Step, string> = {
-    opening:
-        "This is the first thing the candidate says after hearing the case, before any framework. They should restate the case in their own words, then ask clarifying questions. Strong restatement = names the client, the decision or objective, how success is measured, and any time frame or limit, without adding facts the prompt didn't give. Strong questions = 1 to 3 sharp ones whose answers could change the approach (the objective or how success is measured, the business model, the scope, constraints), not ones the prompt already answered and not requests for detailed data that comes later. Score 2 needs both a sound restatement and at least one good clarifying question. A candidate who skips the restatement or asks no questions is at most partly there.",
     framework:
         "The candidate is laying out their framework (2 to 4 buckets) and, ideally, a hypothesis and where they'd start. Strong = MECE, specific to this case, covers what the guide's checked buckets cover, prioritized. Do not penalize different wording or a reasonable extra bucket.",
     exhibit:
@@ -105,31 +101,27 @@ export async function grade(sample: Sample, guide: Drill | string, step: Step, q
         history.length
             ? "This is their second try, so if anything is still missing, say plainly what the strong answer was."
             : "If the answer is partly there (score 1), include one short follow-up question that pushes them toward what's missing.",
-        step === "opening"
-            ? "Also answer each clarifying question they asked, as the interviewer would, in \"answers\": one short line per question, using only the guide's \"Clarifying answers\" and \"Prompt\" sections. If the guide doesn't cover a question, say it isn't important here or tell them to assume the obvious. If it asks for data the case gives out later, say you'll share the data after their framework. Use null if they asked nothing. Never invent numbers."
-            : "",
-        step === "opening"
-            ? 'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null, "answers": "..." or null}'
-            : 'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null}',
+        'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null}',
     ]
         .filter(Boolean)
         .join("\n\n");
-    const v = (await sample.json(prompt, { modelTier: "default" })) as Partial<Verdict> & { followUp?: string | null; answers?: string | null };
+    const v = (await sample.json(prompt, { modelTier: "default" })) as Partial<Verdict> & { followUp?: string | null };
     const score = v.score === 2 ? 2 : v.score === 1 ? 1 : 0;
-    const answers = String(v.answers ?? "").trim();
-    return {
-        score,
-        feedback: String(v.feedback ?? "").trim() || "Got it.",
-        ...(v.followUp ? { followUp: String(v.followUp) } : {}),
-        ...(answers ? { answers } : {}),
-    };
+    return { score, feedback: String(v.feedback ?? "").trim() || "Got it.", ...(v.followUp ? { followUp: String(v.followUp) } : {}) };
 }
 
 /**
  * A typed (or spoken) answer box over the game, at the bottom of the screen. Resolves with the text, or null if the
  * player picks multiple choice instead. Its X asks `confirmLeave` (when given) and then rejects with Leave.
  */
-export function askTyped(o: { title: string; question: string; placeholder?: string; confirmLeave?: () => Promise<boolean> }): Promise<string | null> {
+export function askTyped(o: {
+    title: string;
+    question: string;
+    placeholder?: string;
+    confirmLeave?: () => Promise<boolean>;
+    /** The label of the button that resolves null (default "Multiple choice instead"). */
+    alt?: string;
+}): Promise<string | null> {
     return new Promise((resolve, reject) => {
         const game = document.getElementById("game") ?? document.body;
         const wrap = document.createElement("div");
@@ -148,7 +140,7 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
             "position:absolute;top:10px;right:12px;width:40px;height:40px;font-size:20px;font-weight:bold;border:3px solid #3b2a5c;" +
             "border-radius:10px;background:#ffffff;cursor:pointer;font-family:inherit;color:#2b1d3a";
         const q = document.createElement("div");
-        q.style.cssText = "font-size:16px;margin-bottom:8px";
+        q.style.cssText = "font-size:16px;margin-bottom:8px;white-space:pre-line;max-height:40vh;overflow-y:auto";
         q.textContent = o.question;
         const ta = document.createElement("textarea");
         ta.rows = 4;
@@ -163,7 +155,7 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
             b.style.cssText = `font-size:16px;padding:8px 16px;border:3px solid #3b2a5c;border-radius:12px;background:${fill};cursor:pointer;font-family:inherit`;
             return b;
         };
-        const mc = btn("Multiple choice instead", "#ffffff");
+        const mc = btn(o.alt ?? "Multiple choice instead", "#ffffff");
         const mic = btn("🎤 Speak", "#ffffff");
         mic.style.display = "none";
         const send = btn("Send to Claude", "#c9f0c0");
@@ -229,6 +221,46 @@ export function askTyped(o: { title: string; question: string; placeholder?: str
     });
 }
 
+/** One turn of the case opening: the interviewer's reply, whether the candidate is ready to structure, and a score so far. */
+export interface OpeningTurn {
+    reply: string;
+    ready: boolean;
+    /** 0 missed, 1 partly there, 2 strong. */
+    score: 0 | 1 | 2;
+}
+
+/**
+ * The case opening as a conversation: the candidate restates the case and asks clarifying questions, and the
+ * interviewer answers, corrects a wrong restatement and lets them try again, turn after turn, until they're ready to
+ * structure. `history` holds the earlier turns ("Candidate: ...", "Interviewer: ...").
+ */
+export async function openingTurn(sample: Sample, guide: Drill | string, history: readonly string[], message: string): Promise<OpeningTurn> {
+    const prompt = [
+        "You are the interviewer on a consulting case, in the opening: the candidate has just heard the case. Before any framework, they should restate the case in their own words and ask clarifying questions. The interviewer guide (Markdown):",
+        "<guide>",
+        typeof guide === "string" ? guide : (guide.guide ?? ""),
+        "</guide>",
+        history.length ? `The conversation so far:\n${history.join("\n")}` : "",
+        `<candidate>\n${message}\n</candidate>`,
+        [
+            "Reply as the interviewer, in conversation, 2 to 5 short sentences:",
+            "- Answer each clarifying question briefly, using only the guide (its Clarifying answers, Prompt, Brief or Opening). If the guide doesn't cover it, say it isn't important here or to assume the obvious. If it asks for detailed data the case gives out later, say you'll share the data once they've laid out their approach. Never invent numbers.",
+            "- If their restatement is wrong or misses the goal, how success is measured, or a time frame or limit, say exactly what's off and ask them to restate it again. Don't give them the full restatement.",
+            "- If a question is off target, say why in a few words and suggest the kind of question that would help, so they can ask again.",
+            "- Never tell them to stop asking questions, skip ahead or start building buckets while the restatement still needs work.",
+            "- Set ready to true only when their restatement is right (in any wording) and they have asked at least one useful clarifying question. Then end your reply by inviting them to lay out their structure.",
+        ].join("\n"),
+        "Score the opening so far: 2 = right restatement plus a sharp question, 1 = partly there, 0 = missed.",
+        "Plain words, short sentences, a friendly but rigorous Bain interviewer. No em dashes, never the words 'intersection', 'grateful' or 'energized'.",
+        'Reply with JSON only, no code fences: {"reply": "...", "ready": true|false, "score": 0|1|2}',
+    ]
+        .filter(Boolean)
+        .join("\n\n");
+    const v = (await sample.json(prompt, { modelTier: "default" })) as { reply?: string; ready?: boolean; score?: number };
+    const score = v.score === 2 ? 2 : v.score === 1 ? 1 : 0;
+    return { reply: String(v.reply ?? "").trim() || "Go on.", ready: v.ready === true, score };
+}
+
 /**
  * Matches a question the player typed to the closest of the case's lanterns (questions the interviewer has answers
  * for), so the game can give that answer. Returns the lantern's index, or -1 if none fits, plus a one-line comment.
@@ -243,7 +275,8 @@ export async function matchQuestion(sample: Sample, guide: string, lanterns: rea
         lanterns.map((q, i) => `${i}. ${q}`).join("\n"),
         `<question>\n${question}\n</question>`,
         "Pick the numbered question that asks for the same information (a loose match is fine). If none does, use -1.",
-        `Then one short sentence on whether it was a smart thing to ask at this point and why. ${STYLE.split(". ")[0]}.`,
+        "Then the feedback, spoken as the interviewer, one or two short sentences. If you picked a number: whether it was a smart thing to ask at this point and why. If -1: answer it if the guide covers it; otherwise say plainly you don't have that, and nudge toward the kind of question that would help (what drives the numbers, what success means, the constraints), so they can ask again.",
+        `Asking clarifying questions is exactly right at this point. Never tell the candidate to stop asking, skip ahead or build their buckets yet. ${STYLE.split(". ")[0]}.`,
         'Reply with JSON only, no code fences: {"index": number, "feedback": "..."}',
     ].join("\n\n");
     const v = (await sample.json(prompt, { modelTier: "default" })) as { index?: number; feedback?: string };

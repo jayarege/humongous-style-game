@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BoardHandle, BoardOptions } from "./boardUi";
-import { runCase, storyGuide, type CaseCtx, type ClaudeTurns } from "./caseRunner";
+import { MAX_MISSES, runCase, storyGuide, type CaseCtx, type ClaudeTurns } from "./caseRunner";
 import { CASES } from "./content/cases";
 import type { ChooseOptions } from "./ui";
 
@@ -62,6 +62,27 @@ describe("story cases with Claude as the interviewer", () => {
         expect(guides.close).toContain(c.close.options.find((o) => o.ok)!.text);
         expect(r.structure).toBeGreaterThan(0);
         expect(r.communication).toBe(5);
+    });
+
+    it("a typed question with no answer costs no lantern: you get to ask again", async () => {
+        const usefulIdx = c.lanterns.flatMap((l, i) => (l.useful ? [i] : []));
+        let asks = 0;
+        const ctx = fakeCtx({
+            step: async () => 1,
+            // First two questions match nothing, then three useful ones.
+            ask: async () => ({ index: asks++ < 2 ? -1 : usefulIdx[(asks - 3) % usefulIdx.length], feedback: "" }),
+        });
+        await runCase(ctx, c);
+        expect(asks).toBe(5);
+        expect(ctx.titles.some((t) => t.startsWith("Spend a Lantern"))).toBe(false);
+    });
+
+    it(`after ${MAX_MISSES} unanswerable questions, the rest of the lanterns are tiles`, async () => {
+        let asks = 0;
+        const ctx = fakeCtx({ step: async () => 1, ask: async () => (asks++, { index: -1, feedback: "" }) });
+        await runCase(ctx, c);
+        expect(asks).toBe(MAX_MISSES);
+        expect(ctx.titles).toContain("Spend a Lantern (3 left)");
     });
 
     it("Multiple choice instead (null) falls back to tiles for that step", async () => {
