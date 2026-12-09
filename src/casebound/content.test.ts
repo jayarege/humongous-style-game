@@ -428,6 +428,14 @@ describe("Case Drills", () => {
         expect(() => parseCase(good.replace("## Key facts", "## Facts"), "x.md")).toThrow(/missing the "## Key facts" section/);
     });
 
+    it("reads a case's clarifying answers for the restate-and-clarify step", () => {
+        const rubicon = parseCase(readFileSync("cases/profitability/rubicon.md", "utf8"), "rubicon.md");
+        expect(rubicon.clarify).toContain("Goal: add $100M of profit.");
+        expect(rubicon.clarify?.every((c) => !c.includes("**"))).toBe(true);
+        const none = parseCase(readFileSync("cases/profitability/maries-cafe.md", "utf8"), "maries-cafe.md");
+        expect(none.clarify).toBeUndefined();
+    });
+
     it("has unique ids and a book page for every drill", () => {
         expect(new Set(DRILLS.map((d) => d.id)).size).toBe(DRILLS.length);
         for (const d of DRILLS) expect(d.page, d.id).toBeGreaterThan(0);

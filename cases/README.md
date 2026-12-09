@@ -26,7 +26,8 @@ full catalog of cases, done or not, is in [docs/case-library.md](../docs/case-li
 ## Format
 
 [profitability/rubicon.md](profitability/rubicon.md) is a complete example. Sections go in this order; the ones
-marked *optional* are for live practice and Claude, and the game skips them.
+marked *optional* are for live practice and Claude, and the game skips them, except **Clarifying answers**: the
+drill shows them after you restate the case, and Claude uses them to answer your clarifying questions.
 
 ```markdown
 ---
@@ -46,7 +47,7 @@ led_by: interviewee                  # optional: interviewee or interviewer
 ## Prompt
 What the interviewer reads out.
 
-## Clarifying answers            (optional)
+## Clarifying answers            (optional, used by the drill's first step)
 - **Goal:** answers to give only if asked.
 
 ## Framework

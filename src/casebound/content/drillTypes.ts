@@ -49,6 +49,8 @@ export interface Drill {
     industries: string[];
     /** The case prompt, as the interviewer would read it. */
     prompt: string;
+    /** Answers the interviewer gives only if asked (the case file's "Clarifying answers"), shown after you restate the case. */
+    clarify?: string[];
     /** Framework: pick exactly three. Good ones get credit; decoys explain why not. */
     buckets: { text: string; good: boolean; why?: string }[];
     /** Key facts revealed after the framework. */

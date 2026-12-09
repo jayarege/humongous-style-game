@@ -59,12 +59,16 @@ export interface Verdict {
     feedback: string;
     /** A probing question when the answer is partly there; asked once. */
     followUp?: string;
+    /** Opening step only: the interviewer's answers to the candidate's clarifying questions. */
+    answers?: string;
 }
 
 /** Case Drill steps, then story-case steps. */
-export type Step = "framework" | "exhibit" | "math" | "recommendation" | "objective" | "hypothesis" | "close";
+export type Step = "opening" | "framework" | "exhibit" | "math" | "recommendation" | "objective" | "hypothesis" | "close";
 
 const STEP_GOAL: Record<Step, string> = {
+    opening:
+        "This is the first thing the candidate says after hearing the case, before any framework. They should restate the case in their own words, then ask clarifying questions. Strong restatement = names the client, the decision or objective, how success is measured, and any time frame or limit, without adding facts the prompt didn't give. Strong questions = 1 to 3 sharp ones whose answers could change the approach (the objective or how success is measured, the business model, the scope, constraints), not ones the prompt already answered and not requests for detailed data that comes later. Score 2 needs both a sound restatement and at least one good clarifying question. A candidate who skips the restatement or asks no questions is at most partly there.",
     framework:
         "The candidate is laying out their framework (2 to 4 buckets) and, ideally, a hypothesis and where they'd start. Strong = MECE, specific to this case, covers what the guide's checked buckets cover, prioritized. Do not penalize different wording or a reasonable extra bucket.",
     exhibit:
@@ -101,13 +105,24 @@ export async function grade(sample: Sample, guide: Drill | string, step: Step, q
         history.length
             ? "This is their second try, so if anything is still missing, say plainly what the strong answer was."
             : "If the answer is partly there (score 1), include one short follow-up question that pushes them toward what's missing.",
-        'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null}',
+        step === "opening"
+            ? "Also answer each clarifying question they asked, as the interviewer would, in \"answers\": one short line per question, using only the guide's \"Clarifying answers\" and \"Prompt\" sections. If the guide doesn't cover a question, say it isn't important here or tell them to assume the obvious. If it asks for data the case gives out later, say you'll share the data after their framework. Use null if they asked nothing. Never invent numbers."
+            : "",
+        step === "opening"
+            ? 'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null, "answers": "..." or null}'
+            : 'Reply with JSON only, no code fences: {"score": 0|1|2, "feedback": "...", "followUp": "..." or null}',
     ]
         .filter(Boolean)
         .join("\n\n");
-    const v = (await sample.json(prompt, { modelTier: "default" })) as Partial<Verdict> & { followUp?: string | null };
+    const v = (await sample.json(prompt, { modelTier: "default" })) as Partial<Verdict> & { followUp?: string | null; answers?: string | null };
     const score = v.score === 2 ? 2 : v.score === 1 ? 1 : 0;
-    return { score, feedback: String(v.feedback ?? "").trim() || "Got it.", ...(v.followUp ? { followUp: String(v.followUp) } : {}) };
+    const answers = String(v.answers ?? "").trim();
+    return {
+        score,
+        feedback: String(v.feedback ?? "").trim() || "Got it.",
+        ...(v.followUp ? { followUp: String(v.followUp) } : {}),
+        ...(answers ? { answers } : {}),
+    };
 }
 
 /**

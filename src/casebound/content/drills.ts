@@ -2,9 +2,9 @@
  * Case Drills: five-minute versions of real casebook cases, played in the industry rooms.
  *
  * Each visit, a room picks a drill from its own industry: a random case type among that industry's drills, then a
- * drill of that type. A drill is: the prompt, pick the framework buckets, read an exhibit, the key facts, one math question,
- * then the recommendation. Every drill names the casebook and PDF page, so the full case is one click away for live
- * practice.
+ * drill of that type. A drill is: the prompt, restate it and ask clarifying questions, pick the framework buckets,
+ * read an exhibit, the key facts, one math question, then the recommendation. Every drill names the casebook and PDF
+ * page, so the full case is one click away for live practice.
  *
  * The drills live in cases/<type>/<id>.md, one Markdown file per case (see cases/README.md). Add a file there and
  * it shows up in the game. Written in our own words from the casebooks (see docs/case-library.md).

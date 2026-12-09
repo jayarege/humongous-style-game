@@ -153,6 +153,8 @@ export function parseCase(src: string, path = "case"): Drill {
 
         const math = need("Math");
         const rec = need("Recommendation");
+        // Optional: what the interviewer says if asked. Bold labels like **Goal:** become plain "Goal:".
+        const clarify = bullets(get("Clarifying answers")?.lines ?? []).map((b) => b.replace(/\*\*/g, ""));
         const drill: Drill = {
             id: meta.id,
             title: meta.title,
@@ -161,6 +163,7 @@ export function parseCase(src: string, path = "case"): Drill {
             type,
             industries,
             prompt: paragraphs(need("Prompt").lines),
+            ...(clarify.length ? { clarify } : {}),
             buckets,
             facts: bullets(need("Key facts").lines),
             ...(exhibit ? { exhibit } : {}),

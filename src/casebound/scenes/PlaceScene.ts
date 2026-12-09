@@ -532,7 +532,8 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
 
     /**
      * Case Drill: the room rolls a case type, then plays a five-minute version of a real casebook case of that type:
-     * prompt, framework, an exhibit to read (most cases), facts, one math question, recommendation.
+     * prompt, restate it and ask clarifying questions, framework, an exhibit to read (most cases), facts, one math
+     * question, recommendation.
      *
      * Running as a Claude artifact, the player can answer each step in their own words (typed or spoken) and Claude
      * grades it as the interviewer, using the case file as its guide. Otherwise, and whenever the player asks for it,
@@ -564,7 +565,26 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
         const talk = (step: Step, title: string, question: string, around?: () => { close: () => void }) =>
             claude && sample ? this.claudeStep(sample, d, step, title, question, around) : Promise.resolve(null);
 
-        // 1. Framework.
+        // 1. Restate the case and ask clarifying questions, before anything else. Claude reviews both and answers the
+        // questions from the case file. In multiple choice, it's a say-it-out-loud reminder and isn't scored.
+        const opening = await talk(
+            "opening",
+            "Restate the case, then clarify",
+            "Before you structure anything: restate the case in your own words (the client, the goal, how success is measured, any time limit), then ask your clarifying questions.",
+        );
+        if (opening === null) {
+            await this.notice(
+                "Restate it, then clarify",
+                [
+                    "Say it out loud: restate the case in one or two sentences (the client, the goal, how success is measured, any time limit). Then ask 1 to 3 clarifying questions.",
+                    ...(d.clarify?.length ? ["", "If you asked, the interviewer would tell you:", ...d.clarify.map((c) => `• ${c}`)] : []),
+                ].join("\n"),
+                "Build the framework",
+                900,
+            );
+        }
+
+        // 2. Framework.
         let fw = await talk("framework", "Lay out your framework", "How would you structure this case? Give your buckets, your hypothesis and where you'd start.");
         if (fw === null) {
             const picked = await this.choose({
@@ -585,7 +605,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             fw = good === BUCKET_PICKS ? 1 : 0;
         }
 
-        // 2. The exhibit, if the case has one: read the chart, say what it means.
+        // 3. The exhibit, if the case has one: read the chart, say what it means.
         let chart: number | null = null;
         if (d.exhibit) {
             const e = d.exhibit;
@@ -597,7 +617,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             }
         }
 
-        // 3. The facts, then one math question.
+        // 4. The facts, then one math question.
         await this.notice("What the data shows", d.facts.map((f) => `• ${f}`).join("\n\n"), "Do the math", 900);
         let math = await talk("math", "The math", `${d.math.q} Walk me through how you get there.`);
         if (math === null) {
@@ -607,7 +627,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             math = right ? 1 : 0;
         }
 
-        // 4. The recommendation.
+        // 5. The recommendation.
         let close = await talk("recommendation", "Your recommendation", "The CEO walks in. What do you recommend? Lead with the answer, give your reasons, then risks and next steps.");
         if (close === null) {
             const [c] = await this.choose({ title: "Your recommendation", prompt: "The CEO walks in. What do you tell them?", options: d.close.options, width: 820 });
@@ -616,7 +636,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             close = right ? 1 : 0;
         }
 
-        const parts: [string, number][] = [["Framework", fw], ...(chart === null ? [] : [["Chart", chart] as [string, number]]), ["Math", math], ["Recommendation", close]];
+        const parts: [string, number][] = [...(opening === null ? [] : [["Restate", opening] as [string, number]]), ["Framework", fw], ...(chart === null ? [] : [["Chart", chart] as [string, number]]), ["Math", math], ["Recommendation", close]];
         const score = parts.reduce((n, x) => n + x[1], 0);
         if (s.drillBest[d.id] === undefined || score > s.drillBest[d.id]) s.drillBest[d.id] = score;
         commit();
@@ -670,6 +690,13 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
             if (answer === null) return null;
             toast(this, "Claude is reading your answer...");
             let v = await grade(sample, d, step, question, answer);
+            // The opening step: answer the player's clarifying questions before reviewing how they opened.
+            const answerQuestions = async () => {
+                if (!v.answers) return;
+                view?.close();
+                await this.notice("The interviewer answers", v.answers, "Next", 900);
+            };
+            await answerQuestions();
             if (v.score === 1 && v.followUp) {
                 view?.close();
                 await this.notice("Claude", v.feedback, "Answer it", 900);
@@ -677,6 +704,7 @@ export class PlaceScene extends Phaser.Scene implements CaseCtx {
                 if (again !== null) {
                     toast(this, "Claude is reading your answer...");
                     v = await grade(sample, d, step, v.followUp, again, [`Question: ${question}`, `Answer: ${answer}`, `Interviewer: ${v.feedback} ${v.followUp}`]);
+                    await answerQuestions();
                 }
             }
             view?.close();
